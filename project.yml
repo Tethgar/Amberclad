@@ -13,6 +13,12 @@ packages:
   AetherEngine:
     url: https://github.com/superuser404notfound/AetherEngine
     from: "7.86.0"
+  # Auto-update framework. Pinned exact: updater security surface, and the
+  # appcast tooling (generate_appcast / generate_keys) ships with the same
+  # version. Bump deliberately and re-verify the sandbox + signing recipe.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: "2.11.1"
 
 settings:
   base:
@@ -48,6 +54,8 @@ targets:
         product: DownloadsKit
       - package: AetherEngine
         product: AetherEngine
+      - package: Sparkle
+        product: Sparkle
     entitlements:
       path: Amberclad/Amberclad.entitlements
       properties:
@@ -61,6 +69,12 @@ targets:
         # security-scoped bookmark; the container default needs no entitlement
         # (PLAN.md §7 Step 6).
         com.apple.security.files.user-selected.read-write: true
+        # Sparkle sandboxed auto-update: the app talks to its bundled Installer
+        # XPC service through these mach-lookup global names (Sparkle
+        # sandboxing guide). Approved 2026-12-28.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - com.amberclad.app-spks
+          - com.amberclad.app-spki
     info:
       path: Amberclad/Info.plist
       properties:
@@ -80,6 +94,15 @@ targets:
           - CFBundleURLName: com.amberclad.app
             CFBundleURLSchemes:
               - amberclad
+        # Sparkle auto-updates (EdDSA-signed appcast on GitHub main). The
+        # private signing key lives only in the login Keychain; the public key
+        # is the one generate_keys reported (reused across apps by design).
+        SUFeedURL: "https://raw.githubusercontent.com/Tethgar/Amberclad/main/appcast.xml"
+        SUPublicEDKey: "de+sd3PeN1d2tvMwpjQgdQtqR0TTJSZZBW6YjoMtIIY="
+        SUEnableInstallerLauncherService: true
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        SUVerifyUpdateBeforeExtraction: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.amberclad.app

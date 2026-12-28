@@ -22,11 +22,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// `onAppear`; idempotent).
     func attach(app: AppState) {
         self.app = app
+        // Deterministic updater start: `attach` runs from the window's
+        // onAppear, which is after `applicationDidFinishLaunching` (where
+        // `app` is still nil). `start()` is idempotent, so calling it here and
+        // in didFinishLaunching is safe and removes the ordering race.
+        app.updater.start()
     }
 
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Sparkle updater: start the schedule exactly once, at launch.
+        app?.updater.start()
         let workspaceCenter = NSWorkspace.shared.notificationCenter
         workspaceObservers.append(workspaceCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main

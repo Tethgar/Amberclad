@@ -42,6 +42,8 @@ final class AppState {
     var signInError: String?
 
     let auth = PlexAuth(productVersion: AppState.productVersion)
+    /// Sparkle auto-update wrapper (Settings Updates card + app menu).
+    let updater = AppUpdater()
 
     static var productVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"

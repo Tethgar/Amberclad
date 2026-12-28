@@ -26,6 +26,7 @@ struct SettingsView: View {
                 playbackCard
                 syncCard
                 downloadsCard
+                updatesCard
                 aboutCard
             }
             .frame(maxWidth: 840, alignment: .leading)
@@ -752,6 +753,50 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(theme.chip)
         )
+    }
+
+    // MARK: - Updates (Sparkle)
+
+    private var updatesCard: some View {
+        settingsCard(title: "Updates") {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Check for updates automatically")
+                        .font(.system(size: 13.5))
+                        .foregroundStyle(theme.textPrimary)
+                    Text("Looks for a new release about once a day while Amberclad is running.")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.textTertiary)
+                }
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { app.updater.automaticallyChecksForUpdates },
+                    set: { app.updater.setAutomaticallyChecksForUpdates($0) }
+                ))
+                .toggleStyle(.switch)
+                .labelsHidden()
+            }
+
+            Divider()
+                .overlay(theme.hairline)
+
+            HStack {
+                Text("Updates are verified with a signed EdDSA appcast before they install.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
+                Button {
+                    app.updater.checkForUpdates()
+                } label: {
+                    Label("Check for Updates…", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 12.5, weight: .semibold))
+                }
+                .buttonStyle(HoverButtonStyle(theme: theme, radius: 9))
+                .disabled(!app.updater.canCheckForUpdates)
+                .opacity(app.updater.canCheckForUpdates ? 1 : 0.5)
+            }
+        }
     }
 
     // MARK: - About

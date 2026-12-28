@@ -48,5 +48,17 @@
 	<string>Amberclad uses the local network to reach your Plex Media Server and pair devices.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/Tethgar/Amberclad/main/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>de+sd3PeN1d2tvMwpjQgdQtqR0TTJSZZBW6YjoMtIIY=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

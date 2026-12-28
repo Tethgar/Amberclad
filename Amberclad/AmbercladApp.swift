@@ -20,8 +20,25 @@ struct AmbercladApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .commands {
+            UpdateCommands(app: app)
             PlaybackCommands(app: app)
             ViewPresentationCommands(app: app)
+        }
+    }
+}
+
+/// App-menu update entry point (Sparkle): manual check for updates. The
+/// schedule and automatic checks live in `AppUpdater` / Info.plist; this only
+/// exposes the standard `Check for Updates…` action.
+struct UpdateCommands: Commands {
+    let app: AppState
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") {
+                app.updater.checkForUpdates()
+            }
+            .disabled(!app.updater.canCheckForUpdates)
         }
     }
 }

@@ -28,6 +28,7 @@ Sandboxed, hardened macOS Plex client built with SwiftUI, AppKit, and Swift 6. A
 - **Dynamic Theater** *(optional, off by default)*: Collapses the window's bottom edge to the inline video after a 2-second dwell; restores on exit, toggle-off, or relaunch.
 - **Watch-state sync**: Durable SQLite outbox with reconciliation and an exactly-once completion invariant. Offline writes flush on reconnect. State is scoped per server and user and wiped on sign-out.
 - **Offline downloads**: Range-resuming original downloads with part-key re-resolution, `.part` resume, size/SHA-256 verification, and security-scoped custom folder bookmarks. Optional Compatible downloads (`/downloadQueue`, Beta, default off) block DV P5 before any request. Completed files play through the same offline AetherEngine path.
+- **Auto-updates**: Sparkle checks a signed EdDSA appcast on GitHub daily, with Check for Updates… and an automatic-check toggle in Settings.
 
 ## Keyboard shortcuts
 
@@ -49,7 +50,7 @@ Sandboxed, hardened macOS Plex client built with SwiftUI, AppKit, and Swift 6. A
 
 ## Build and run
 
-Requires macOS 26.4+ (Apple silicon), Xcode 27+ (Swift 6.4), [AetherEngine](https://github.com/superuser404notfound/AetherEngine) 7.86.0+ (via SPM), and [XcodeGen](https://github.com/yonaskolb/XcodeGen) when changing `project.yml`.
+Requires macOS 26.4+ (Apple silicon), Xcode 27+ (Swift 6.4), [AetherEngine](https://github.com/superuser404notfound/AetherEngine) 7.86.0+ and [Sparkle](https://sparkle-project.org) 2.11.1 (via SPM), and [XcodeGen](https://github.com/yonaskolb/XcodeGen) when changing `project.yml`.
 
 ```bash
 open Amberclad.xcodeproj
@@ -78,7 +79,7 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 | `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resume download engine, Compatible queue lifecycle, integrity, and storage policies |
 | `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema (v2), migrations, and stores for sync, history, and downloads |
 | `Packages/AmbercladCore/Tests/` | 671 unit tests across all five core modules |
-| `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`) and DV fixture verification script |
+| `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`), DV fixture verification script, and `update-appcast.sh` |
 | `docs/` | Phase notes, smoke matrices, and sanitized API fixtures |
 
 ## Limitations
@@ -91,6 +92,6 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 
 ## License
 
-- Powered by [AetherEngine](https://github.com/superuser404notfound/AetherEngine) (LGPL-3.0 with App Store/DRM exception), FFmpeg (LGPL), and libdovi (MIT).
+- Powered by [AetherEngine](https://github.com/superuser404notfound/AetherEngine) (LGPL-3.0 with App Store/DRM exception), FFmpeg (LGPL), libdovi (MIT), and [Sparkle](https://sparkle-project.org) (MIT).
 - Plex is a trademark of Plex, Inc. Not affiliated with or endorsed by Plex or Dolby.
 - Released under [GPL-3.0](LICENSE).
