@@ -1,87 +1,164 @@
-# Amberclad
+<p align="center">
+  <img src="Amberclad/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" alt="Amberclad" width="112">
+</p>
 
-A native macOS Plex client: content first, one persistent player, local-first data, and deep native macOS integration.
+<h1 align="center">Amberclad</h1>
 
-**Status:** Phase 0 complete except deferred fixture testing; Phase 1 UI increment landed; Phase 2 playback increment landed; **Phase 4 watch-state sync hardening landed** — a durable SQLite outbox + reconciling `SyncEngine` (settle/recheck, explicit intents, crash recovery, scope isolation, bounded quit/sleep/wake and scope-switch flushes, local history) is fully wired into the app: mirror read path, explicit mark watched/unwatched (single + bulk show/season) routed through the outbox, History view, Settings Sync Status card with Retry/Discard/Refresh now/Q14 reset, sidebar status badge, confirmed scoped sign-out wipe, and the probe-gated SSE hint source (polling remains the mandatory backstop; scrobbles/unscrobbles stay invisible to push). **Phase 5 presentation & player polish landed (Steps 1–16)** — the one persistent `AetherPlayerView` is driven through a window-level stage with presentation phases **inline / docked mini / in-window full-screen stage** (theater removed end-to-end, Q14), pull-to-minimize and scroll-down restore, hover mini chrome, chrome auto-hide, Esc cascade, video + chrome-only player page with full-width top-anchored inline video (Q13/Q15/Q16), version/audio/subtitle menus, live subtitle overlay, intro/credits skip pills + undo + Next Episode, ended-card Next Episode + `N`, scrubber v2 + hoisted keyboard, reduce-motion live toggle, presentation advisories + status chip + Playback Info Presentation section, and a DEBUG-only 50-cycle presentation gate (`AMBERCLAD_PRESENTATION_GATE=<ratingKey>`) — first live run 2026-12-26: **FAIL at cycle 10 on `criterion=pip-stop`** (start→stop race — AVKit drops a programmatic stop issued while the window is still starting; the chrome's Exit PiP shares the path) — fixed app-side with `PiPStopPolicy`; the 50-cycle re-run **PASSED** (`cycles=50 pip=5`, run 3; run 2's FAIL was environmental — display asleep/locked); S1/S2, P22–P25 and P19's inline ended-card path hardware-verified live the same day. **Step 16 (P1 optional) adds flag-gated Dynamic Theater** (Settings → Playback toggle, default **off**): while the player is steadily inline in a normal window, the window's bottom edge collapses to the inline video after a 2 s pointer dwell over the video or outside the window; the collapsed window ignores the pointer (bottom-edge expansion gate removed, user decision 2026-12-27) and re-expands only via the restore paths (preference off, leaving inline, full screen, sheet, relaunch); PiP keeps the window shrunk, Reduce Motion cuts the frame animation, the engine surface and the P29 gate path are untouched when the flag is off, and the collapsed size is never persisted (recovery marker `amberclad.dynamicTheater.pendingExpandedFrame`). The pure model has 52 unit tests (`DynamicTheaterTests`); its live rows P30–P33 are **NOT YET RUN** on the current build (human/hardware run). The app still plays Plex originals through one persistent AetherEngine host (loopback remux or software decode), with HDR/Dolby Vision-truthful badges, Playback Info / Copy Diagnostics, PiP and macOS Now Playing via the engine, native window full-screen, keyboard controls, ranked connection/version fallbacks and a failure card with Try Again/Switch Version. Core is split into `PlexKit`, `PlaybackKit`, `SyncKit`, `AmbercladStore` and `DownloadsKit` with **671 unit tests** green (PlaybackKit 257, SyncKit 172, PlexKit 98, DownloadsKit 113, AmbercladStore 31); the sandboxed/hardened Step 0 gate passed (one accepted engine-listener deviation, see [Phase 2 notes](docs/phase-2/)). Live matrices are human-run and pending: Phase 4 S1–S17 ([Phase 4 SMOKE](docs/phase-4/SMOKE.md)), the Phase 2 player matrix ([SMOKE.md](docs/phase-2/SMOKE.md)), and **Phase 5 live smoke** ([Phase 5 SMOKE](docs/phase-5/SMOKE.md): P15–P33 (P30–P33 Dynamic Theater pending), H1–H18 × presentation, S1/S2/S14 presentation spot checks — the 50-cycle gate evidence directory is [gate-evidence](docs/phase-5/gate-evidence/README.md); 2026-12-26 runs: run 1 FAIL `criterion=pip-stop` (start→stop race) → fixed app-side with `PiPStopPolicy`, run 2 FAIL environmental (display asleep/locked), run 3 **PASS** `cycles=50 pip=5`). S10 Home-user switching and the cross-client rows (Q9: Plex Web as the second client) remain open. Plex HLS conversion stays gated/experimental; **Phase 6 offline downloads landed** (originals + the default-off Compatible `/downloadQueue` variant — see below), while queues and Home-user switching stay in later phases. **Phase 6 offline downloads sub-track landed (Steps 1–14, 2026-12-27)** — HTTP `Range`-resuming original-part downloads (part key re-resolved by `ratingKey` before every start/resume, SHA-256 + size validation, crash/quit auto-resume), schema v2 + `SQLiteDownloadsStore` on the same `amberclad.sqlite`, offline launch from a cached session + per-server Keychain token vault, offline playback through the one persistent AetherEngine host (`PlaybackLaunch.downloadID` → `resolveDownloadPlan`), offline watch-state queuing/flush (`offline=1`, original `updated`), entitlement reconciliation on reconnect (never deletes), the **default-off** server-transcoded Compatible `/downloadQueue` variant (DV Profile 5 blocked client-side), and the Downloads page + Download/Play Offline actions across Detail/Library/Home/episodes + Settings → Downloads. Live smoke D0–D20 is human-run and **pending** (D8 offline HDR/DV and D14 Plex-Pass-lapse **blocked**; D19 Compatible **ready to run** — the Step 16 env-gated live-probe pass captured sanitized `/downloadQueue` + part-range fixtures on 2026-12-27 (DV Profile 5 server-refusal remains fixture-blocked — no DV items on the server; the media-ready shape remains provisional — 404-during-processing observed; the toggle stays default-off)). See [Phase 0 Lab Log](docs/phase-0/LAB.md), [Phase 1 notes](docs/phase-1/), [Phase 2 increment](docs/phase-2/PLAYBACK-INCREMENT.md), [Phase 4 sync increment](docs/phase-4/SYNC-INCREMENT.md), [Phase 5 player increment](docs/phase-5/PLAYER-INCREMENT.md) and [Phase 6 downloads increment](docs/phase-6/DOWNLOADS-INCREMENT.md).
+<p align="center">
+  <strong>A native macOS Plex client, written in Swift 6.</strong><br>
+  AetherEngine playback with native HDR and Dolby Vision, a Liquid Glass interface, watch-state sync and offline downloads.
+</p>
 
-## Documents
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-macOS%2026.4%2B-000000" alt="macOS 26.4+">
+  <img src="https://img.shields.io/badge/Swift-6-F05138" alt="Swift 6">
+  <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF" alt="SwiftUI and AppKit">
+  <img src="https://img.shields.io/badge/playback-AetherEngine-34C759" alt="AetherEngine">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0">
+</p>
 
-- **[Implementation plan](docs/PLAN.md)** — product scope, screen-by-screen UI specification, macOS architecture, Plex protocol/Auth/sync design, HDR/Dolby Vision strategy, verification matrices, roadmap, risks, and decisions needed.
-- **[Phase 4 sync increment](docs/phase-4/SYNC-INCREMENT.md)** — Waves A/B/C close-out: durable sync engine, app integration, SSE hint source, deviations, verification, S-row audit.
-- **[Phase 4 live smoke matrix](docs/phase-4/SMOKE.md)** — human-run S1–S17 watch-state runbook + new UI surface checks (pending).
-- **[Phase 5 player increment](docs/phase-5/PLAYER-INCREMENT.md)** — Waves A–D close-out (Steps 1–16, incl. the P1 optional Dynamic Theater addendum): pure PlaybackKit presentation core, window-level stage, inline/mini/full-screen-stage stack (no theater, Q14), subtitles, skip pills, Next Episode, scrubber v2, hoisted keyboard, advisories, 50-cycle gate, flag-gated Dynamic Theater (default off), deviations, verification, P/H-row audit.
-- **[Phase 5 live smoke matrix](docs/phase-5/SMOKE.md)** — human-run P0–P33 (P30–P33 Dynamic Theater NOT YET RUN), H1–H18 × presentation matrix, S1/S2/S14 spot checks, ep 1142 pre-state/restore (2026-12-26 hybrid session: P19/P22–P25/S1–S2 verified; P29 ran — FAIL `criterion=pip-stop` (start→stop race), fixed app-side + re-run **PASS** `cycles=50 pip=5`; P15–P18/P26–P28/H-matrix/S14 pending or fixture-blocked).
-- **[Phase 5 50-cycle gate evidence](docs/phase-5/gate-evidence/README.md)** — runbook, PASS criteria, watch-state safety and evidence capture for `AMBERCLAD_PRESENTATION_GATE` (first live runs 2026-12-26: run 1 FAIL `criterion=pip-stop` → fixed app-side; run 2 FAIL environmental (locked display); run 3 **PASS** `cycles=50 pip=5` — see the Run 1/2/3 records).
-- **[Phase 6 downloads increment](docs/phase-6/DOWNLOADS-INCREMENT.md)** — offline downloads sub-track close-out (Steps 1–14): DownloadsKit core, schema v2 + `SQLiteDownloadsStore`, Range-resuming original downloads, offline launch/playback, offline watch-state flush, entitlement reconciliation, the default-off Compatible `/downloadQueue` variant, Downloads page + item actions, deviations ledger (D-4.x / Step 10 / Step 11 / Step 12 / Step 13), verification, decisions, known gaps, and the live-probe open items.
-- **[Phase 6 live smoke matrix](docs/phase-6/SMOKE.md)** — human-run D0–D20 offline-downloads runbook (D0 build/unit gates; D8 offline HDR/DV and D14 Plex-Pass-lapse **blocked/pending**; D19 Compatible **ready to run** (Step 16 fixtures captured); D20 ep 1142 offline watch-state pre/post/restore) + the env-gated live-probe pass that populates [fixtures/](docs/phase-6/fixtures/README.md).
-- **[Activity increment](docs/activity/ACTIVITY-INCREMENT.md)** — server-user activity feed close-out (Steps 0–4): probe commands + live wire captures, PlexKit `PlexActivity` client + published fixtures, the Activity tab (Watching now + per-user Recently watched) that replaces the local History view, resolver semantics, v1 limitations, verification and open items.
+Amberclad is a native macOS Plex client built with SwiftUI, AppKit and Swift 6. Sign in with your Plex account, browse your server's libraries, and play media through one persistent AetherEngine surface with native HDR and Dolby Vision. Watch state syncs through a durable SQLite outbox, and movies and episodes can be downloaded for offline playback.
 
-## The plan in one minute
+The app is sandboxed and hardened. Plex tokens travel header-only and are stored in the macOS Keychain.
 
-- **Design:** Icon rail, true-black + Liquid Glass surfaces, adaptive grids, hover-revealed chrome, single persistent player surface (inline ↔ floating mini player ↔ in-window full-screen stage; theater removed end-to-end, Q14), keyboard-first controls, and deep Settings; **drop browser-style tabs** in favor of one navigation stack.
-- **Platform:** macOS 26.4+ on Apple silicon (recommended, so Liquid Glass and native Dolby Vision Profile 8.1 are available), Swift 6, SwiftUI + AppKit, sandboxed.
-- **Playback:** **AetherEngine** (SPM; LGPL-3.0 + App Store/DRM binary exception; FFmpeg LGPL + libdovi MIT) is the single playback host: it ingests Plex originals with authenticated headers, remuxes or software-decodes, renders through one persistent `AetherPlayerView` (AVPlayerLayer on the native path, AVSampleBufferDisplayLayer on the software path), and owns PiP/Now Playing. That gives real DV P5/P8.1/P8.4, P7→P8.1 conversion, MKV playback, E-AC-3 JOC/Atmos copy, TrueHD/DTS bridging/decoding, and PGS/ASS subtitles, while keeping native HDR/DV display handling. Plex server remux/transcode remains a non-DV fallback source; Plex cannot legally transcode Dolby Vision.
-- **Watch sync:** local optimistic mirror + durable SQLite outbox + settle/confirmation refetch + SSE/WebSocket invalidation hints + polling backstop, scoped by server and Plex Home user. Reads Plex's own watched-rule settings and avoids double play counts between threshold reports and explicit scrobbles.
-- **Auth:** Plex's current Ed25519 JWT PIN flow with token refresh, Home-user switch, and per-server `accessToken` exchange; legacy PIN as fallback.
-- **Effort:** summing phase ranges gives **22.0–27.5 focused engineer-weeks** (plan for roughly 22–28 weeks solo); a daily-driver build with full DV/MKV and hardened sync is around 14–17.5 engineer-weeks, with downloads landing in Phase 6 before 1.0. Offline downloads are a required P0 feature. Phase 0 is a hard gate for runtime/sandbox/AetherEngine behavior and real Plex API contracts.
+---
 
-## Confirmed decisions (2026-12-24)
+## What it does
 
-- **Platform:** macOS 26.4+, Apple silicon, native Swift.
-- **HDR/Dolby Vision:** native P5/P8.1/P8.4; P7→P8.1 with FEL residual dropped by default; no Plex DV transcode.
-- **Playback engine:** **AetherEngine** as the single playback host (SPM; LGPL-3.0 + App Store/DRM binary exception; FFmpeg LGPL + libdovi MIT), subject to the remaining Phase 0b sandbox/PiP/performance gates.
-- **Offline downloads:** **required in 1.0 (P0)**; Plex Pass is available.
-- **Distribution:** Developer ID–notarized direct distribution (not Mac App Store).
-- **Bundle identifier:** `com.amberclad.app`. Phase 0b harness builds are unsigned/ad-hoc for now; the Apple developer team is provided before Phase 1 (notarized builds then follow the distribution decision).
-- **Name:** **Amberclad**.
-- **Test server:** `<test-server>:32400` — PMS `1.43.6.0-redacted`, API 1.2.5, machine ID `<redacted-machine-id>`; Plex Web reachable.
+### Browse
+- **Home**: Continue Watching cards and your server's promoted shelves, with pull to refresh.
+- **Library**: adaptive poster grid with container paging, sorting, unwatched filtering and an Available Offline filter.
+- **Search**: live debounced search across movies, shows and episodes.
+- **Detail pages**: artwork, metadata, technical details, credits, season and episode selector, and Mark Watched/Unwatched for movies, shows, seasons and episodes.
+- **Activity**: live Watching now sessions and per-user Recently watched, with initials chips and Load more.
+- **Downloads**: active and completed transfers, pause/resume/cancel/retry, storage summary, Play and Reveal in Finder for completed files, and Clear finished.
 
-Remaining Phase 0/1 setup items are listed in [§10.3 of the plan](docs/PLAN.md#103-remaining-items-to-settle-in-phase-01): Apple signing team (bundle ID decided: `com.amberclad.app`), legal DV/Atmos/P7 fixture media (acquisition under way — 13/17 files downloaded + DV-verified; P7-FEL/P7-MEL/P8.1 + Dolby Patterns Of Nature set in flight; checklist in `docs/phase-0/fixture-acquisition.md`; no DV item on the test server yet and upload blocked on library access), external display/network-path availability, sandboxed-app harness, and Watchlist API validation.
+### Playback
+- **One persistent player**: inline, floating mini player and in-window full-screen stage share a single AetherEngine surface without restarting playback. Supports pull-to-minimize, scroll restore, hover chrome, an Esc cascade, PiP, macOS Now Playing and Reduce Motion.
+- **Original files**: Plex originals play through AetherEngine via loopback remux or software decode, including MKV and modern codecs. Plex HLS conversion is an experimental opt-in and is never used for Dolby Vision.
+- **HDR and Dolby Vision**: native HDR10/HLG and Dolby Vision Profiles 5, 8.1 and 8.4; dual-layer Profile 7 plays as 8.1 with MEL lossless and the FEL residual dropped. Plex never transcodes Dolby Vision video.
+- **Audio and subtitles**: E-AC-3 JOC/Atmos copy, TrueHD/DTS bridging and decoding, PGS/ASS subtitle support, audio and subtitle track menus, and adjustable overlay subtitle size and background.
+- **On-screen controls**: scrubber, skip intro and skip credits, Next Episode, version switching, keyboard shortcuts and a Playback menu.
+- **Playback Info**: presentation advisories, plan and engine details, fallback info and Copy Diagnostics with no tokens, headers or credentials.
+- **Failure recovery**: Try Again, Switch Version or Lower Quality on the failure card.
+- **Dynamic Theater** (optional, off by default): collapses the window's bottom edge to the inline video after a 2-second dwell over the video or outside the window. The collapsed window ignores the pointer and restores when leaving inline playback, turning the toggle off, or relaunching.
 
-## Activity increment progress (server activity feed, 2026-12-27)
+### Watch-state sync
+- **Exactly-once watch state**: progress, completion and explicit mark watched/unwatched writes go through a durable SQLite outbox and reconciler, so each playback completes at most once.
+- **Offline queue**: watch-state writes made without a server connection flush automatically on reconnect.
+- **Sync status**: a Settings card shows pending items and last errors with Retry, Discard, Refresh now, Clear local history and Reset sync database. Plex remains authoritative.
+- **Scoped and private**: state is isolated per Plex server and user; signing out wipes that scope's local data.
 
-- **What:** the local History tab became a server-user activity feed — live **Watching now** (`GET /status/sessions`, 15 s light poll) and per-user **Recently watched** (`GET /status/sessions/history/all`, newest-first with Load more) — scoped to the signed-in account's server users (Plex has no public friends-activity API; research verdict 2026-12-27). The local history *recording* machinery stays dormant and untouched (Option A, user decision 2026-12-27). `PlexKit` gains the read-only `PlexActivity` client (tolerant id scalars, attribution resolver, deterministic ordering/paging); `ActivityView` renders byline attribution (name + initials chip; no avatar fetches in v1), item deep-links and inline error affordances. Live wire captures and verified behaviors (ascending paging, server-honored `accountID` filter, `/status/accounts` 404) are published in [docs/activity/fixtures/](docs/activity/fixtures/README.md). Tests 654 → **671** (PlexKit 98), zero-warning app builds (pre-existing test-target warnings out of scope); three development commits + close-out. Detail: [Activity increment](docs/activity/ACTIVITY-INCREMENT.md).
+### Offline downloads
+- **Original downloads**: authenticated Range-resuming downloads with part-key re-resolution, `.part` resume truth, size and SHA-256 validation, crash recovery and configurable concurrency.
+- **Compatible downloads** (Beta, default off): server-transcoded copies through `/downloadQueue`, with server status polling and Dolby Vision Profile 5 blocked before any request.
+- **Offline playback**: completed downloads play through the same AetherEngine path without a server connection; watch state queues locally and syncs later.
+- **Storage**: choose the app container or a custom folder via security-scoped bookmark; pause, resume, retry, cancel, remove, verify and clear finished downloads.
 
-## Phase 6 progress (offline downloads, 2026-12-27)
+### Settings and macOS integration
+- **Account**: Plex sign-in with the Ed25519 JWT PIN flow, server picker, account and Plex Home summary, and Sign Out.
+- **Appearance**: color scheme, accent color and icons-only sidebar.
+- **Playback**: original-only or experimental Plex HLS source selection, Dynamic Theater, subtitle size and background, skip intro and skip credits policies.
+- **Downloads**: download location, storage usage, default variant and the Compatible toggle.
+- **About**: version, bundle identifier and platform details.
 
-- **Core:** new Foundation-only `DownloadsKit` target (depends on `PlexKit`; CryptoKit for SHA-256) — `DownloadModels`/`DownloadSnapshot`/`DownloadPaths`/`DownloadRangePolicy`/`DownloadStateMachine`/`DownloadIntegrity`/`DownloadSpacePolicy`/`DownloadStore`(+`InMemory`)/`DownloadTransport`/`URLSessionDownloadTransport`/`DownloadEngine`/`DownloadQueueClient`/`CompatibleQueuePolicy`/`DownloadEngine+Compatible`. `PlexKit` gains `Encodable` metadata, `PlexDownloadRequestBuilder` (Range/If-Range, header-only bearer), `SessionCache`, `ServerTokenVault` (Keychain per-server), and the `/downloadQueue` client (`PlexDownloadQueue.swift`). `AmbercladStore` migrates to **schema v2** (`downloads` + `download_queue_state`, additive inside the existing transaction) with `SQLiteDownloadsStore` on the same `amberclad.sqlite` as sync. `PlaybackKit` adds `PlaybackLaunch.downloadID` + a `localFile` planner overload; `PlaybackCoordinator.resolveDownloadPlan` routes a completed download through the **same** `PlaybackPlanner → EngineLoadPlan → PlaybackHost → AetherEngine` path as streaming (no parallel offline stack). **No `SyncEngine` change** — offline is derived from truthful transport failures. Tests grew from the Phase 5 **480** to **654** (PlaybackKit 257, SyncKit 172, PlexKit 81, DownloadsKit 113, AmbercladStore 31), 0 failures.
-- **App:** `DownloadsCoordinator` (`@MainActor @Observable` façade mirroring `SyncCoordinator`) owns store/engine/location/preferences; `DownloadLocationStore` (security-scoped folder bookmark, container default); `DownloadQueueAdapter` over `AppState.serverRequest` (installed before every `engine.activate`, incl. the wake path). Offline launch rebuilds account/servers/sections from `CachedSession` + vault tokens → `.ready` with a provisional base; sync activates and fails truthfully → `.offline`. UI: `DownloadsView` (Active/Completed sections, storage summary, Clear Finished, offline banner), `DownloadControls` + shared `DownloadActions`, `Route.downloads` + sidebar row (badge = active+failed), Settings → Downloads card (location/variant/Compatible toggle default **off**/storage), PosterCard "Offline" badge, Detail/Library/Home offline surfaces, and the player "Offline · Downloaded" chip gated on `playback.isLocalPlayback`. Entitlement `com.apple.security.files.user-selected.read-write` in **both** `project.yml` and `Amberclad.entitlements`.
-- **Compatible variant:** default **off** in the UI (user preference); the Step 16 live-probe captured `/downloadQueue` wire fixtures on 2026-12-27 and the model was tightened to the observed shapes (queue id under `DownloadQueue[0].id`, `AddedQueueItems`/`DownloadQueueItem` lists, monotonic item ids, `deciding`/`processing`/`error`/`done` statuses, platform-differentiated decisions incl. `TranscodeSession`, 204 DELETE, media 404-during-processing) — the DV Profile 5 server-refusal and the media-ready shape remain fixture-blocked/provisional until observed. DV Profile 5 is blocked client-side before any queue request; the engine never falls back to original bytes when the queue is unavailable.
-- **Verification:** `swift test` **654 green / 0 failures**; `xcodebuild` Debug **BUILD SUCCEEDED** with **zero Swift compiler warnings** (clean build re-verified post-fix-round; incremental build re-verified post-Step-16 probe pass; only the benign pre-existing `appintentsmetadataprocessor` note); `xcodegen generate` is idempotent with purely-additive churn (+37/−2, the −2/+2 being the AetherEngine `Frameworks` entry regenerated under a new UUID) — neither the fix round nor the probe pass touched project files, so no regeneration was needed. Token-grep gate: header-only bearer, no token literals/URLs; DB-bytes sentinel covered by `DownloadStoreTests`; the Step 16 fixtures were deep-scanned (account JWT, client identifier, device private key — filenames-only) and scrubbed before publication. Deviations, decisions, known gaps and the Step 16 probe results (§8) are in [DOWNLOADS-INCREMENT.md](docs/phase-6/DOWNLOADS-INCREMENT.md); the human-run smoke matrix is [SMOKE.md](docs/phase-6/SMOKE.md).
-- **Live verification status:** the Step 16 live-probe pass **ran** (2026-12-27, env-gated `AMBERCLAD_LIVE_PROBE=1` via `Tools/AmberProbe`; the sub-track commit itself contained no live calls): 9 sanitized fixtures captured into [docs/phase-6/fixtures/](docs/phase-6/fixtures/README.md) — part-range 206 with `Content-Range` total == `Part.size`, header-only token acceptance, two-range concat SHA-256 parity, entitlement 401/404 fixtures (valid-token 200 baseline observed inline), the full queue lifecycle (add/status/error/204-delete) incl. platform-differentiated decisions and `TranscodeSession`, and media 404-during-processing; every server-side job cleaned up (verified: zero transcode sessions, zero leftover items). D19 (Compatible) is **ready to run**; D8 (offline HDR/DV local files) and D14 (Plex-Pass-lapse / restricted items) remain **blocked** (no DV items on the test server; restricted profile unobservable) *(2026-12-27: D14's restricted-item subcase is since **live-verified** — managed user **Test** → HTTP 404 on a Movies item via the new `as-user` probe; the D14 probe pass added 3 more fixtures; see the [D14 addendum](docs/phase-6/SMOKE.md); Plex-Pass-lapse still blocked)*. The DV Profile 5 server-refusal and the media-ready shape stay fixture-blocked/provisional. Pre-existing, out of scope: the `SyncEngineSQLiteIntegrationTests.swift:120` "variable 'engine' was never mutated" warning (predates this track).
+---
 
-## Phase 5 progress (presentation & player polish, 2026-12-26)
+## Keyboard shortcuts
 
-- **Core (PlaybackKit):** pure presentation phase machine (`PlayerPresentationModel`: `.hidden`/`.inline`/`.mini`/`.fullscreen`/`.settling`/`.tracking`/`.awaitingAnchor`/`.closing`), geometry/springs/gesture specs (`PlayerTransitionModel`), route-intent queue + anchor store + pointer hit policy (`PlayerPresentationRouting`), pull/restore scroll gates (`ScrollGestureGates`), chrome auto-hide + Esc cascade (`PlayerLayoutModel`), presentation advisories + status chip truth tables (`PresentationAdvisory`, `AdvisoryStatusChip`), subtitle overlay mapping/labels, skip session/policy + Up Next selection, keyboard routing, scrubber model. Tests grew from the Phase 4 **248** to **480** (PlaybackKit 254, SyncKit 170, PlexKit 38, AmbercladStore 18), 0 failures — including the 16 `PiPStopPolicyTests` from the PiP-stop fix step and the 52 `DynamicTheaterTests` from Step 16 (53 at landing; the bottom-edge gate removal, user decision 2026-12-27, nets −1).
-- **App:** `PlayerPresentationController` drives the model; `PlayerStageHost` keeps the single persistent `AetherPlayerView` in a window-level stage (masked hero + shadow, no rebind/reload); `PlayerSurfaceHost` measures the inline anchor; `PlayerStageOverlay` + `MiniPlayerChrome` + `PlayerPageChrome` render backdrop/cards/mini chrome/full-screen stage chrome; `AppState` owns the playback route rule (Back/`I` docks mini and pops the route, Q16; restore re-pushes), `⇧⌘F` full-screen stage, and View-menu items. Steps 10–14 added the live subtitle overlay + Subtitles/Audio menus (`C`/`A` cycles), skip pills/undo/Next Episode with honest Plex Pass gating, ended-card Next Episode + `N`, scrubber v2, hoisted keyboard (Space/K/P, ←/→, J/L, ⇧S, C, A, N, I), reduce-motion live toggle, and advisories with the top-bar chip + Playback Info Presentation section. **No theater mode** (Q14). Step 16 (P1 optional, default off) adds `DynamicTheaterWindowController` + `DynamicTheaterWindowMonitor` (Settings → Playback toggle "Dynamic Theater"), pinned inline layout in `PlayerPage`, the `onWillLeaveInline` restore hook, and a diagnostics `dynamicTheater:` line; the controller is inert when the flag is off.
-- **Gate + docs:** DEBUG-only `PresentationGate` (`AMBERCLAD_PRESENTATION_GATE=<ratingKey>`, `=1` → ep 1142) runs the real session through 50 × (`inline → mini → inline`, `inline → full-screen stage → inline`) + 5 PiP start/stop rounds, sampling state/format/firstFrame/loads/surface attach each step and verifying the listener closes on teardown; Release compiles it out. Runbook + criteria + watch-state safety in [gate-evidence/README.md](docs/phase-5/gate-evidence/README.md); live smoke P15–P33 (P30–P33 Dynamic Theater pending) and H1–H18 × presentation in [docs/phase-5/SMOKE.md](docs/phase-5/SMOKE.md); deviations and audit in [PLAYER-INCREMENT.md](docs/phase-5/PLAYER-INCREMENT.md).
-- **Live verification status (2026-12-26 hybrid Q8 session + PiP-stop fix step):** the 50-cycle gate ran: run 1 FAILed at cycle 10 (`criterion=pip-stop` — a real programmatic-PiP-stop defect, a start→stop race AVKit drops), fixed app-side with `PiPStopPolicy`; run 2 FAILed the same criterion environmentally (display asleep/session locked); run 3 **PASSED** (`cycles=50 pip=5`, 211 samples, listener closed). Hardware-verified: S1/S2, P22–P25 (+ Q8 pins) and P19's inline ended-card path + exactly-once completion (its movie/last-episode/mid-playback/stage variants unconfirmed). Step 16's P30–P33 Dynamic Theater rows are **NOT YET RUN** (code phase only; flag off by default). Still unexercised: P15–P18 (subtitle fixtures / Plex Pass), P26–P28 conditional rows (unconfirmed), and the H1–H18 × presentation matrix and S14 (HDR/DV fixtures / multi-version items). Earlier live runs covered P5–P9/P11 (P5/P7 hardware-verified; P10/P12/P13/P14 partial or deferred — see SMOKE.md).
+| Keys | Action |
+| --- | --- |
+| `Space` / `K` / `P` | Play or pause |
+| `←` / `→` | Seek 5 seconds |
+| `J` / `L` | Seek 10 seconds |
+| `⇧S` | Skip active intro or credits marker |
+| `C` | Cycle subtitle track |
+| `A` | Cycle audio track |
+| `N` | Next episode |
+| `I` | Minimize or restore the mini player |
+| `F` | Toggle native window full screen |
+| `Esc` | Exit stage full screen, native full screen or return / minimize |
+| `⇧⌘F` | Toggle in-window full-screen stage |
+| `⌘P` | Play or pause |
+| `⇧⌘P` | Picture in Picture |
+| `⌘I` | Playback Info |
+| `⌘.` | Stop playback |
+| `⌘[` / `⌘]` | Back / forward |
+| `⇧⌘H` | Home |
 
-## Phase 2 progress (playback increment, 2026-12-25)
+---
 
-- **Step 0 gate:** AetherEngine 7.86.0 embedded in the signed (team `<redacted-team-id>`), hardened, sandboxed app; nine `AetherLib*.framework` binaries auto-embedded and team-signed; Ray Gunn `20082` played 11.71 s from position 0 with first frame in ~1 s (`hdr10`, loopback, `streamCopy`), no sandbox denials, no library-validation faults. Accepted deviation: the engine's in-app HLS listener binds `0.0.0.0:<ephemeral>` (random 128-bit path token, 24 non-loopback peer cap) rather than loopback only — see `docs/phase-2/GATE.md`.
-- **Core:** `PlexKit` gains markers/chapters/DOVI stream fields, header-only token transport (`X-Plex-Token` no longer in any query string), `fullItem`, playback/decision/transcode/stop request builders, timeline send + ack parser, and `/:/prefs`. New `PlaybackKit` (facts projection, decision contract, planner with original-only default + experimental Plex HLS mode + P7 policies + `.localFile` seam, truthful badges, markers). New `SyncKit` (`WatchPolicy` from server prefs; event-sourced `PlaybackSyncTracker` with first-report-ignore → refetch → scrobble fallback, threshold complete → refetch never scrobble, 10 s heartbeat, immediate pause/seek/stop, ended handling, scope tagging, Codable commands). **73 tests** (`PlexKitTests` 26, `PlaybackKitTests` 23, `SyncKitTests` 24).
-- **App:** `PlaybackHost` (one engine/view/PiP, Now Playing opt-ins, event stream), `PlaybackCoordinator` (plan + fallbacks + stall watchdog + sync dispatch + diagnostics), `WatchSyncService` actor, `PlayerPage`/`PlayerChrome`/`ScrubBar`/`PlaybackFailureCard`/`PlaybackInfoSheet`, audio-track menu, PiP button, full-screen (F/Esc), keyboard controls, Playback menu, `.player` route that stops playback on Back, all six toast sites wired to real playback, Settings Playback card (Original only default; experimental HLS opt-in). `xcodebuild` Debug build succeeds with zero warnings.
-- **Not yet exercised live:** the human smoke matrix in `docs/phase-2/SMOKE.md` (watch-state writes on ep `1142` with pre/post capture and restore via `docs/phase-2/scripts/smoke-watch-state.py`).
+## Build and run
 
-## Phase 1 progress (UI increment, 2026-12-25)
+Requirements:
 
-- **Project scaffold:** XcodeGen `project.yml` → `Amberclad.xcodeproj`; app target `Amberclad` (macOS 26.4+, Swift 6 strict concurrency, sandboxed, signed with the stable "Apple Development" identity so Keychain trust survives rebuilds, bundle `com.amberclad.app`) + local package `Packages/AmbercladCore` (product `PlexKit`, no third-party deps).
-- **PlexKit core:** identity headers, Ed25519 JWT PIN auth + Keychain storage, cloud client (account/resources/home-users XML; numeric-or-string account id), typed server client (sections, promoted hubs, continue watching, section hubs, paged library items, item/children, hub-shaped `/hubs/search`, `PUT /:/scrobble` + `PUT /:/unscrobble` with the library-plugin identifier and ratingKey), ephemeral no-cache sessions, connection ranking/failover. **13 unit tests** decode the live Phase 0a fixtures and snapshot the watch-state request contract (`swift test` green).
-- **App shell:** hidden-title-bar window, 80/204 pt icon rail with library rows, custom single route stack (⌘[ / ⌘] / ⇧H), true-black theme + seven accents (amber default), Liquid Glass surfaces, soft scroll-edge fades, toasts.
-- **Screens:** Connect (strong PIN + code + browser handoff + polling — strong-PIN codes are long by design, so the handoff uses the code-prefilled `app.plex.tv/auth#` deep link, not the 4-character `plex.tv/link` page), server picker, connection-failure retry, Home (Continue Watching landscape cards + promoted hub rows with the duplicate continue-watching/music/playlist hubs filtered, pull-to-refresh, skeletons), Library (adaptive poster grid, container paging, sort + unwatched filter), Search (debounced, state survives back/forward, hub-shaped `/hubs/search` flattened movie→show→episode), Movie/Show/Episode pages (backdrop + overlapping poster, format chips, Mark Watched/Unwatched via the live-verified `PUT /:/scrobble` + `PUT /:/unscrobble` contract with list refresh, credits, technical details, season chips + episode rows with loading/error/empty states; shows have no bulk-mark button until leaf traversal lands), Settings. Artwork loads through a token-header image loader (no token in URLs, memory-only cache); the failover-winning connection is remembered for artwork and requests.
-- **Verified:** `xcodebuild` Debug build succeeds with zero warnings; app launches, keeps a live window, no crash reports, no sandbox denials. Sign-in requires a human browser step, so the live-data path is exercised on first real use.
+- macOS 26.4 or newer on Apple silicon
+- Xcode 27 or newer (developed with Xcode 27.3 and Swift 6.4)
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) when regenerating the project
+- [AetherEngine](https://github.com/superuser404notfound/AetherEngine) 7.86.0 or newer, fetched via Swift Package Manager
 
-## Phase 0 progress
+The generated `Amberclad.xcodeproj` is included in the repository, so you can open it directly:
 
-- **JWT sign-in verified live** (Ed25519 pin + poll); account has Plex Pass (`roles: plexpass`, server `myPlexSubscription=true`).
-- **Server verified:** PMS `1.43.6.0-redacted`, API `1.2.5`, 3 libraries (347 movies, 346 shows, 0 music), per-server token works over local `plex.direct` HTTPS with normal certificate validation.
-- **Sanitized fixtures captured** in `docs/phase-0/fixtures/`: resources, account, server root, features, media providers, libraries, hubs, continue watching, movie/show/episode metadata, section sample.
-- **Downloads mechanism resolved:** primary = authenticated, Range-resumable original-part download (live probe: HTTP 206, Content-Range matches `Part.size`, ETag, 206 on original MKV) → AetherEngine local remux/playback; optional = official `/downloadQueue` API for server-transcoded "Compatible" variants. `Part` keys must be re-resolved by ratingKey before resuming.
-- **AetherEngine 7.86.0 resolved, compiled, and playback-verified** via SPM in `Tools/PlaybackProbe` with Xcode 27.3/Swift 6.4 (FFmpegBuild 4.2.2, LibDovi 2.2.0, SMBClient 0.3.1); local LICENSE/licensing docs confirm the LGPL-3.0 + App Store/DRM exception and static-link source-pointer obligations. An AppKit probe loaded four real Plex titles by original part URL + `LoadOptions(httpHeaders:)`: Ray Gunn (HEVC 4K HDR10 → loopback, streamCopy audio), Interstellar (AV1 4K HDR10 → loopback, Opus bridged), The Crossing (AV1 1080p → loopback, bridged), Clone Wars (VC1/TrueHD → software route, decoded audio). First frame ~1 s; 15–26 s smooth runs. Remaining Phase 0b: sandboxed harness, subtitles, PiP/Now Playing, seeks/reload, DV fixtures, perf/teardown budgets.
-- **Real media on the server** includes HDR10 HEVC 4K, HDR10 AV1 4K, VC1/TrueHD 1080p, AV1 1080p + Opus, PGS/SRT subtitles, chapters, intro/credits markers, and extras — useful for Phase 0/remux testing.
-- **Transcode decision endpoint contract verified live** (read-only): platform whitelist quirk (Mac-like/Linux identities → 400 on every decision request; Windows/iOS/Android/tvOS → 200), raw `path` requirement, `hasMDE`/`partIndex` rules, profile-directive behavior, and legacy-vs-MDE verdicts for four titles — see `docs/phase-0/LAB.md`. The endpoint stays an optional planner pre-check, not a dependency.
-- **Write-side watch state verified live** (user-approved item, The Crossing ep `1142`, restored to its pre-test state afterward): timeline ack XML (`progress`/`complete`/`ignore`), the first-past-threshold-report `ignore` rule, sub-0.05 s LAN commit, threshold auto-complete (`viewCount` +1, `viewOffset` cleared — never also scrobble), scrobble/unscrobble side effects (scrobble clears position; unscrobble clears `lastViewedAt`), and the `stopped` position window (60 s floor confirmed; 97% not stored; mid positions stored). Server prefs: threshold=95, behaviour=3.
-- **DV/Atmos fixture acquisition under way (agent-driven; approved ①+②+③+④, 2026-12-24):** Jellyfin P5/P8.1/P8.4 set — **6/6 downloaded, checksums + DOVI records verified** (video-only synthetic patterns); FFmpeg FATE — **6/6 verified** incl. real-P8.4 `dv84.mov` and genuine dual-layer P7 `el=1` fixtures; **Wayback dvtest jackpot** — real MakeMKV P7-FEL/P7-MEL/P8.1 + P5 Amaze MKVs are archived (makemkv.com 404s now): **Amaze verified as 4K60 P5 with real E-AC-3 JOC Atmos bed (5.1 + LFE)**, closing the JOC gap; the other three downloading. Dolby kit direct download is fingerprint-blocked (CloudFront 403) but its official `24fps.zip` ("Patterns Of Nature" P5/P8.1/P8.4 clips, **every file DD+JOC Atmos**) is archived on Wayback and downloading. Inventory scan proved the test server holds **zero DV items**, so these fixtures are the sole matrix sources. **First end-to-end proof:** AetherEngine played Amaze from a local file — `videoFormat=dolbyVision`, loopback route, **JOC streamCopy**, first frame <1 s, real-time 4K60. Exact URLs/checksums: `docs/phase-0/fixture-acquisition.md`; every file gated by `Tools/verify-dv-fixtures.sh` before joining the matrix. Upload to the test server is blocked on library access (no SSH/SMB to `/media/Movies/...`).
+```bash
+open Amberclad.xcodeproj
+```
 
-> Not affiliated with or endorsed by Plex or Dolby. See the plan's licensing section for third-party attribution obligations.
+Or build from the command line:
+
+```bash
+xcodebuild -project Amberclad.xcodeproj -scheme Amberclad \
+  -configuration Debug -destination 'platform=macOS,arch=arm64' build
+```
+
+Run the unit tests:
+
+```bash
+cd Packages/AmbercladCore && swift test
+```
+
+`project.yml` describes the project. After adding or removing source files, regenerate the Xcode project:
+
+```bash
+xcodegen generate
+```
+
+The app is sandboxed with an app-container download folder default and user-selected read/write access for custom folders. `project.yml` signs Debug builds with the local Apple Development team; set `DEVELOPMENT_TEAM` to your own team when building elsewhere.
+
+---
+
+## Architecture
+
+| Path | Purpose |
+| --- | --- |
+| `Amberclad/` | App target: SwiftUI screens, AppKit window and presentation plumbing, menu commands and app state |
+| `Amberclad/Playback/` | Persistent AetherEngine host, playback coordinator, presentation controller, Dynamic Theater window controller, gates and diagnostics |
+| `Amberclad/Views/` | Home, Library, Detail, Search, Activity, Downloads, Settings and shell views; player page, chrome, scrubber, skip pills and playback info/failure views under `Views/Player/` |
+| `Amberclad/Sync/`, `Amberclad/Downloads/` | App-facing sync status and coordinator, downloads coordinator, download location store and download queue adapter |
+| `Packages/AmbercladCore/Sources/PlexKit/` | Plex auth, cloud and server clients, typed models, session cache, Keychain token vault, activity and `/downloadQueue` clients |
+| `Packages/AmbercladCore/Sources/PlaybackKit/` | Pure playback planner, media facts, presentation state machine, Dynamic Theater core, scrubber, skip, keyboard, subtitle and PiP-stop models |
+| `Packages/AmbercladCore/Sources/SyncKit/` | Durable outbox, reconciler, explicit intents, watch-state mirror and exactly-once completion tracker |
+| `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resuming download engine, Compatible queue lifecycle, integrity, paths, storage and queue policies |
+| `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema, migrations and stores for sync, history and downloads (schema v2) |
+| `Packages/AmbercladCore/Tests/` | 671 unit tests covering PlexKit, PlaybackKit, SyncKit, DownloadsKit and AmbercladStore |
+| `Tools/` | Diagnostic probes and verification scripts (`AmberProbe`, `PlaybackProbe`, DV fixture gate) |
+| `docs/` | Implementation notes, smoke matrices and sanitized API fixtures |
+
+---
+
+## Scope and limitations
+
+- macOS 26.4+ on Apple silicon only.
+- In-app Plex Home user switching is not implemented; Plex Home users are listed in Settings and used for Activity attribution.
+- Plex HLS conversion is experimental and off by default; it is never used for Dolby Vision.
+- Skip intro and skip credits require Plex Pass and marker data from the server.
+- Compatible downloads are Beta and off by default; Dolby Vision Profile 5 items are never offered for them.
+- Playback of some formats depends on AetherEngine and macOS codec support; hardware-dependent paths such as Dolby Vision and picture-in-picture require supported Macs and displays.
+
+---
+
+## Credits and license
+
+- [AetherEngine](https://github.com/superuser404notfound/AetherEngine) powers playback under LGPL-3.0 with an App Store/DRM exception; it uses FFmpeg (LGPL) and libdovi (MIT).
+- Plex is a trademark of Plex, Inc. Amberclad is not affiliated with or endorsed by Plex or Dolby.
+
+Amberclad is open source under the [GPL-3.0 License](LICENSE).
