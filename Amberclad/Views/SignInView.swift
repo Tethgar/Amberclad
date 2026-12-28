@@ -33,15 +33,25 @@ struct SignInView: View {
     }
 
     private var brandMark: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(theme.logoGradient)
-                .frame(width: 64, height: 64)
-            Image(systemName: "play.rectangle.fill")
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(.white)
+        Group {
+            if let icon = NSImage(named: NSImage.applicationIconName) {
+                Image(nsImage: icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 64, height: 64)
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.logoGradient)
+                        .frame(width: 64, height: 64)
+                    Image(systemName: "play.rectangle.fill")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundStyle(.white)
+                }
+                .shadow(color: theme.accent.opacity(0.35), radius: 18, y: 8)
+            }
         }
-        .shadow(color: theme.accent.opacity(0.35), radius: 18, y: 8)
     }
 
     @ViewBuilder
