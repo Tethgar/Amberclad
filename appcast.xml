@@ -4,12 +4,12 @@
         <title>Amberclad</title>
         <item>
             <title>0.1.1</title>
-            <pubDate>Mon, 28 Dec 2026 16:35:38 -0500</pubDate>
+            <pubDate>Mon, 28 Dec 2026 16:50:15 -0500</pubDate>
             <sparkle:version>2</sparkle:version>
             <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.1/Amberclad-0.1.1.dmg" length="23538176" type="application/octet-stream" sparkle:edSignature="diVRomaCxkOwLqNSOYrP9rOIiKSHXZSIDiNH3aCbFkczlRpBeEW7RynpUawwXTUMgdUTW8yrdhW78SQxd64bCg=="/>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.1/Amberclad-0.1.1.dmg" length="23538176" type="application/octet-stream" sparkle:edSignature="gFr4FoHvRBJ5FcJUgSYLb912t9zt2QUaocZzRJoY6q1tw/jpb/ccn00rzId9NUBuvQpzaebx4Aa22JGBTAK2AQ=="/>
         </item>
     </channel>
 </rss>
