@@ -49,6 +49,10 @@ final class AppState {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
     }
 
+    static var productBuild: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+    }
+
     // MARK: - Navigation (custom route stack; no tabs — PLAN.md §2.2)
 
     enum Route: Hashable {

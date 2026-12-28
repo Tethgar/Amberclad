@@ -803,7 +803,7 @@ struct SettingsView: View {
 
     private var aboutCard: some View {
         settingsCard(title: "About") {
-            infoRow("Version", "\(AppState.productVersion) (build 1)")
+            infoRow("Version", "\(AppState.productVersion) (build \(AppState.productBuild))")
             infoRow("Bundle", "com.amberclad.app")
             infoRow("Platform", "macOS 26.4+ · Apple silicon · Swift 6")
             Text("Design language inspired by SwifTube. Playback, watch-state sync and Downloads & offline land across phases.")
