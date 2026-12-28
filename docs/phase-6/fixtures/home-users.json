@@ -1,0 +1,42 @@
+[
+  {
+    "admin" : "yes",
+    "guest" : "no",
+    "hasPassword" : "yes",
+    "idPrefix" : "<redacted-id-prefix>",
+    "restricted" : "no",
+    "title" : "Owner"
+  },
+  {
+    "admin" : "no",
+    "guest" : "no",
+    "hasPassword" : "yes",
+    "idPrefix" : "<redacted-id-prefix>",
+    "restricted" : "no",
+    "title" : "User A"
+  },
+  {
+    "admin" : "no",
+    "guest" : "no",
+    "hasPassword" : "yes",
+    "idPrefix" : "<redacted-id-prefix>",
+    "restricted" : "no",
+    "title" : "User B"
+  },
+  {
+    "admin" : "no",
+    "guest" : "yes",
+    "hasPassword" : "no",
+    "idPrefix" : "<redacted-id-prefix>",
+    "restricted" : "yes",
+    "title" : "Guest"
+  },
+  {
+    "admin" : "no",
+    "guest" : "no",
+    "hasPassword" : "no",
+    "idPrefix" : "<redacted-id-prefix>",
+    "restricted" : "yes",
+    "title" : "Test"
+  }
+]

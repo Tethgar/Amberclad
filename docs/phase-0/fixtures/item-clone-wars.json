@@ -1,0 +1,2290 @@
+{
+  "MediaContainer" : {
+    "allowSync" : true,
+    "identifier" : "com.plexapp.plugins.library",
+    "librarySectionID" : 1,
+    "librarySectionTitle" : "Movies",
+    "librarySectionUUID" : "<redacted-section-uuid>",
+    "Metadata" : [
+      {
+        "addedAt" : 1797646498,
+        "art" : "\/library\/metadata\/20117\/art\/1797678474",
+        "Chapter" : [
+          {
+            "endTimeOffset" : 16265,
+            "filter" : "thumb=129945",
+            "id" : 129945,
+            "index" : 1,
+            "startTimeOffset" : 0,
+            "tag" : "Opening Logo"
+          },
+          {
+            "endTimeOffset" : 154237,
+            "filter" : "thumb=129946",
+            "id" : 129946,
+            "index" : 2,
+            "startTimeOffset" : 16265,
+            "tag" : "The Clone Wars"
+          },
+          {
+            "endTimeOffset" : 203495,
+            "filter" : "thumb=129947",
+            "id" : 129947,
+            "index" : 3,
+            "startTimeOffset" : 154237,
+            "tag" : "Dispatching a Messenger"
+          },
+          {
+            "endTimeOffset" : 432974,
+            "filter" : "thumb=129948",
+            "id" : 129948,
+            "index" : 4,
+            "startTimeOffset" : 203495,
+            "tag" : "Battle Position"
+          },
+          {
+            "endTimeOffset" : 623122,
+            "filter" : "thumb=129949",
+            "id" : 129949,
+            "index" : 5,
+            "startTimeOffset" : 432974,
+            "tag" : "The New Padawan"
+          },
+          {
+            "endTimeOffset" : 652318,
+            "filter" : "thumb=129950",
+            "id" : 129950,
+            "index" : 6,
+            "startTimeOffset" : 623122,
+            "tag" : "The Sith Conspire"
+          },
+          {
+            "endTimeOffset" : 784784,
+            "filter" : "thumb=129951",
+            "id" : 129951,
+            "index" : 7,
+            "startTimeOffset" : 652318,
+            "tag" : "Rex and Ahsoka"
+          },
+          {
+            "endTimeOffset" : 873456,
+            "filter" : "thumb=129952",
+            "id" : 129952,
+            "index" : 8,
+            "startTimeOffset" : 784784,
+            "tag" : "Planning the Strike"
+          },
+          {
+            "endTimeOffset" : 922213,
+            "filter" : "thumb=129953",
+            "id" : 129953,
+            "index" : 9,
+            "startTimeOffset" : 873456,
+            "tag" : "Scout Report"
+          },
+          {
+            "endTimeOffset" : 1023480,
+            "filter" : "thumb=129954",
+            "id" : 129954,
+            "index" : 10,
+            "startTimeOffset" : 922213,
+            "tag" : "Beneath the Shields"
+          },
+          {
+            "endTimeOffset" : 1261720,
+            "filter" : "thumb=129955",
+            "id" : 129955,
+            "index" : 11,
+            "startTimeOffset" : 1023480,
+            "tag" : "The Battle Is Joined"
+          },
+          {
+            "endTimeOffset" : 1297510,
+            "filter" : "thumb=129956",
+            "id" : 129956,
+            "index" : 12,
+            "startTimeOffset" : 1261720,
+            "tag" : "Reinforcements Arrive"
+          },
+          {
+            "endTimeOffset" : 1391850,
+            "filter" : "thumb=129957",
+            "id" : 129957,
+            "index" : 13,
+            "startTimeOffset" : 1297510,
+            "tag" : "Surrounded by Droids"
+          },
+          {
+            "endTimeOffset" : 1521270,
+            "filter" : "thumb=129958",
+            "id" : 129958,
+            "index" : 14,
+            "startTimeOffset" : 1391850,
+            "tag" : "The Negotiator"
+          },
+          {
+            "endTimeOffset" : 1577620,
+            "filter" : "thumb=129959",
+            "id" : 129959,
+            "index" : 15,
+            "startTimeOffset" : 1521270,
+            "tag" : "Master and Apprentice"
+          },
+          {
+            "endTimeOffset" : 1689400,
+            "filter" : "thumb=129960",
+            "id" : 129960,
+            "index" : 16,
+            "startTimeOffset" : 1577620,
+            "tag" : "New Assignments"
+          },
+          {
+            "endTimeOffset" : 1768140,
+            "filter" : "thumb=129961",
+            "id" : 129961,
+            "index" : 17,
+            "startTimeOffset" : 1689400,
+            "tag" : "Return of the Hunters"
+          },
+          {
+            "endTimeOffset" : 1869030,
+            "filter" : "thumb=129962",
+            "id" : 129962,
+            "index" : 18,
+            "startTimeOffset" : 1768140,
+            "tag" : "War Stories"
+          },
+          {
+            "endTimeOffset" : 1983690,
+            "filter" : "thumb=129963",
+            "id" : 129963,
+            "index" : 19,
+            "startTimeOffset" : 1869030,
+            "tag" : "Obi-Wan and Jabba"
+          },
+          {
+            "endTimeOffset" : 2323740,
+            "filter" : "thumb=129964",
+            "id" : 129964,
+            "index" : 20,
+            "startTimeOffset" : 1983690,
+            "tag" : "Vertical Assault"
+          },
+          {
+            "endTimeOffset" : 2490110,
+            "filter" : "thumb=129965",
+            "id" : 129965,
+            "index" : 21,
+            "startTimeOffset" : 2323740,
+            "tag" : "Inside the Monastery"
+          },
+          {
+            "endTimeOffset" : 2556470,
+            "filter" : "thumb=129966",
+            "id" : 129966,
+            "index" : 22,
+            "startTimeOffset" : 2490110,
+            "tag" : "Dooku's Play"
+          },
+          {
+            "endTimeOffset" : 2657610,
+            "filter" : "thumb=129967",
+            "id" : 129967,
+            "index" : 23,
+            "startTimeOffset" : 2556470,
+            "tag" : "Securing the Huttlet"
+          },
+          {
+            "endTimeOffset" : 2707080,
+            "filter" : "thumb=129968",
+            "id" : 129968,
+            "index" : 24,
+            "startTimeOffset" : 2657610,
+            "tag" : "Proof of Treachery"
+          },
+          {
+            "endTimeOffset" : 2861070,
+            "filter" : "thumb=129969",
+            "id" : 129969,
+            "index" : 25,
+            "startTimeOffset" : 2707080,
+            "tag" : "Separatist Counterassault"
+          },
+          {
+            "endTimeOffset" : 2970340,
+            "filter" : "thumb=129970",
+            "id" : 129970,
+            "index" : 26,
+            "startTimeOffset" : 2861070,
+            "tag" : "Breaching the Castle"
+          },
+          {
+            "endTimeOffset" : 3033200,
+            "filter" : "thumb=129971",
+            "id" : 129971,
+            "index" : 27,
+            "startTimeOffset" : 2970340,
+            "tag" : "Ventress in Control"
+          },
+          {
+            "endTimeOffset" : 3289040,
+            "filter" : "thumb=129972",
+            "id" : 129972,
+            "index" : 28,
+            "startTimeOffset" : 3033200,
+            "tag" : "Launch All Fighters"
+          },
+          {
+            "endTimeOffset" : 3381800,
+            "filter" : "thumb=129973",
+            "id" : 129973,
+            "index" : 29,
+            "startTimeOffset" : 3289040,
+            "tag" : "Spice Freighter"
+          },
+          {
+            "endTimeOffset" : 3471550,
+            "filter" : "thumb=70412",
+            "id" : 70412,
+            "index" : 30,
+            "startTimeOffset" : 3381800,
+            "tag" : "Last Stand"
+          },
+          {
+            "endTimeOffset" : 3708540,
+            "filter" : "thumb=129974",
+            "id" : 129974,
+            "index" : 31,
+            "startTimeOffset" : 3471550,
+            "tag" : "The Mission Comes First"
+          },
+          {
+            "endTimeOffset" : 3846380,
+            "filter" : "thumb=129975",
+            "id" : 129975,
+            "index" : 32,
+            "startTimeOffset" : 3708540,
+            "tag" : "Pursuit of the Twilight"
+          },
+          {
+            "endTimeOffset" : 3977600,
+            "filter" : "thumb=129976",
+            "id" : 129976,
+            "index" : 33,
+            "startTimeOffset" : 3846380,
+            "tag" : "Obi-Wan vs. Ventress"
+          },
+          {
+            "endTimeOffset" : 4086870,
+            "filter" : "thumb=129977",
+            "id" : 129977,
+            "index" : 34,
+            "startTimeOffset" : 3977600,
+            "tag" : "Through Hyperspace"
+          },
+          {
+            "endTimeOffset" : 4165290,
+            "filter" : "thumb=129978",
+            "id" : 129978,
+            "index" : 35,
+            "startTimeOffset" : 4086870,
+            "tag" : "The Lies of Dooku"
+          },
+          {
+            "endTimeOffset" : 4416080,
+            "filter" : "thumb=129979",
+            "id" : 129979,
+            "index" : 36,
+            "startTimeOffset" : 4165290,
+            "tag" : "Dogfight Over Tattoine"
+          },
+          {
+            "endTimeOffset" : 4537320,
+            "filter" : "thumb=129980",
+            "id" : 129980,
+            "index" : 37,
+            "startTimeOffset" : 4416080,
+            "tag" : "Grand Adventure of Politics"
+          },
+          {
+            "endTimeOffset" : 4588540,
+            "filter" : "thumb=129981",
+            "id" : 129981,
+            "index" : 38,
+            "startTimeOffset" : 4537320,
+            "tag" : "Stranded in the Desert"
+          },
+          {
+            "endTimeOffset" : 4653360,
+            "filter" : "thumb=129982",
+            "id" : 129982,
+            "index" : 39,
+            "startTimeOffset" : 4588540,
+            "tag" : "Ziro the Hutt"
+          },
+          {
+            "endTimeOffset" : 4749830,
+            "filter" : "thumb=129983",
+            "id" : 129983,
+            "index" : 40,
+            "startTimeOffset" : 4653360,
+            "tag" : "Padmé Confronts Ziro"
+          },
+          {
+            "endTimeOffset" : 4986190,
+            "filter" : "thumb=129984",
+            "id" : 129984,
+            "index" : 41,
+            "startTimeOffset" : 4749830,
+            "tag" : "Exposing the Truth"
+          },
+          {
+            "endTimeOffset" : 5032320,
+            "filter" : "thumb=129985",
+            "id" : 129985,
+            "index" : 42,
+            "startTimeOffset" : 4986190,
+            "tag" : "A Call for Help"
+          },
+          {
+            "endTimeOffset" : 5257960,
+            "filter" : "thumb=129986",
+            "id" : 129986,
+            "index" : 43,
+            "startTimeOffset" : 5032320,
+            "tag" : "Separate Duels"
+          },
+          {
+            "endTimeOffset" : 5390180,
+            "filter" : "thumb=129987",
+            "id" : 129987,
+            "index" : 44,
+            "startTimeOffset" : 5257960,
+            "tag" : "Showdown"
+          },
+          {
+            "endTimeOffset" : 5636170,
+            "filter" : "thumb=129988",
+            "id" : 129988,
+            "index" : 45,
+            "startTimeOffset" : 5390180,
+            "tag" : "Conspiracy Revealed\/Reunion"
+          },
+          {
+            "endTimeOffset" : 5910080,
+            "filter" : "thumb=5793",
+            "id" : 5793,
+            "index" : 46,
+            "startTimeOffset" : 5636170,
+            "tag" : "End Credits"
+          }
+        ],
+        "chapterSource" : "media",
+        "CommonSenseMedia" : [
+          {
+            "AgeRating" : [
+              {
+                "age" : 8,
+                "rating" : 2,
+                "type" : "official"
+              }
+            ],
+            "id" : 226,
+            "oneLiner" : "CGI Star Wars saga is dull, despite action."
+          }
+        ],
+        "contentRating" : "PG",
+        "Country" : [
+          {
+            "filter" : "country=207",
+            "id" : 207,
+            "tag" : "United States of America"
+          }
+        ],
+        "Director" : [
+          {
+            "filter" : "director=32185",
+            "id" : 32185,
+            "tag" : "Dave Filoni",
+            "tagKey" : "5d77683a880197001ec9457f",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/4e7e9295352b0f10694e67cf855c7341.jpg"
+          }
+        ],
+        "duration" : 5910076,
+        "Extras" : {
+          "Metadata" : [
+            {
+              "addedAt" : 1217563200,
+              "duration" : 123000,
+              "extraType" : 1,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(682720)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20118\/thumb\/1217563200"
+                }
+              ],
+              "index" : 1,
+              "key" : "\/library\/metadata\/20118",
+              "Media" : [
+                {
+                  "aspectRatio" : 2.3500000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 5000,
+                  "container" : "mp4",
+                  "duration" : 123000,
+                  "hasVoiceActivity" : false,
+                  "height" : 816,
+                  "id" : 26440,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 123000,
+                      "id" : 26440,
+                      "key" : "\/services\/iva\/assets\/682720\/video.mp4?fmt=4&bitrate=5000",
+                      "Stream" : [
+                        {
+                          "bitrate" : 5000,
+                          "codec" : "h264",
+                          "displayTitle" : "1080p",
+                          "extendedDisplayTitle" : "1080p (H.264)",
+                          "height" : 816,
+                          "id" : 224660,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 1920
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224661,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "1080",
+                  "width" : 1920
+                },
+                {
+                  "aspectRatio" : 2.3500000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 2500,
+                  "container" : "mp4",
+                  "duration" : 123000,
+                  "hasVoiceActivity" : false,
+                  "height" : 544,
+                  "id" : 26441,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 123000,
+                      "id" : 26441,
+                      "key" : "\/services\/iva\/assets\/682720\/video.mp4?fmt=4&bitrate=2500",
+                      "Stream" : [
+                        {
+                          "bitrate" : 2500,
+                          "codec" : "h264",
+                          "displayTitle" : "720p",
+                          "extendedDisplayTitle" : "720p (H.264)",
+                          "height" : 544,
+                          "id" : 224662,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 1280
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224663,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "720",
+                  "width" : 1280
+                },
+                {
+                  "aspectRatio" : 2.3500000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 123000,
+                  "hasVoiceActivity" : false,
+                  "height" : 204,
+                  "id" : 26442,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 123000,
+                      "id" : 26442,
+                      "key" : "\/services\/iva\/assets\/682720\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 204,
+                          "id" : 224664,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224665,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-01",
+              "primaryGuid" : "plex:\/\/movie\/5d776838880197001ec9401d",
+              "ratingKey" : "20118",
+              "subtype" : "trailer",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20118\/thumb\/1217563200",
+              "title" : "Star Wars: The Clone Wars",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219723200,
+              "duration" : 152000,
+              "extraType" : 5,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(365335)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20119\/thumb\/1219723200"
+                }
+              ],
+              "index" : 2,
+              "key" : "\/library\/metadata\/20119",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 152000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26443,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 152000,
+                      "id" : 26443,
+                      "key" : "\/services\/iva\/assets\/365335\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224666,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224667,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-26",
+              "ratingKey" : "20119",
+              "subtype" : "behindTheScenes",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20119\/thumb\/1219723200",
+              "title" : "Star Wars: The Clone Wars",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219118400,
+              "duration" : 23000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(47639)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (Rex Takes Charge)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20120\/thumb\/1219118400"
+                }
+              ],
+              "index" : 3,
+              "key" : "\/library\/metadata\/20120",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 23000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26444,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 23000,
+                      "id" : 26444,
+                      "key" : "\/services\/iva\/assets\/47639\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224668,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224669,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-19",
+              "ratingKey" : "20120",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20120\/thumb\/1219118400",
+              "title" : "Star Wars: The Clone Wars (Rex Takes Charge)",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219204800,
+              "duration" : 48000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(56776)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (The Vertical Battle)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20121\/thumb\/1219204800"
+                }
+              ],
+              "index" : 4,
+              "key" : "\/library\/metadata\/20121",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 48000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26445,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 48000,
+                      "id" : 26445,
+                      "key" : "\/services\/iva\/assets\/56776\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224670,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224671,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-20",
+              "ratingKey" : "20121",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20121\/thumb\/1219204800",
+              "title" : "Star Wars: The Clone Wars (The Vertical Battle)",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219723200,
+              "duration" : 31000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(920838)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (Anakin's New Padawin)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20122\/thumb\/1219723200"
+                }
+              ],
+              "index" : 5,
+              "key" : "\/library\/metadata\/20122",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 31000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26446,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 31000,
+                      "id" : 26446,
+                      "key" : "\/services\/iva\/assets\/920838\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224672,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224673,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-26",
+              "ratingKey" : "20122",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20122\/thumb\/1219723200",
+              "title" : "Star Wars: The Clone Wars (Anakin's New Padawin)",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219118400,
+              "duration" : 48000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(62249)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (Obi-Wan Vs. Ventress)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20123\/thumb\/1219118400"
+                }
+              ],
+              "index" : 6,
+              "key" : "\/library\/metadata\/20123",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 48000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26447,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 48000,
+                      "id" : 26447,
+                      "key" : "\/services\/iva\/assets\/62249\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224674,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224675,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-19",
+              "ratingKey" : "20123",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20123\/thumb\/1219118400",
+              "title" : "Star Wars: The Clone Wars (Obi-Wan Vs. Ventress)",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1219723200,
+              "duration" : 42000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(673730)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (Ahsoka And The Troops)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20124\/thumb\/1219723200"
+                }
+              ],
+              "index" : 7,
+              "key" : "\/library\/metadata\/20124",
+              "Media" : [
+                {
+                  "aspectRatio" : 1.3300000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 750,
+                  "container" : "mp4",
+                  "duration" : 42000,
+                  "hasVoiceActivity" : false,
+                  "height" : 327,
+                  "id" : 26448,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 42000,
+                      "id" : 26448,
+                      "key" : "\/services\/iva\/assets\/673730\/video.mp4?fmt=4&bitrate=750",
+                      "Stream" : [
+                        {
+                          "bitrate" : 750,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 327,
+                          "id" : 224676,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 480
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224677,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 480
+                }
+              ],
+              "originallyAvailableAt" : "2008-08-26",
+              "ratingKey" : "20124",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20124\/thumb\/1219723200",
+              "title" : "Star Wars: The Clone Wars (Ahsoka And The Troops)",
+              "type" : "clip",
+              "year" : 2008
+            },
+            {
+              "addedAt" : 1644966089,
+              "duration" : 39000,
+              "extraType" : 6,
+              "guid" : "iva:\/\/api.internetvideoarchive.com\/2.0\/DataService\/VideoAssets(397250)",
+              "Image" : [
+                {
+                  "alt" : "Star Wars: The Clone Wars (Asaji Ventress-Deadly Assassin)",
+                  "type" : "coverPoster",
+                  "url" : "\/library\/metadata\/20125\/thumb\/1644966089"
+                }
+              ],
+              "index" : 8,
+              "key" : "\/library\/metadata\/20125",
+              "Media" : [
+                {
+                  "aspectRatio" : 2.3500000000000001,
+                  "audioCodec" : "aac",
+                  "bitrate" : 450,
+                  "container" : "mp4",
+                  "duration" : 39000,
+                  "hasVoiceActivity" : false,
+                  "height" : 132,
+                  "id" : 26449,
+                  "optimizedForStreaming" : 1,
+                  "Part" : [
+                    {
+                      "container" : "mp4",
+                      "duration" : 39000,
+                      "id" : 26449,
+                      "key" : "\/services\/iva\/assets\/397250\/video.mp4?fmt=4&bitrate=450",
+                      "Stream" : [
+                        {
+                          "bitrate" : 450,
+                          "codec" : "h264",
+                          "displayTitle" : "SD",
+                          "extendedDisplayTitle" : "SD (H.264)",
+                          "height" : 132,
+                          "id" : 224678,
+                          "index" : 0,
+                          "streamType" : 1,
+                          "width" : 320
+                        },
+                        {
+                          "canNormalizeLoudness" : false,
+                          "channels" : 2,
+                          "codec" : "aac",
+                          "displayTitle" : "English (AAC Stereo)",
+                          "extendedDisplayTitle" : "English (AAC Stereo)",
+                          "id" : 224679,
+                          "index" : 1,
+                          "language" : "English",
+                          "languageCode" : "eng",
+                          "languageTag" : "en",
+                          "selected" : true,
+                          "streamType" : 2
+                        }
+                      ]
+                    }
+                  ],
+                  "premium" : true,
+                  "protocol" : "mp4",
+                  "videoCodec" : "h264",
+                  "videoResolution" : "sd",
+                  "width" : 320
+                }
+              ],
+              "originallyAvailableAt" : "2022-02-15",
+              "ratingKey" : "20125",
+              "subtype" : "sceneOrSample",
+              "summary" : "",
+              "thumb" : "\/library\/metadata\/20125\/thumb\/1644966089",
+              "title" : "Star Wars: The Clone Wars (Asaji Ventress-Deadly Assassin)",
+              "type" : "clip",
+              "year" : 2022
+            }
+          ],
+          "size" : 8
+        },
+        "Genre" : [
+          {
+            "filter" : "genre=15",
+            "id" : 15,
+            "tag" : "Science Fiction"
+          },
+          {
+            "filter" : "genre=1576",
+            "id" : 1576,
+            "tag" : "Animation"
+          },
+          {
+            "filter" : "genre=8225",
+            "id" : 8225,
+            "tag" : "Family"
+          },
+          {
+            "filter" : "genre=227",
+            "id" : 227,
+            "tag" : "Action"
+          },
+          {
+            "filter" : "genre=16",
+            "id" : 16,
+            "tag" : "Adventure"
+          },
+          {
+            "filter" : "genre=1720",
+            "id" : 1720,
+            "tag" : "Fantasy"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5d776838880197001ec9401d",
+        "Guid" : [
+          {
+            "id" : "imdb:\/\/tt1185834"
+          },
+          {
+            "id" : "tmdb:\/\/12180"
+          },
+          {
+            "id" : "tvdb:\/\/5578"
+          }
+        ],
+        "Image" : [
+          {
+            "alt" : "Star Wars: The Clone Wars",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/20117\/thumb\/1797678474"
+          },
+          {
+            "alt" : "Star Wars: The Clone Wars",
+            "type" : "background",
+            "url" : "\/library\/metadata\/20117\/art\/1797678474"
+          }
+        ],
+        "key" : "\/library\/metadata\/20117",
+        "lastViewedAt" : 1797653859,
+        "librarySectionID" : 1,
+        "librarySectionKey" : "\/library\/sections\/1",
+        "librarySectionTitle" : "Movies",
+        "loudnessAnalysisVersion" : "0.02",
+        "Marker" : [
+          {
+            "Attributes" : {
+              "id" : 9,
+              "version" : 4
+            },
+            "endTimeOffset" : 5910076,
+            "final" : true,
+            "id" : 9,
+            "startTimeOffset" : 5639068,
+            "type" : "credits"
+          }
+        ],
+        "Media" : [
+          {
+            "aspectRatio" : 1.78,
+            "audioChannels" : 6,
+            "audioCodec" : "truehd",
+            "bitrate" : 21349,
+            "container" : "mkv",
+            "duration" : 5910076,
+            "hasVoiceActivity" : false,
+            "height" : 1080,
+            "id" : 26439,
+            "Part" : [
+              {
+                "container" : "mkv",
+                "duration" : 5910076,
+                "file" : "\/media\/Movies\/Star Wars - The Clone Wars (2008)\/Star Wars - The Clone Wars (2008).mkv",
+                "id" : 26439,
+                "key" : "\/library\/parts\/26439\/1616842439\/file.mkv",
+                "size" : 15827535902,
+                "Stream" : [
+                  {
+                    "bitDepth" : 8,
+                    "bitrate" : 16910,
+                    "chromaLocation" : "left",
+                    "chromaSubsampling" : "4:2:0",
+                    "codec" : "vc1",
+                    "codedHeight" : 1080,
+                    "codedWidth" : 1920,
+                    "colorPrimaries" : "bt709",
+                    "colorSpace" : "bt709",
+                    "colorTrc" : "bt709",
+                    "default" : true,
+                    "displayTitle" : "1080p",
+                    "extendedDisplayTitle" : "VC-1 Video \/ 16923 kbps \/ 1080p \/ 23.976 fps \/ 16:9 \/ Advanced Profile 3 (VC1)",
+                    "frameRate" : 23.975999999999999,
+                    "height" : 1080,
+                    "id" : 224601,
+                    "index" : 0,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "level" : 3,
+                    "original" : true,
+                    "profile" : "advanced",
+                    "refFrames" : 1,
+                    "scanType" : "progressive",
+                    "streamType" : 1,
+                    "title" : "VC-1 Video \/ 16923 kbps \/ 1080p \/ 23.976 fps \/ 16:9 \/ Advanced Profile 3",
+                    "width" : 1920
+                  },
+                  {
+                    "audioChannelLayout" : "5.1(side)",
+                    "bitDepth" : 24,
+                    "bitrate" : 1801,
+                    "canNormalizeLoudness" : true,
+                    "channels" : 6,
+                    "codec" : "truehd",
+                    "default" : true,
+                    "displayTitle" : "English (TRUEHD 5.1)",
+                    "extendedDisplayTitle" : "Dolby TrueHD Audio \/ 5.1 \/ 48 kHz \/ 1802 kbps \/ 16-bit (English)",
+                    "gainOffset" : "0.88",
+                    "id" : 224602,
+                    "index" : 1,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "loudness" : "-18.66",
+                    "loudnessAnalysisVersion" : "0.02",
+                    "lra" : "16.30",
+                    "original" : true,
+                    "peak" : "0.48",
+                    "samplingRate" : 48000,
+                    "selected" : true,
+                    "streamType" : 2,
+                    "threshold" : "-29.59",
+                    "title" : "Dolby TrueHD Audio \/ 5.1 \/ 48 kHz \/ 1802 kbps \/ 16-bit"
+                  },
+                  {
+                    "audioChannelLayout" : "5.1(side)",
+                    "bitrate" : 640,
+                    "canNormalizeLoudness" : true,
+                    "channels" : 6,
+                    "codec" : "ac3",
+                    "displayTitle" : "English (AC3 5.1)",
+                    "extendedDisplayTitle" : "Compatibility Track \/ Dolby Digital Audio \/ 5.1-EX \/ 48 kHz \/ 640 kbps (English AC3)",
+                    "gainOffset" : "0.29",
+                    "id" : 224603,
+                    "index" : 2,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "loudness" : "-24.15",
+                    "loudnessAnalysisVersion" : "0.02",
+                    "lra" : "9.60",
+                    "original" : true,
+                    "peak" : "-2.38",
+                    "samplingRate" : 48000,
+                    "streamType" : 2,
+                    "threshold" : "-34.41",
+                    "title" : "Compatibility Track \/ Dolby Digital Audio \/ 5.1-EX \/ 48 kHz \/ 640 kbps"
+                  },
+                  {
+                    "audioChannelLayout" : "stereo",
+                    "bitrate" : 192,
+                    "canNormalizeLoudness" : false,
+                    "channels" : 2,
+                    "codec" : "ac3",
+                    "comment" : true,
+                    "displayTitle" : "English (AC3 Stereo)",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (English AC3 Stereo)",
+                    "id" : 224604,
+                    "index" : 3,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "original" : true,
+                    "samplingRate" : 48000,
+                    "streamType" : 2,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 41,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "English SDH",
+                    "extendedDisplayTitle" : "SDH (English PGS)",
+                    "hearingImpaired" : true,
+                    "id" : 224605,
+                    "index" : 4,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "original" : true,
+                    "streamType" : 3,
+                    "title" : "SDH"
+                  },
+                  {
+                    "bitrate" : 21,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Arabic",
+                    "extendedDisplayTitle" : "Arabic (PGS)",
+                    "id" : 224606,
+                    "index" : 5,
+                    "language" : "Arabic",
+                    "languageCode" : "ara",
+                    "languageTag" : "ar",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 38,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Bulgarian",
+                    "extendedDisplayTitle" : "Bulgarian (PGS)",
+                    "id" : 224607,
+                    "index" : 6,
+                    "language" : "Bulgarian",
+                    "languageCode" : "bul",
+                    "languageTag" : "bg",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 27,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Chinese",
+                    "extendedDisplayTitle" : "Mandarin (Traditional) (Chinese PGS)",
+                    "id" : 224608,
+                    "index" : 7,
+                    "language" : "Chinese",
+                    "languageCode" : "zho",
+                    "languageTag" : "zh",
+                    "streamType" : 3,
+                    "title" : "Mandarin (Traditional)"
+                  },
+                  {
+                    "bitrate" : 34,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Croatian",
+                    "extendedDisplayTitle" : "Croatian (PGS)",
+                    "id" : 224609,
+                    "index" : 8,
+                    "language" : "Croatian",
+                    "languageCode" : "hrv",
+                    "languageTag" : "hr",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 33,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Czech",
+                    "extendedDisplayTitle" : "Czech (PGS)",
+                    "id" : 224610,
+                    "index" : 9,
+                    "language" : "Czech",
+                    "languageCode" : "ces",
+                    "languageTag" : "cs",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Danish",
+                    "extendedDisplayTitle" : "Danish (PGS)",
+                    "id" : 224611,
+                    "index" : 10,
+                    "language" : "Danish",
+                    "languageCode" : "dan",
+                    "languageTag" : "da",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 40,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Dutch",
+                    "extendedDisplayTitle" : "Dutch (PGS)",
+                    "id" : 224612,
+                    "index" : 11,
+                    "language" : "Dutch",
+                    "languageCode" : "nld",
+                    "languageTag" : "nl",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 38,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Estonian",
+                    "extendedDisplayTitle" : "Estonian (PGS)",
+                    "id" : 224613,
+                    "index" : 12,
+                    "language" : "Estonian",
+                    "languageCode" : "est",
+                    "languageTag" : "et",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 34,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Finnish",
+                    "extendedDisplayTitle" : "Finnish (PGS)",
+                    "id" : 224614,
+                    "index" : 13,
+                    "language" : "Finnish",
+                    "languageCode" : "fin",
+                    "languageTag" : "fi",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 44,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "French",
+                    "extendedDisplayTitle" : "French (PGS)",
+                    "id" : 224615,
+                    "index" : 14,
+                    "language" : "French",
+                    "languageCode" : "fra",
+                    "languageTag" : "fr",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 44,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "French (Canada)",
+                    "extendedDisplayTitle" : "Québécois (French (Canada) PGS)",
+                    "id" : 224616,
+                    "index" : 15,
+                    "language" : "French (Canada)",
+                    "languageCode" : "fra",
+                    "languageTag" : "fr-CA",
+                    "streamType" : 3,
+                    "title" : "Québécois"
+                  },
+                  {
+                    "bitrate" : 48,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "German",
+                    "extendedDisplayTitle" : "German (PGS)",
+                    "id" : 224617,
+                    "index" : 16,
+                    "language" : "German",
+                    "languageCode" : "deu",
+                    "languageTag" : "de",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 50,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "German SDH",
+                    "extendedDisplayTitle" : "SDH (German PGS)",
+                    "hearingImpaired" : true,
+                    "id" : 224618,
+                    "index" : 17,
+                    "language" : "German",
+                    "languageCode" : "deu",
+                    "languageTag" : "de",
+                    "streamType" : 3,
+                    "title" : "SDH"
+                  },
+                  {
+                    "bitrate" : 42,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Greek",
+                    "extendedDisplayTitle" : "Greek (PGS)",
+                    "id" : 224619,
+                    "index" : 18,
+                    "language" : "Greek",
+                    "languageCode" : "ell",
+                    "languageTag" : "el",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 25,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Hebrew",
+                    "extendedDisplayTitle" : "Hebrew (PGS)",
+                    "id" : 224620,
+                    "index" : 19,
+                    "language" : "Hebrew",
+                    "languageCode" : "heb",
+                    "languageTag" : "he",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 38,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Hungarian",
+                    "extendedDisplayTitle" : "Hungarian (PGS)",
+                    "id" : 224621,
+                    "index" : 20,
+                    "language" : "Hungarian",
+                    "languageCode" : "hun",
+                    "languageTag" : "hu",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Icelandic",
+                    "extendedDisplayTitle" : "Icelandic (PGS)",
+                    "id" : 224622,
+                    "index" : 21,
+                    "language" : "Icelandic",
+                    "languageCode" : "isl",
+                    "languageTag" : "is",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 41,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Indonesian",
+                    "extendedDisplayTitle" : "Indonesian (PGS)",
+                    "id" : 224623,
+                    "index" : 22,
+                    "language" : "Indonesian",
+                    "languageCode" : "ind",
+                    "languageTag" : "id",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 40,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Italian",
+                    "extendedDisplayTitle" : "Italian (PGS)",
+                    "id" : 224624,
+                    "index" : 23,
+                    "language" : "Italian",
+                    "languageCode" : "ita",
+                    "languageTag" : "it",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 43,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Italian SDH",
+                    "extendedDisplayTitle" : "SDH (Italian PGS)",
+                    "hearingImpaired" : true,
+                    "id" : 224625,
+                    "index" : 24,
+                    "language" : "Italian",
+                    "languageCode" : "ita",
+                    "languageTag" : "it",
+                    "streamType" : 3,
+                    "title" : "SDH"
+                  },
+                  {
+                    "bitrate" : 29,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Japanese",
+                    "extendedDisplayTitle" : "Japanese (PGS)",
+                    "id" : 224626,
+                    "index" : 25,
+                    "language" : "Japanese",
+                    "languageCode" : "jpn",
+                    "languageTag" : "ja",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 20,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Korean",
+                    "extendedDisplayTitle" : "Korean (PGS)",
+                    "id" : 224627,
+                    "index" : 26,
+                    "language" : "Korean",
+                    "languageCode" : "kor",
+                    "languageTag" : "ko",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 36,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Latvian",
+                    "extendedDisplayTitle" : "Latvian (PGS)",
+                    "id" : 224628,
+                    "index" : 27,
+                    "language" : "Latvian",
+                    "languageCode" : "lav",
+                    "languageTag" : "lv",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Lithuanian",
+                    "extendedDisplayTitle" : "Lithuanian (PGS)",
+                    "id" : 224629,
+                    "index" : 28,
+                    "language" : "Lithuanian",
+                    "languageCode" : "lit",
+                    "languageTag" : "lt",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 39,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Norwegian",
+                    "extendedDisplayTitle" : "Norwegian (PGS)",
+                    "id" : 224630,
+                    "index" : 29,
+                    "language" : "Norwegian",
+                    "languageCode" : "nor",
+                    "languageTag" : "no",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Polish",
+                    "extendedDisplayTitle" : "Polish (PGS)",
+                    "id" : 224631,
+                    "index" : 30,
+                    "language" : "Polish",
+                    "languageCode" : "pol",
+                    "languageTag" : "pl",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 40,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Portuguese",
+                    "extendedDisplayTitle" : "Brazilian (Portuguese PGS)",
+                    "id" : 224632,
+                    "index" : 31,
+                    "language" : "Portuguese",
+                    "languageCode" : "por",
+                    "languageTag" : "pt-BR",
+                    "streamType" : 3,
+                    "title" : "Brazilian"
+                  },
+                  {
+                    "bitrate" : 41,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Portuguese",
+                    "extendedDisplayTitle" : "Portuguese (PGS)",
+                    "id" : 224633,
+                    "index" : 32,
+                    "language" : "Portuguese",
+                    "languageCode" : "por",
+                    "languageTag" : "pt",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 34,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Romanian",
+                    "extendedDisplayTitle" : "Romanian (PGS)",
+                    "id" : 224634,
+                    "index" : 33,
+                    "language" : "Romanian",
+                    "languageCode" : "ron",
+                    "languageTag" : "ro",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Russian",
+                    "extendedDisplayTitle" : "Russian (PGS)",
+                    "id" : 224635,
+                    "index" : 34,
+                    "language" : "Russian",
+                    "languageCode" : "rus",
+                    "languageTag" : "ru",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Serbian",
+                    "extendedDisplayTitle" : "Serbian (PGS)",
+                    "id" : 224636,
+                    "index" : 35,
+                    "language" : "Serbian",
+                    "languageCode" : "srp",
+                    "languageTag" : "sr",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 34,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Slovenian",
+                    "extendedDisplayTitle" : "Slovenian (PGS)",
+                    "id" : 224637,
+                    "index" : 36,
+                    "language" : "Slovenian",
+                    "languageCode" : "slv",
+                    "languageTag" : "sl",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 39,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Spanish",
+                    "extendedDisplayTitle" : "Spanish (PGS)",
+                    "id" : 224638,
+                    "index" : 37,
+                    "language" : "Spanish",
+                    "languageCode" : "spa",
+                    "languageTag" : "es",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 39,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Spanish (Latin America)",
+                    "extendedDisplayTitle" : "Latin American (Spanish (Latin America) PGS)",
+                    "id" : 224639,
+                    "index" : 38,
+                    "language" : "Spanish (Latin America)",
+                    "languageCode" : "spa",
+                    "languageTag" : "es-419",
+                    "streamType" : 3,
+                    "title" : "Latin American"
+                  },
+                  {
+                    "bitrate" : 40,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Swedish",
+                    "extendedDisplayTitle" : "Swedish (PGS)",
+                    "id" : 224640,
+                    "index" : 39,
+                    "language" : "Swedish",
+                    "languageCode" : "swe",
+                    "languageTag" : "sv",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 32,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Thai",
+                    "extendedDisplayTitle" : "Thai (PGS)",
+                    "id" : 224641,
+                    "index" : 40,
+                    "language" : "Thai",
+                    "languageCode" : "tha",
+                    "languageTag" : "th",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 37,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Turkish",
+                    "extendedDisplayTitle" : "Turkish (PGS)",
+                    "id" : 224642,
+                    "index" : 41,
+                    "language" : "Turkish",
+                    "languageCode" : "tur",
+                    "languageTag" : "tr",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 40,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "displayTitle" : "Ukrainian",
+                    "extendedDisplayTitle" : "Ukrainian (PGS)",
+                    "id" : 224643,
+                    "index" : 42,
+                    "language" : "Ukrainian",
+                    "languageCode" : "ukr",
+                    "languageTag" : "uk",
+                    "streamType" : 3
+                  },
+                  {
+                    "bitrate" : 27,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "English SDH",
+                    "extendedDisplayTitle" : "SDH \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (English PGS)",
+                    "hearingImpaired" : true,
+                    "id" : 224644,
+                    "index" : 43,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "original" : true,
+                    "streamType" : 3,
+                    "title" : "SDH \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 19,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Chinese",
+                    "extendedDisplayTitle" : "Mandarin (Traditional) \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Chinese PGS)",
+                    "id" : 224645,
+                    "index" : 44,
+                    "language" : "Chinese",
+                    "languageCode" : "zho",
+                    "languageTag" : "zh",
+                    "streamType" : 3,
+                    "title" : "Mandarin (Traditional) \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 23,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Danish",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Danish PGS)",
+                    "id" : 224646,
+                    "index" : 45,
+                    "language" : "Danish",
+                    "languageCode" : "dan",
+                    "languageTag" : "da",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 24,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Dutch",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Dutch PGS)",
+                    "id" : 224647,
+                    "index" : 46,
+                    "language" : "Dutch",
+                    "languageCode" : "nld",
+                    "languageTag" : "nl",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 22,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Finnish",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Finnish PGS)",
+                    "id" : 224648,
+                    "index" : 47,
+                    "language" : "Finnish",
+                    "languageCode" : "fin",
+                    "languageTag" : "fi",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 24,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "French",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (French PGS)",
+                    "id" : 224649,
+                    "index" : 48,
+                    "language" : "French",
+                    "languageCode" : "fra",
+                    "languageTag" : "fr",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 24,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "French (Canada)",
+                    "extendedDisplayTitle" : "Québécois \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (French (Canada) PGS)",
+                    "id" : 224650,
+                    "index" : 49,
+                    "language" : "French (Canada)",
+                    "languageCode" : "fra",
+                    "languageTag" : "fr-CA",
+                    "streamType" : 3,
+                    "title" : "Québécois \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 26,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "German",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (German PGS)",
+                    "id" : 224651,
+                    "index" : 50,
+                    "language" : "German",
+                    "languageCode" : "deu",
+                    "languageTag" : "de",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 24,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Italian",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Italian PGS)",
+                    "id" : 224652,
+                    "index" : 51,
+                    "language" : "Italian",
+                    "languageCode" : "ita",
+                    "languageTag" : "it",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 18,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Japanese",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Japanese PGS)",
+                    "id" : 224653,
+                    "index" : 52,
+                    "language" : "Japanese",
+                    "languageCode" : "jpn",
+                    "languageTag" : "ja",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 19,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Korean",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Korean PGS)",
+                    "id" : 224654,
+                    "index" : 53,
+                    "language" : "Korean",
+                    "languageCode" : "kor",
+                    "languageTag" : "ko",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 22,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Norwegian",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Norwegian PGS)",
+                    "id" : 224655,
+                    "index" : 54,
+                    "language" : "Norwegian",
+                    "languageCode" : "nor",
+                    "languageTag" : "no",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 24,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Portuguese",
+                    "extendedDisplayTitle" : "Brazilian \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Portuguese PGS)",
+                    "id" : 224656,
+                    "index" : 55,
+                    "language" : "Portuguese",
+                    "languageCode" : "por",
+                    "languageTag" : "pt-BR",
+                    "streamType" : 3,
+                    "title" : "Brazilian \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 23,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Spanish",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Spanish PGS)",
+                    "id" : 224657,
+                    "index" : 56,
+                    "language" : "Spanish",
+                    "languageCode" : "spa",
+                    "languageTag" : "es",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 23,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Spanish (Latin America)",
+                    "extendedDisplayTitle" : "Latin American \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Spanish (Latin America) PGS)",
+                    "id" : 224658,
+                    "index" : 57,
+                    "language" : "Spanish (Latin America)",
+                    "languageCode" : "spa",
+                    "languageTag" : "es-419",
+                    "streamType" : 3,
+                    "title" : "Latin American \/ Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  },
+                  {
+                    "bitrate" : 21,
+                    "canAutoSync" : false,
+                    "codec" : "pgs",
+                    "comment" : true,
+                    "displayTitle" : "Swedish",
+                    "extendedDisplayTitle" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker (Swedish PGS)",
+                    "id" : 224659,
+                    "index" : 58,
+                    "language" : "Swedish",
+                    "languageCode" : "swe",
+                    "languageTag" : "sv",
+                    "streamType" : 3,
+                    "title" : "Commentary by director Dave Filoni, producer Catherine Winder, writer Henry Gilroy and editor Jason W.A. Tucker"
+                  }
+                ],
+                "videoProfile" : "advanced"
+              }
+            ],
+            "videoCodec" : "vc1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "advanced",
+            "videoResolution" : "1080",
+            "width" : 1920
+          }
+        ],
+        "originallyAvailableAt" : "2008-08-14",
+        "primaryExtraKey" : "\/library\/metadata\/20118",
+        "Producer" : [
+          {
+            "filter" : "producer=129993",
+            "id" : 129993,
+            "tag" : "Catherine Winder",
+            "tagKey" : "5d77683a880197001ec94580",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/2\/people\/2623bf7bec7273a462c631cbed4f12cb.jpg"
+          }
+        ],
+        "Rating" : [
+          {
+            "image" : "imdb:\/\/image.rating",
+            "type" : "audience",
+            "value" : 6
+          },
+          {
+            "image" : "rottentomatoes:\/\/image.rating.rotten",
+            "type" : "critic",
+            "value" : 1.8
+          },
+          {
+            "image" : "rottentomatoes:\/\/image.rating.spilled",
+            "type" : "audience",
+            "value" : 4.0999999999999996
+          },
+          {
+            "image" : "themoviedb:\/\/image.rating",
+            "type" : "audience",
+            "value" : 6.2000000000000002
+          }
+        ],
+        "ratingKey" : "20117",
+        "Role" : [
+          {
+            "filter" : "actor=27918",
+            "id" : 27918,
+            "role" : "Anakin Skywalker (voice)",
+            "tag" : "Matt Lanter",
+            "tagKey" : "5d77683a880197001ec94581",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/d\/people\/d861165b304416de7ad7b865d715b4fa.jpg"
+          },
+          {
+            "filter" : "actor=129991",
+            "id" : 129991,
+            "role" : "Ahsoka Tano (voice)",
+            "tag" : "Ashley Eckstein",
+            "tagKey" : "5d77682f54c0f0001f302c98",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/4beab6f2a71b25e329bc4cb58ee05223.jpg"
+          },
+          {
+            "filter" : "actor=8234",
+            "id" : 8234,
+            "role" : "Obi-Wan Kenobi \/ 4A-7 \/ Medical Droid (voice)",
+            "tag" : "James Arnold Taylor",
+            "tagKey" : "5d776829999c64001ec2cf7b",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/d\/people\/d8dc750d358c704e54d8c597ca6e7602.jpg"
+          },
+          {
+            "filter" : "actor=11986",
+            "id" : 11986,
+            "role" : "Rotta the Huttlet (voice)",
+            "tag" : "David Acord",
+            "tagKey" : "5d77683a880197001ec94582",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/6ef1cc43cdf2126f17f834e3c8ecdd95.jpg"
+          },
+          {
+            "filter" : "actor=8447",
+            "id" : 8447,
+            "role" : "Captain Rex \/ Commander Cody \/ Commander Fox \/ Clone Troopers (voice)",
+            "tag" : "Dee Bradley Baker",
+            "tagKey" : "5d77682d5af944001f1f8215",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/7\/people\/70a275d4944a00cd5a518b998624e3dd.jpg"
+          },
+          {
+            "filter" : "actor=20326",
+            "id" : 20326,
+            "role" : "Count Dooku (voice)",
+            "tag" : "Christopher Lee",
+            "tagKey" : "62fb7cb42bbf858f2c189cd7",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/0\/people\/0dcaf0200822ca71b0dcb19de7c38eb8.jpg"
+          },
+          {
+            "filter" : "actor=52541",
+            "id" : 52541,
+            "role" : "Asajj Ventress \/ Tee-C-Seventy (voice)",
+            "tag" : "Nika Futterman",
+            "tagKey" : "5d7768315af944001f1f90c7",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/e\/people\/efa266fb3daaae2eb663a4c1e9a10da9.jpg"
+          },
+          {
+            "filter" : "actor=1634",
+            "id" : 1634,
+            "role" : "Jabba the Hutt (voice)",
+            "tag" : "Kevin Michael Richardson",
+            "tagKey" : "5d776829999c64001ec2cf7f",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/2\/people\/22c120822600c2d039c72b81c9b18560.jpg"
+          },
+          {
+            "filter" : "actor=129992",
+            "id" : 129992,
+            "role" : "Padmé Amidala (voice)",
+            "tag" : "Catherine Taber",
+            "tagKey" : "5d7768337e9a3c0020c6c4cf",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/17baeac2391a4381bca1b2274eefd34e.jpg"
+          },
+          {
+            "filter" : "actor=5366",
+            "id" : 5366,
+            "role" : "Chancellor Palpatine \/ Darth Sidious (voice)",
+            "tag" : "Ian Abercrombie",
+            "tagKey" : "5d7768263c3c2a001fbcadd9",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/5ecc6d6f4b30eb8b7198b8837ef7c3a1.jpg"
+          },
+          {
+            "filter" : "actor=8239",
+            "id" : 8239,
+            "role" : "Ziro the Hutt \/ General Loathsom \/ Kronos-327 (voice)",
+            "tag" : "Corey Burton",
+            "tagKey" : "5d7768256f4521001ea98a04",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/329782adaa4867c4a78adceffc942b2e.jpg"
+          },
+          {
+            "filter" : "actor=12003",
+            "id" : 12003,
+            "role" : "Narrator \/ Yoda \/ Admiral Yularen (voice)",
+            "tag" : "Tom Kane",
+            "tagKey" : "5d7768283c3c2a001fbcb658",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/people\/5d7768283c3c2a001fbcb658.jpg"
+          },
+          {
+            "filter" : "actor=11526",
+            "id" : 11526,
+            "role" : "Mace Windu (voice)",
+            "tag" : "Samuel L. Jackson",
+            "tagKey" : "5d7768255af944001f1f638e",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/8\/people\/8f54db919b0abae1ce06334b58b4cbe3.jpg"
+          },
+          {
+            "filter" : "actor=11936",
+            "id" : 11936,
+            "role" : "C-3PO (voice)",
+            "tag" : "Anthony Daniels",
+            "tagKey" : "5d776825999c64001ec2bfb0",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/623e5f4597c3ad6ede26641bc60705b4.jpg"
+          },
+          {
+            "filter" : "actor=12016",
+            "id" : 12016,
+            "role" : "Battle Droids (voice)",
+            "tag" : "Matthew Wood",
+            "tagKey" : "5d77682a61141d001fb13c75",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/5929e49a7e5b57786351ddd87e5a2c10.jpg"
+          }
+        ],
+        "studio" : "Lucasfilm Ltd.",
+        "summary" : "As the Clone Wars sweep the galaxy, Anakin Skywalker and his new Padawan, Ahsoka Tano, embark on a mission to rescue the kidnapped son of Jabba the Hutt. However, the renegade Count Dooku is determined to ensure that they fail.",
+        "thumb" : "\/library\/metadata\/20117\/thumb\/1797678474",
+        "title" : "Star Wars: The Clone Wars",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "3c142d",
+          "bottomRight" : "180315",
+          "topLeft" : "2d0d25",
+          "topRight" : "130313"
+        },
+        "updatedAt" : 1797678474,
+        "viewOffset" : 195852,
+        "Writer" : [
+          {
+            "filter" : "writer=8230",
+            "id" : 8230,
+            "tag" : "Henry Gilroy",
+            "tagKey" : "5d7768337e9a3c0020c6c492"
+          },
+          {
+            "filter" : "writer=129989",
+            "id" : 129989,
+            "tag" : "Steven Melching",
+            "tagKey" : "5d77683a880197001ec94583"
+          },
+          {
+            "filter" : "writer=129990",
+            "id" : 129990,
+            "tag" : "Scott Murphy",
+            "tagKey" : "5d77683a880197001ec94584"
+          }
+        ],
+        "year" : 2008
+      }
+    ],
+    "size" : 1
+  }
+}

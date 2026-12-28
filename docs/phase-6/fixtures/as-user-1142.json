@@ -1,0 +1,13 @@
+{
+  "admin" : "no",
+  "bodyPreview" : "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MediaContainer size=\"1\" allowSync=\"1\" identifier=\"com.plexapp.plugins.library\" librarySectionID=\"2\" librarySectionTitle=\"TV Shows\" librarySectionUUID=\"<redacted-section-uuid>\">\n<Video ratingKey=\"1142\" key=\"\/library\/metadata\/1142\" parentRatingKey=\"",
+  "interpretation" : "entitled — the user sees the item (no restriction on this item)",
+  "metadataStatus" : 200,
+  "ratingKey" : "1142",
+  "restricted" : "yes",
+  "server" : "<redacted-machine-id>",
+  "serverVisibleToUser" : true,
+  "user" : "Test",
+  "userIdPrefix" : "<redacted-id-prefix>",
+  "userOwnedServer" : false
+}

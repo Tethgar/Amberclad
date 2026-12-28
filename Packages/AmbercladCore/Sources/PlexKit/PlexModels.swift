@@ -1,0 +1,534 @@
+import Foundation
+
+// MARK: - Cloud (plex.tv) models
+
+public struct PlexResource: Sendable, Identifiable, Hashable {
+    public var id: String { name + (publicAddress ?? "") }
+    public var name: String
+    /// Comma-separated capability list ("server", "music", …) — Plex sends a
+    /// single string, not an array.
+    public var provides: String
+    public var presence: Bool
+    public var owned: Bool
+    public var accessToken: String?
+    public var connections: [PlexConnection]
+    public var publicAddress: String?
+    public var home: Bool?
+    public var ownerId: String?
+
+    public var providesList: [String] {
+        provides.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    public var isServer: Bool { providesList.contains("server") }
+
+    public init(name: String, provides: String, presence: Bool, owned: Bool,
+                accessToken: String?, connections: [PlexConnection],
+                publicAddress: String?, home: Bool?, ownerId: String?) {
+        self.name = name
+        self.provides = provides
+        self.presence = presence
+        self.owned = owned
+        self.accessToken = accessToken
+        self.connections = connections
+        self.publicAddress = publicAddress
+        self.home = home
+        self.ownerId = ownerId
+    }
+}
+
+public struct PlexConnection: Sendable, Hashable, Decodable {
+    public var address: String
+    public var port: Int?
+    public var protocolField: String
+    public var uri: String
+    public var local: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case address, port, uri, local
+        case protocolField = "protocol"
+    }
+
+    public init(address: String, port: Int?, protocolField: String, uri: String, local: Bool) {
+        self.address = address
+        self.port = port
+        self.protocolField = protocolField
+        self.uri = uri
+        self.local = local
+    }
+
+    public var isPlexDirect: Bool {
+        address.contains("plex.direct") || uri.contains("plex.direct")
+    }
+
+    public var isHTTPS: Bool { protocolField.lowercased().contains("https") }
+}
+
+public struct PlexAccount: Sendable, Hashable {
+    public var id: String
+    public var title: String?
+    public var friendlyName: String?
+    public var email: String?
+    public var home: Bool?
+    public var homeAdmin: Bool?
+    public var guest: Bool?
+    /// Whether the Plex account reports an active Plex Pass (`roles` contains
+    /// `plexpass`, else `subscription.active`). `nil` when the payload carries
+    /// neither field — capability-gated features must treat unknown as not
+    /// confirmed.
+    public var plexPass: Bool?
+
+    public init(id: String, title: String?, friendlyName: String?, email: String?,
+                home: Bool?, homeAdmin: Bool?, guest: Bool?, plexPass: Bool? = nil) {
+        self.id = id
+        self.title = title
+        self.friendlyName = friendlyName
+        self.email = email
+        self.home = home
+        self.homeAdmin = homeAdmin
+        self.guest = guest
+        self.plexPass = plexPass
+    }
+}
+
+/// A Plex Home profile. `GET https://plex.tv/api/home/users` answers with
+/// **XML** (even with `Accept: application/json`), so this is built by
+/// `PlexHomeUsersXMLParser`, not Codable (verified live, Phase 0a).
+public struct PlexHomeUser: Sendable, Identifiable, Hashable {
+    public var id: String
+    public var title: String
+    public var guest: Bool
+    public var homeAdmin: Bool
+    public var email: String?
+    public var username: String?
+
+    public init(id: String, title: String, guest: Bool, homeAdmin: Bool,
+                email: String?, username: String?) {
+        self.id = id
+        self.title = title
+        self.guest = guest
+        self.homeAdmin = homeAdmin
+        self.email = email
+        self.username = username
+    }
+}
+
+// MARK: - Server models
+
+public struct PlexSection: Sendable, Identifiable, Hashable, Decodable {
+    public var id: String { uuid ?? key }
+    public var key: String
+    public var title: String?
+    /// "movie", "show", "artist", …
+    public var type: String?
+    public var uuid: String?
+    public var scanning: Bool?
+    public var agent: String?
+
+    public init(key: String, title: String?, type: String?, uuid: String?,
+                scanning: Bool?, agent: String?) {
+        self.key = key
+        self.title = title
+        self.type = type
+        self.uuid = uuid
+        self.scanning = scanning
+        self.agent = agent
+    }
+
+    /// Numeric section ID parsed from keys like "1" or "/library/sections/1/all".
+    public var sectionID: Int? {
+        if let direct = Int(key) { return direct }
+        let parts = key.split(separator: "/")
+        // "/library/sections/<id>/all"
+        if let idx = parts.firstIndex(of: "sections"), idx + 1 < parts.count, let id = Int(parts[idx + 1]) {
+            return id
+        }
+        return nil
+    }
+
+    public static func videoLibraries(from directories: [PlexSection]) -> [PlexSection] {
+        directories.filter { section in
+            guard let type = section.type else { return false }
+            // Video libraries only; music/photo are out of scope (PLAN §2.6 P2).
+            return ["movie", "show"].contains(type) || section.scanning == true
+        }
+    }
+}
+
+public struct PlexTag: Sendable, Hashable, Decodable, Encodable {
+    public var id: Int?
+    public var filter: String?
+    public var tag: String?
+}
+
+public struct PlexStream: Sendable, Hashable, Decodable, Encodable {
+    /// 1 = video, 2 = audio, 3 = subtitle (text), 4 = embedded image subs.
+    public var streamType: Int?
+    public var codec: String?
+    public var language: String?
+    public var languageCode: String?
+    public var title: String?
+    public var forced: Bool?
+    public var defaultStream: Bool?
+    public var channels: Int?
+    public var audioChannelLayout: String?
+    public var bitrate: Int?
+    public var width: Int?
+    public var height: Int?
+    public var duration: Int?
+    public var selected: Bool?
+    /// Stream index inside the part (0-based in Plex responses).
+    public var index: Int?
+    public var profile: String?
+    public var level: Int?
+    public var frameRate: Double?
+    public var bitDepth: Int?
+    public var colorTrc: String?
+    public var colorPrimaries: String?
+    public var colorSpace: String?
+    public var displayTitle: String?
+    // Dolby Vision signalling (Plex 1.40+ stream attributes; absent on SDR).
+    public var DOVIPresent: Bool?
+    public var DOVIProfile: Int?
+    public var DOVILevel: Int?
+    public var DOVIVersion: String?
+    public var DOVIBLPresent: Bool?
+    public var DOVIELPresent: Bool?
+    public var DOVIRPUPresent: Bool?
+    public var DOVIBLCompatID: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case streamType, codec, language, languageCode, title, forced, channels
+        case audioChannelLayout, bitrate, width, height, duration, selected, index
+        case profile, level, frameRate, bitDepth, colorTrc, colorPrimaries, colorSpace
+        case displayTitle
+        case DOVIPresent, DOVIProfile, DOVILevel, DOVIVersion, DOVIBLPresent
+        case DOVIELPresent, DOVIRPUPresent, DOVIBLCompatID
+        case defaultStream = "default"
+    }
+
+    public init() {}
+
+    /// True when the stream carries Dolby Vision (flag set, or profile
+    /// present, or a DV-naming display title as fallback).
+    public var isDolbyVision: Bool {
+        if DOVIPresent == true { return true }
+        if let profile = DOVIProfile, profile > 0 { return true }
+        let title = (displayTitle ?? "").lowercased()
+        return title.contains("dolby vision") || title.contains("dovi")
+    }
+
+    /// Dolby Vision profile number as Plex signals it: 5, 7, 81, 84, 10
+    /// (8.1/8.4 split by BL compatibility id: 1 → 8.1, 4 → 8.4), or nil.
+    public var dolbyVisionProfile: Int? {
+        guard isDolbyVision, let raw = DOVIProfile else { return nil }
+        switch raw {
+        case 5: return 5
+        case 7: return 7
+        case 8:
+            // BLCompatID: 1 = HDR10 base (8.1), 4 = HLG base (8.4), 2 = SDR (8.2).
+            switch DOVIBLCompatID {
+            case 4: return 84
+            case 2: return 82
+            default: return 81
+            }
+        case 9: return 10
+        case 10: return 10
+        default: return raw
+        }
+    }
+
+    /// Plex does not expose MEL vs FEL; unknown is conservative (the planner
+    /// treats unknown P7 as possibly FEL when stating the residual caveat).
+    public var dolbyVisionEnhancementLayer: PlexDolbyVisionEnhancementLayer {
+        .unknown
+    }
+}
+
+/// Plex does not publish the Profile 7 enhancement-layer type (MEL vs FEL).
+public enum PlexDolbyVisionEnhancementLayer: String, Sendable, Hashable {
+    case unknown, mel, fel
+}
+
+/// Intro/credits marker (Plex uses `startTimeOffset`, not `startTime`; both
+/// are tolerated on decode).
+public struct PlexMarker: Sendable, Hashable, Decodable, Encodable {
+    public var id: Int?
+    public var type: String?
+    public var startTimeOffset: Int?
+    public var endTimeOffset: Int?
+    /// Older agents emit `startTime`/`endTime`; tolerated, never required.
+    public var startTime: Int?
+    public var endTime: Int?
+    public var text: String?
+    public var finalFlag: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case id, type, startTimeOffset, endTimeOffset, startTime, endTime, text
+        case finalFlag = "final"
+    }
+
+    public init(id: Int? = nil, type: String? = nil, startTimeOffset: Int? = nil,
+                endTimeOffset: Int? = nil, startTime: Int? = nil, endTime: Int? = nil,
+                text: String? = nil, finalFlag: Bool? = nil) {
+        self.id = id
+        self.type = type
+        self.startTimeOffset = startTimeOffset
+        self.endTimeOffset = endTimeOffset
+        self.startTime = startTime
+        self.endTime = endTime
+        self.text = text
+        self.finalFlag = finalFlag
+    }
+
+    public var startMs: Int? { startTimeOffset ?? startTime }
+    public var endMs: Int? { endTimeOffset ?? endTime }
+}
+
+public struct PlexChapter: Sendable, Hashable, Decodable, Encodable {
+    public var id: Int?
+    public var index: Int?
+    public var startTimeOffset: Int?
+    public var endTimeOffset: Int?
+    public var tag: String?
+    public var thumb: String?
+    public var filter: String?
+
+    public init(id: Int? = nil, index: Int? = nil, startTimeOffset: Int? = nil,
+                endTimeOffset: Int? = nil, tag: String? = nil, thumb: String? = nil, filter: String? = nil) {
+        self.id = id
+        self.index = index
+        self.startTimeOffset = startTimeOffset
+        self.endTimeOffset = endTimeOffset
+        self.tag = tag
+        self.thumb = thumb
+        self.filter = filter
+    }
+}
+
+public struct PlexPart: Sendable, Hashable, Decodable, Encodable {
+    public var id: Int?
+    /// Original file path on the server (e.g. "/library/parts/3491/…/file.mkv").
+    public var key: String?
+    public var size: Int64?
+    public var container: String?
+    public var duration: Int?
+    public var file: String?
+    public var streams: [PlexStream]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, key, size, container, duration, file
+        case streams = "Stream"
+    }
+}
+
+public struct PlexMedia: Sendable, Hashable, Decodable, Encodable {
+    public var id: Int?
+    public var container: String?
+    public var videoCodec: String?
+    public var videoResolution: String?
+    public var videoProfile: String?
+    public var videoFrameRate: String?
+    public var videoDynamicRange: String?
+    public var videoDynamicRangeType: String?
+    public var videoBitDepth: Int?
+    public var audioCodec: String?
+    public var audioChannels: Int?
+    public var audioProfile: String?
+    public var bitrate: Int?
+    public var width: Int?
+    public var height: Int?
+    public var duration: Int?
+    public var parts: [PlexPart]?
+    public var streams: [PlexStream]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, container, videoCodec, videoResolution, videoProfile, videoFrameRate
+        case videoDynamicRange, videoDynamicRangeType, videoBitDepth
+        case audioCodec, audioChannels, audioProfile, bitrate, width, height, duration
+        case parts = "Part"
+        case streams = "Stream"
+    }
+
+    public var firstPart: PlexPart? { parts?.first }
+}
+
+public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodable {
+    public var ratingKey: String
+    public var id: String { ratingKey }
+    public var type: String?          // "movie", "show", "season", "episode", "collection", …
+    public var title: String?
+    public var summary: String?
+    public var tagline: String?
+    public var year: Int?
+    public var originallyAvailableAt: String?
+    public var contentRating: String?
+    public var userRating: Double?
+    public var audienceRating: Double?
+    public var rating: Double?
+    public var duration: Int?         // milliseconds
+    public var viewOffset: Int?       // milliseconds into the item
+    public var viewCount: Int?
+    public var lastViewedAt: Int?
+    public var addedAt: Int?
+    public var parentRatingKey: String?
+    public var grandparentRatingKey: String?
+    public var grandparentTitle: String?
+    public var parentTitle: String?
+    public var parentIndex: Int?
+    public var index: Int?
+    public var leafCount: Int?
+    public var viewedLeafCount: Int?
+    public var childCount: Int?
+    public var studio: String?
+    public var thumb: String?
+    public var art: String?
+    public var key: String?
+    public var genre: [PlexTag]?
+    public var country: [PlexTag]?
+    public var director: [PlexTag]?
+    public var writer: [PlexTag]?
+    public var role: [PlexTag]?
+    public var media: [PlexMedia]?
+    public var marker: [PlexMarker]?
+    public var chapter: [PlexChapter]?
+    /// Library section membership (tolerant decode; some payload shapes omit
+    /// it). Downloads use it to group an offline Library view.
+    public var librarySectionID: Int?
+    public var librarySectionTitle: String?
+
+    enum CodingKeys: String, CodingKey {
+        case ratingKey, type, title, summary, tagline, year, originallyAvailableAt
+        case contentRating, userRating, audienceRating, rating, duration
+        case viewOffset, viewCount, lastViewedAt, addedAt
+        case parentRatingKey, grandparentRatingKey, grandparentTitle, parentTitle
+        case parentIndex, index, leafCount, viewedLeafCount, childCount
+        case studio, thumb, art, key
+        case genre = "Genre"
+        case country = "Country"
+        case director = "Director"
+        case writer = "Writer"
+        case role = "Role"
+        case media = "Media"
+        case marker = "Marker"
+        case chapter = "Chapter"
+        case librarySectionID, librarySectionTitle
+    }
+
+    public var firstMedia: PlexMedia? { media?.first }
+
+    /// "S2 · E4" for episodes; nil otherwise.
+    public var episodeCode: String? {
+        guard type == "episode", let index else { return nil }
+        if let season = parentIndex { return "S\(season) · E\(index)" }
+        return "E\(index)"
+    }
+
+    /// "Show · S1 E2" metadata line for episodes.
+    public var episodeLine: String? {
+        guard type == "episode" else { return nil }
+        var parts: [String] = []
+        if let grandparentTitle { parts.append(grandparentTitle) }
+        if let code = episodeCode { parts.append(code) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+/// Generic `Directory[]` entry: seasons ("All episodes"), collections, people.
+public struct PlexDirectoryEntry: Sendable, Identifiable, Hashable, Decodable {
+    public var id: String { key ?? (tagKey ?? title ?? UUID().uuidString) }
+    public var key: String?
+    public var title: String?
+    public var thumb: String?
+    public var summary: String?
+    public var type: String?
+    public var leafCount: Int?
+    public var viewedLeafCount: Int?
+    public var tag: String?
+    public var tagKey: String?
+    public var year: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case key, title, thumb, summary, type, leafCount, viewedLeafCount, tag, tagKey, year
+    }
+}
+
+public struct PlexHubItem: Sendable, Identifiable, Hashable, Decodable {
+    public var id: String { hubIdentifier ?? hubKey ?? title ?? UUID().uuidString }
+    public var hubIdentifier: String?
+    public var hubKey: String?
+    public var title: String?
+    public var type: String?
+    public var style: String?
+    public var size: Int?
+    public var more: Bool?
+    public var context: String?
+    public var promoted: Bool?
+    public var items: [PlexMetadata]?
+
+    enum CodingKeys: String, CodingKey {
+        case hubIdentifier, hubKey, title, type, style, size, more, context, promoted
+        case items = "Metadata"
+    }
+}
+
+// MARK: - Response envelopes
+
+public struct PlexMetadataContainer: Sendable, Hashable, Decodable {
+    public var size: Int?
+    public var totalSize: Int?
+    public var metadata: [PlexMetadata]?
+    public var directory: [PlexDirectoryEntry]?
+
+    enum CodingKeys: String, CodingKey {
+        case size, totalSize
+        case metadata = "Metadata"
+        case directory = "Directory"
+    }
+}
+
+public struct PlexHubContainer: Sendable, Hashable, Decodable {
+    public var size: Int?
+    public var totalSize: Int?
+    public var hubs: [PlexHubItem]?
+
+    enum CodingKeys: String, CodingKey {
+        case size, totalSize
+        case hubs = "Hub"
+    }
+}
+
+public struct PlexSectionsContainer: Sendable, Hashable, Decodable {
+    public var size: Int?
+    public var directories: [PlexSection]?
+
+    enum CodingKeys: String, CodingKey {
+        case size
+        case directories = "Directory"
+    }
+}
+
+public struct PlexMetadataResponse: Decodable, Sendable {
+    public let container: PlexMetadataContainer
+    enum CodingKeys: String, CodingKey { case container = "MediaContainer" }
+}
+
+public struct PlexHubResponse: Decodable, Sendable {
+    public let container: PlexHubContainer
+    enum CodingKeys: String, CodingKey { case container = "MediaContainer" }
+}
+
+public struct PlexSectionsResponse: Decodable, Sendable {
+    public let container: PlexSectionsContainer
+    enum CodingKeys: String, CodingKey { case container = "MediaContainer" }
+}
+
+public enum PlexJSON {
+    public static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            throw PlexAPIError.decoding(PlexRedactor.redact(String(describing: error)))
+        }
+    }
+}

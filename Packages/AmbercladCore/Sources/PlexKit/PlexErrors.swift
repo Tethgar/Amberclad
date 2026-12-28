@@ -1,0 +1,57 @@
+import Foundation
+
+public enum PlexAPIError: Error, LocalizedError, Equatable {
+    case invalidResponse(String)
+    case http(status: Int, snippet: String)
+    /// 401/498 from plex.tv or a server: the bearer token is expired or was
+    /// revoked. The UI must fall back to re-authentication.
+    case tokenExpired
+    case decoding(String)
+    case transport(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .invalidResponse(let detail):
+            return "Invalid response from Plex: \(detail)"
+        case .http(let status, let snippet):
+            return "Plex returned HTTP \(status)\(snippet.isEmpty ? "" : ": \(snippet)")"
+        case .tokenExpired:
+            return "Your Plex session expired. Please sign in again."
+        case .decoding(let detail):
+            return "Could not read the Plex response: \(detail)"
+        case .transport(let detail):
+            return "Network error reaching Plex: \(detail)"
+        }
+    }
+
+    /// Maps an HTTP status + body to an error, redacting anything that looks
+    /// like a token from the snippet (PLAN.md §3.2 logging rules).
+    public static func httpError(status: Int, body: Data) -> PlexAPIError {
+        if status == 401 || status == 498 { return .tokenExpired }
+        var snippet = String(data: body.prefix(400), encoding: .utf8) ?? "<non-UTF8>"
+        snippet = PlexRedactor.redact(snippet)
+        return .http(status: status, snippet: snippet)
+    }
+}
+
+public enum PlexRedactor {
+    private static let tokenPatterns: [NSRegularExpression] = {
+        let patterns = [
+            // query/header forms: X-Plex-Token=abc, token=abc
+            #"(?i)(X-Plex-Token|token|authToken|deviceJWT)=([^&\s"' ]+)"#,
+            // JSON forms: "token":"abc", "X-Plex-Token":"abc"
+            #"(?i)"(X-Plex-Token|token|authToken|deviceJWT)"\s*:\s*"[^"]+""#,
+        ]
+        return patterns.compactMap { try? NSRegularExpression(pattern: $0) }
+    }()
+
+    public static func redact(_ text: String) -> String {
+        var result = text
+        for pattern in tokenPatterns {
+            result = pattern.stringByReplacingMatches(
+                in: result, range: NSRange(result.startIndex..., in: result), withTemplate: "$1=<redacted>"
+            )
+        }
+        return result
+    }
+}

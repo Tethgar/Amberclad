@@ -1,0 +1,497 @@
+{
+  "MediaContainer" : {
+    "Metadata" : [
+      {
+        "addedAt" : 1797193607,
+        "art" : "\/library\/metadata\/20042\/art\/1797193612",
+        "audienceRating" : 9.4000000000000004,
+        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.upright",
+        "CommonSenseMedia" : [
+          {
+            "id" : "226",
+            "oneLiner" : "Faith, forgiveness, some blood in Revolutionary War musical."
+          }
+        ],
+        "contentRating" : "PG-13",
+        "contentRatingAge" : 10,
+        "Country" : [
+          {
+            "count" : "281",
+            "filter" : "country=207",
+            "id" : "207",
+            "tag" : "United States of America"
+          }
+        ],
+        "Director" : [
+          {
+            "filter" : "director=53379",
+            "id" : "53379",
+            "tag" : "Ben Smallbone",
+            "tagKey" : "5d776d7423d5a3001f5235b8",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/b\/people\/b1e41aabd138741325d60f5e0e665237.jpg"
+          },
+          {
+            "filter" : "director=129425",
+            "id" : "129425",
+            "tag" : "Joel David Smallbone",
+            "tagKey" : "5d776afc96b655001fdffd3d",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/3eb8b991f665865513747dddc05e5450.jpg"
+          }
+        ],
+        "duration" : 7595221,
+        "Genre" : [
+          {
+            "count" : "53",
+            "filter" : "genre=8225",
+            "id" : "8225",
+            "tag" : "Family"
+          },
+          {
+            "count" : "20",
+            "filter" : "genre=10185",
+            "id" : "10185",
+            "tag" : "Musical"
+          },
+          {
+            "count" : "42",
+            "filter" : "genre=1721",
+            "id" : "1721",
+            "tag" : "Romance"
+          },
+          {
+            "count" : "11",
+            "filter" : "genre=11194",
+            "id" : "11194",
+            "tag" : "War"
+          },
+          {
+            "count" : "16",
+            "filter" : "genre=11137",
+            "id" : "11137",
+            "tag" : "Music"
+          },
+          {
+            "count" : "163",
+            "filter" : "genre=13",
+            "id" : "13",
+            "tag" : "Drama"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5f40900052f20000415f95c2",
+        "key" : "\/library\/metadata\/20042",
+        "lastViewedAt" : 1798255250,
+        "librarySectionID" : "1",
+        "librarySectionKey" : "\/library\/sections\/1",
+        "librarySectionTitle" : "Movies",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : "2.35",
+            "audioChannels" : 6,
+            "audioCodec" : "opus",
+            "bitrate" : 5937,
+            "container" : "mkv",
+            "duration" : 7595221,
+            "hasVoiceActivity" : "1",
+            "height" : 1600,
+            "id" : "26337",
+            "Part" : [
+              {
+                "container" : "mkv",
+                "decision" : "directplay",
+                "duration" : 7595221,
+                "file" : "\/media\/Movies\/Drummer Boy (2026)\/Drummer Boy (2026).mkv",
+                "id" : "26337",
+                "indexes" : "sd",
+                "key" : "\/library\/parts\/26337\/1797809202\/file.mkv",
+                "selected" : true,
+                "size" : 5640351831,
+                "Stream" : [
+                  {
+                    "bitDepth" : 10,
+                    "bitrate" : 5594,
+                    "chromaLocation" : "left",
+                    "chromaSubsampling" : "4:2:0",
+                    "codec" : "av1",
+                    "codedHeight" : 1600,
+                    "codedWidth" : 3840,
+                    "colorPrimaries" : "bt2020",
+                    "colorRange" : "tv",
+                    "colorSpace" : "bt2020nc",
+                    "colorTrc" : "smpte2084",
+                    "default" : true,
+                    "displayTitle" : "4K HDR10 (AV1)",
+                    "extendedDisplayTitle" : "4K HDR10 (AV1)",
+                    "frameRate" : 23.975999999999999,
+                    "height" : 1600,
+                    "id" : "223805",
+                    "index" : 0,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "level" : 12,
+                    "location" : "direct",
+                    "profile" : "main",
+                    "refFrames" : 1,
+                    "scanType" : "progressive",
+                    "streamType" : 1,
+                    "width" : 3840
+                  },
+                  {
+                    "audioChannelLayout" : "5.1",
+                    "bitrate" : 342,
+                    "canNormalizeLoudness" : "1",
+                    "channels" : 6,
+                    "codec" : "opus",
+                    "default" : true,
+                    "displayTitle" : "English (OPUS 5.1)",
+                    "extendedDisplayTitle" : "English (OPUS 5.1)",
+                    "gainOffset" : "1.12",
+                    "id" : "223806",
+                    "index" : 1,
+                    "language" : "English",
+                    "languageCode" : "eng",
+                    "languageTag" : "en",
+                    "location" : "direct",
+                    "loudness" : "-23.82",
+                    "loudnessAnalysisVersion" : "0.02",
+                    "lra" : "19.60",
+                    "peak" : "-2.83",
+                    "samplingRate" : 48000,
+                    "selected" : true,
+                    "streamType" : 2,
+                    "threshold" : "-35.59",
+                    "title" : "English"
+                  }
+                ],
+                "videoProfile" : "main"
+              }
+            ],
+            "selected" : true,
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "4k",
+            "width" : 3840
+          }
+        ],
+        "originallyAvailableAt" : "2026-11-05",
+        "Player" : {
+          "address" : "<omitted-network-address>",
+          "device" : "Sample Device",
+          "local" : true,
+          "machineIdentifier" : "<redacted-client-id>",
+          "model" : "sample",
+          "platform" : "Android",
+          "platformVersion" : "14",
+          "playbackId" : "<redacted-uuid>",
+          "playbackSessionId" : "<redacted-uuid>",
+          "product" : "Plex for Android (TV)",
+          "profile" : "Android",
+          "relayed" : false,
+          "remotePublicAddress" : "<omitted-network-address>",
+          "secure" : true,
+          "state" : "playing",
+          "title" : "Sample Client",
+          "userID" : 123456789,
+          "vendor" : "Sample",
+          "version" : "1.0.0"
+        },
+        "primaryExtraKey" : "\/library\/metadata\/20043",
+        "Producer" : [
+          {
+            "filter" : "producer=129441",
+            "id" : "129441",
+            "tag" : "Chip Diggins",
+            "tagKey" : "694396cb99145bc6dbe5ebdd"
+          },
+          {
+            "filter" : "producer=129442",
+            "id" : "129442",
+            "tag" : "Kristy Choo",
+            "tagKey" : "5f401d7a58b26e0042600fd4"
+          },
+          {
+            "filter" : "producer=53383",
+            "id" : "53383",
+            "tag" : "Ben Smallbone",
+            "tagKey" : "5d776d7423d5a3001f5235b8",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/b\/people\/b1e41aabd138741325d60f5e0e665237.jpg"
+          },
+          {
+            "filter" : "producer=129443",
+            "id" : "129443",
+            "tag" : "Joel David Smallbone",
+            "tagKey" : "5d776afc96b655001fdffd3d",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/3eb8b991f665865513747dddc05e5450.jpg"
+          },
+          {
+            "filter" : "producer=129444",
+            "id" : "129444",
+            "tag" : "Luke Smallbone",
+            "tagKey" : "5dcfd31b70b2e6001d85f742",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/45d063ed47d06c8552953aa8d01d45f4.jpg"
+          },
+          {
+            "filter" : "producer=129445",
+            "id" : "129445",
+            "tag" : "Justin Tolley",
+            "tagKey" : "5dce6c8994db0100207268ef"
+          }
+        ],
+        "rating" : 7.0999999999999996,
+        "Rating" : [
+          {
+            "count" : "343",
+            "image" : "imdb:\/\/image.rating",
+            "type" : "audience",
+            "value" : "7.3"
+          },
+          {
+            "count" : "236",
+            "image" : "rottentomatoes:\/\/image.rating.ripe",
+            "type" : "critic",
+            "value" : "7.1"
+          },
+          {
+            "count" : "258",
+            "image" : "rottentomatoes:\/\/image.rating.upright",
+            "type" : "audience",
+            "value" : "9.4"
+          },
+          {
+            "count" : "343",
+            "image" : "themoviedb:\/\/image.rating",
+            "type" : "audience",
+            "value" : "8.3"
+          }
+        ],
+        "ratingImage" : "rottentomatoes:\/\/image.rating.ripe",
+        "ratingKey" : "20042",
+        "Role" : [
+          {
+            "filter" : "actor=129429",
+            "id" : "129429",
+            "role" : "Jeremiah Clem",
+            "tag" : "Joel David Smallbone",
+            "tagKey" : "5d776afc96b655001fdffd3d",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/3eb8b991f665865513747dddc05e5450.jpg"
+          },
+          {
+            "filter" : "actor=129430",
+            "id" : "129430",
+            "role" : "Benjamin Clem",
+            "tag" : "Lucas Leach",
+            "tagKey" : "671901961bea8f08fa712bb1",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/c\/people\/cb53553b900dea9629815f5e39428931.jpg"
+          },
+          {
+            "filter" : "actor=43085",
+            "id" : "43085",
+            "role" : "Emmaline",
+            "tag" : "India Brown",
+            "tagKey" : "5d7770afcfbb56001fb8a80f",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/f\/people\/fa08835074f628f8bd6d1ef8c10ef37e.jpg"
+          },
+          {
+            "filter" : "actor=8096",
+            "id" : "8096",
+            "role" : "Rachel Clem",
+            "tag" : "Melora Hardin",
+            "tagKey" : "5d7768254de0ee001fcc819c",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/1316a74cd0996098efd966b2dff1381a.jpg"
+          },
+          {
+            "filter" : "actor=1549",
+            "id" : "1549",
+            "role" : "Lord Balfour",
+            "tag" : "Charles Esten",
+            "tagKey" : "5d7768348718ba001e314504",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/5d7a373946ae933f8348d327332c1b78.jpg"
+          },
+          {
+            "count" : "4",
+            "filter" : "actor=33",
+            "id" : "33",
+            "role" : "Major John Ambrose",
+            "tag" : "Iain Glen",
+            "tagKey" : "5d77682a3c3c2a001fbcbd57",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/4a9235bb8ad07ad9feecbb33f5715c2b.jpg"
+          },
+          {
+            "filter" : "actor=105245",
+            "id" : "105245",
+            "role" : "Nathaniel Clem",
+            "tag" : "Ioan Gruffudd",
+            "tagKey" : "5d776828961905001eb9167f",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/5266fa08e20ddadfc94154a118ec53c2.jpg"
+          },
+          {
+            "filter" : "actor=129431",
+            "id" : "129431",
+            "role" : "Lady Elizabeth Balfour",
+            "tag" : "Beth Easdown",
+            "tagKey" : "601f9e29c22d79002c762112",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/129e47c3d86a12baa1f6b6a76b296eef.jpg"
+          },
+          {
+            "filter" : "actor=129432",
+            "id" : "129432",
+            "role" : "Margaret",
+            "tag" : "Beverley Knight",
+            "tagKey" : "5d776cfe594b2b001e6feb08",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/3e1e60c4e9416181f85e040181ec47a0.jpg"
+          },
+          {
+            "count" : "2",
+            "filter" : "actor=72865",
+            "id" : "72865",
+            "role" : "Simon",
+            "tag" : "Scott Folan",
+            "tagKey" : "5f401cc8bf3e560040b832a1",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/4d8d9843f1183dde34b9d8fbcb41aae4.jpg"
+          },
+          {
+            "filter" : "actor=129433",
+            "id" : "129433",
+            "role" : "Joseph",
+            "tag" : "Harry Simkins",
+            "tagKey" : "6af6fd1d25bdf4c2ea02f262"
+          },
+          {
+            "filter" : "actor=129434",
+            "id" : "129434",
+            "role" : "Sam",
+            "tag" : "Jonny Weldon",
+            "tagKey" : "5f3ffae204a86500409bc2eb",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/587a2d2d3e5e847ff28a63eca4b41c39.jpg"
+          },
+          {
+            "filter" : "actor=65197",
+            "id" : "65197",
+            "role" : "Ranald",
+            "tag" : "Stuart Graham",
+            "tagKey" : "5d7768357228e5001f1de6fd",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/d\/people\/d470c7005ac7b783a82e03bebf769650.jpg"
+          },
+          {
+            "filter" : "actor=129435",
+            "id" : "129435",
+            "role" : "Silas",
+            "tag" : "Jack Mett",
+            "tagKey" : "5fa3b1a8d19487002dc58af3"
+          },
+          {
+            "filter" : "actor=97968",
+            "id" : "97968",
+            "role" : "Thomas",
+            "tag" : "Louis Oliver",
+            "tagKey" : "5f4032f2ce2564003f8f6744",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/0\/people\/0c918c61ae7f07678819d73f9845431d.jpg"
+          },
+          {
+            "filter" : "actor=129436",
+            "id" : "129436",
+            "role" : "Gother",
+            "tag" : "Kenneth Barry",
+            "tagKey" : "68346b1265f0329e0c31cc41",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/8\/people\/84c27381f60d3474a6730c43d236d238.jpg"
+          },
+          {
+            "filter" : "actor=129437",
+            "id" : "129437",
+            "role" : "Constable Hawthorne",
+            "tag" : "Darren Bancroft",
+            "tagKey" : "5d77688f1999bc0020dc90bc",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/people\/5d77688f1999bc0020dc90bc.jpg"
+          },
+          {
+            "filter" : "actor=25989",
+            "id" : "25989",
+            "role" : "Mill Hand",
+            "tag" : "Ian Dillon",
+            "tagKey" : "67a7e370d49fa9a5c079c288",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/0\/people\/01630c9e32e6305ba0fa82fbd46b8144.jpg"
+          },
+          {
+            "filter" : "actor=129438",
+            "id" : "129438",
+            "role" : "Brigadier Woodford",
+            "tag" : "Luke McGibney",
+            "tagKey" : "5d77707f594b2b001e74c0c2"
+          },
+          {
+            "filter" : "actor=129439",
+            "id" : "129439",
+            "role" : "FOD Uniformed Patriot \/ Violonist (uncredited)",
+            "tag" : "Alexandru Pruteanu",
+            "tagKey" : "6ab6627d58243f74a62106dd",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/1a009c0c4baecc965058c65dd1972d2a.jpg"
+          },
+          {
+            "filter" : "actor=129440",
+            "id" : "129440",
+            "role" : "Red Coat Soldier (uncredited)",
+            "tag" : "Gabin Silvant",
+            "tagKey" : "693caf0ce8d91bef2d75b8f6",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/b\/people\/b3df6afb333d5922945ef5f4e7d7b51d.jpg"
+          }
+        ],
+        "Session" : {
+          "bandwidth" : 11829,
+          "id" : "<redacted-client-id>",
+          "location" : "lan"
+        },
+        "sessionKey" : "147",
+        "slug" : "drummer-boy-2026-2",
+        "studio" : "Angel Studios",
+        "summary" : "As America's fight for independence begins, a young drummer boy, an enslaved woman and a divided family search for freedom. Through battle and loss, music carries hope in a deeply human story of faith and forgiveness.",
+        "tagline" : "Forgiveness is revolutionary.",
+        "thumb" : "\/library\/metadata\/20042\/thumb\/1797193612",
+        "title" : "Drummer Boy",
+        "type" : "movie",
+        "UltraBlurColors" : [
+          {
+            "bottomLeft" : "566061",
+            "bottomRight" : "425554",
+            "topLeft" : "12323f",
+            "topRight" : "0d2b2f"
+          }
+        ],
+        "updatedAt" : 1797193612,
+        "User" : {
+          "id" : "123456789",
+          "thumb" : "https:\/\/plex.tv\/users\/<redacted-user-id>\/avatar?c=0",
+          "title" : "User B"
+        },
+        "viewCount" : 1,
+        "viewOffset" : 5274798,
+        "Writer" : [
+          {
+            "filter" : "writer=129426",
+            "id" : "129426",
+            "tag" : "Richard Ramsey",
+            "tagKey" : "5d776ade47dd6e001f6d83da",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/9\/people\/9c8abc2d628c07bafe376f66e6bd9d62.jpg"
+          },
+          {
+            "filter" : "writer=129427",
+            "id" : "129427",
+            "tag" : "Ben Smallbone",
+            "tagKey" : "5d776d7423d5a3001f5235b8",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/b\/people\/b1e41aabd138741325d60f5e0e665237.jpg"
+          },
+          {
+            "filter" : "writer=129428",
+            "id" : "129428",
+            "tag" : "Joel David Smallbone",
+            "tagKey" : "5d776afc96b655001fdffd3d",
+            "thumb" : "https:\/\/metadata-static.plex.tv\/3\/people\/3eb8b991f665865513747dddc05e5450.jpg"
+          }
+        ],
+        "year" : 2026
+      }
+    ],
+    "size" : 1
+  }
+}

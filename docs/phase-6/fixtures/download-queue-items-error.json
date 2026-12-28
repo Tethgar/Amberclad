@@ -1,0 +1,18 @@
+{
+  "MediaContainer" : {
+    "DownloadQueueItem" : [
+      {
+        "DecisionResult" : {
+          "generalDecisionCode" : 2004,
+          "generalDecisionText" : "Could not construct decision request"
+        },
+        "error" : "decisionError",
+        "id" : 2,
+        "key" : "\/library\/metadata\/1142",
+        "queueId" : 1,
+        "status" : "error"
+      }
+    ],
+    "size" : 1
+  }
+}

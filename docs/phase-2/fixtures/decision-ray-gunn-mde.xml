@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MediaContainer size="1" allowSync="1" identifier="com.plexapp.plugins.library" librarySectionID="1" librarySectionTitle="Movies" librarySectionUUID="&lt;redacted-section-uuid&gt;" mdeDecisionCode="1000" mdeDecisionText="Direct play OK." resourceSession="&lt;redacted-session-id&gt;">
+<Video addedAt="1797583838" contentRating="PG" duration="7171291" guid="plex://movie/621209778b8e4dbd9345e531" key="/library/metadata/20082" lastViewedAt="1797647702" librarySectionID="1" librarySectionKey="/library/sections/1" librarySectionTitle="Movies" loudnessAnalysisVersion="0.02" originallyAvailableAt="2026-12-03" primaryExtraKey="/library/metadata/20083" ratingKey="20082" studio="Skydance Animation" summary="The film is a passion project of Bird&#39;s that he&#39;s being trying to make for nearly 30 years. Originally created alongside Matthew Robbins, it&#39;s reportedly the story of the last human private detective, Raymund Gunn, in a future world full of both humans and aliens." thumb="/library/metadata/20082/thumb/1797598817" title="Ray Gunn" type="movie" updatedAt="1797598817" viewOffset="138348" year="2026">
+<Media aspectRatio="2.35" audioChannels="6" audioCodec="aac" audioProfile="lc" bitrate="3211" container="mkv" duration="7171291" hasVoiceActivity="0" height="1594" id="26594" videoCodec="hevc" videoFrameRate="24p" videoProfile="main 10" videoResolution="4k" width="3840" selected="1">
+<Part audioProfile="lc" container="mkv" deepAnalysisVersion="6" duration="7171291" file="/media/Movies/Ray Gunn (2026)/Ray Gunn (2026).mkv" id="26594" indexes="sd" key="/library/parts/26594/1797724200/file.mkv" requiredBandwidths="6058,5576,4816,4358,4358,4358,4358,4358" size="2883375978" videoProfile="main 10" decision="directplay" selected="1">
+<Stream bitDepth="10" bitrate="2825" chromaLocation="left" chromaSubsampling="4:2:0" codec="hevc" codedHeight="1600" codedWidth="3840" colorPrimaries="bt2020" colorRange="tv" colorSpace="bt2020nc" colorTrc="smpte2084" default="1" displayTitle="4K HDR10" extendedDisplayTitle="4K HDR10 (HEVC Main 10)" frameRate="24.000" height="1594" id="225987" index="0" language="English" languageCode="eng" languageTag="en" level="150" profile="main 10" refFrames="1" requiredBandwidths="5674,5190,4431,4041,4041,4041,4041,4041" streamType="1" width="3840" location="direct" />
+<Stream audioChannelLayout="5.1" bitrate="192" canNormalizeLoudness="1" channels="6" codec="aac" displayTitle="English (AAC 5.1)" extendedDisplayTitle="English (AAC 5.1)" gainOffset="0.80" id="225989" index="2" language="English" languageCode="eng" languageTag="en" loudness="-25.25" loudnessAnalysisVersion="0.02" lra="16.00" original="1" peak="-0.69" profile="lc" requiredBandwidths="193,193,193,193,193,193,193,193" samplingRate="48000" selected="1" streamType="2" threshold="-36.27" title="English" location="direct" />
+</Part>
+</Media>
+<UltraBlurColors bottomLeft="5c2209" bottomRight="963f25" topLeft="501a0d" topRight="461c0b" />
+<Genre filter="genre=15" id="15" tag="Science Fiction" />
+<Genre filter="genre=1577" id="1577" tag="Comedy" />
+<Genre filter="genre=1576" id="1576" tag="Animation" />
+<Genre filter="genre=227" id="227" tag="Action" />
+<Genre filter="genre=16" id="16" tag="Adventure" />
+<Genre filter="genre=1717" id="1717" tag="Crime" />
+<Genre filter="genre=8225" id="8225" tag="Family" />
+<Genre filter="genre=14" id="14" tag="Mystery" />
+<Country filter="country=207" id="207" tag="United States of America" />
+<Country filter="country=9892" id="9892" tag="Spain" />
+<Rating image="imdb://image.rating" type="audience" value="7.6" />
+<Rating image="rottentomatoes://image.rating.ripe" type="critic" value="9.0" />
+<Rating image="rottentomatoes://image.rating.upright" type="audience" value="9.7" />
+<Rating image="themoviedb://image.rating" type="audience" value="8.0" />
+<Director filter="director=129739" id="129739" tag="Brad Bird" tagKey="5d77682b8718ba001e312763" thumb="https://metadata-static.plex.tv/9/people/9845343c1bc9eee6bdddf1012755029f.jpg" />
+<Writer filter="writer=129740" id="129740" tag="Brad Bird" tagKey="5d77682b8718ba001e312763" thumb="https://metadata-static.plex.tv/9/people/9845343c1bc9eee6bdddf1012755029f.jpg" />
+<Writer filter="writer=129741" id="129741" tag="Matthew Robbins" tagKey="5d776828880197001ec90eac" thumb="https://metadata-static.plex.tv/0/people/0427a9b9551dc2f1ccc0b3d363da028c.jpg" />
+<Writer filter="writer=129742" id="129742" tag="Clarisse Chua" tagKey="6026d26fe8e64f002c40da0f" />
+<Writer filter="writer=129743" id="129743" tag="Victor Sampaio" tagKey="6a8c32df3d1a22e4f5c07d89" />
+<Writer filter="writer=129744" id="129744" tag="Vitor S&#233;rgio Sampaio" tagKey="5f40437d5a76a80042d8e399" />
+<Role filter="actor=9136" id="9136" role="Raymond Gunn (voice)" tag="Sam Rockwell" tagKey="5d776826961905001eb9108a" thumb="https://metadata-static.plex.tv/1/people/1a91cff90803bf9ddc30e3f7f63d709f.jpg" />
+<Role filter="actor=20125" id="20125" role="Venus Nova / Red (voice)" tag="Scarlett Johansson" tagKey="5d776825151a60001f24a403" thumb="https://metadata-static.plex.tv/9/people/9d7a3b350240cd2eb93e086e449c82a4.jpg" />
+<Role filter="actor=129745" id="129745" role="Eye-Ra (voice)" tag="Tom Waits" tagKey="5d776825eb5d26001f1dd2b1" thumb="https://metadata-static.plex.tv/d/people/dece1279d6a0ad52bbad95fff55aec56.jpg" />
+<Role filter="actor=79298" id="79298" role="Arnold Dom (voice)" tag="Bobby Cannavale" tagKey="5d7768254de0ee001fcc8503" thumb="https://metadata-static.plex.tv/e/people/eedcdae42fec2835310deab1fbc65155.jpg" />
+<Role filter="actor=10793" id="10793" role="Barry Vogel (voice)" tag="Alan Tudyk" tagKey="5d776826eb5d26001f1dd578" thumb="https://metadata-static.plex.tv/0/people/0f92021d49ee0e6cae1e939480e88e6e.jpg" />
+<Role filter="actor=9143" id="9143" role="Francis &#39;Slugsy&#39; Xavier (voice)" tag="Matt Berry" tagKey="5d7768334de0ee001fccae42" thumb="https://metadata-static.plex.tv/c/people/c32798524e19215355eb0c123ac8f293.jpg" />
+<Role filter="actor=15314" id="15314" role="Roz Dexler (voice)" tag="Michelle Rodriguez" tagKey="5d77682a3c3c2a001fbcbd15" thumb="https://metadata-static.plex.tv/e/people/eac50a79f509564b3121b0e219d58112.jpg" />
+<Role filter="actor=17423" id="17423" role="Vanzine Kaluta (voice)" tag="Kathryn Hunter" tagKey="5d77682854c0f0001f301f09" thumb="https://metadata-static.plex.tv/2/people/2c357ab438c8d38d5dc1ab7fba6b17c8.jpg" />
+<Role filter="actor=129746" id="129746" role="Lou Blevins (voice)" tag="Faruq Tauheed" tagKey="5d776b16fb0d55001f55b895" thumb="https://metadata-static.plex.tv/4/people/4952e461198c4950a06c9580ab6daa9b.jpg" />
+<Role filter="actor=30960" id="30960" role="Sam Stelfreeze (voice)" tag="Michael Chernus" tagKey="5d77683c151a60001f24f3c6" thumb="https://metadata-static.plex.tv/b/people/b2c3fce3d2f634425af4126ae1261035.jpg" />
+<Role filter="actor=129747" id="129747" role="Gunsol / Musker (voice)" tag="Brad Bird" tagKey="5d77682b8718ba001e312763" thumb="https://metadata-static.plex.tv/9/people/9845343c1bc9eee6bdddf1012755029f.jpg" />
+<Role filter="actor=3976" id="3976" role="Orderly / Board Member / Holo-Ad Announcer (voice)" tag="Patton Oswalt" tagKey="5d7768253c3c2a001fbcac64" thumb="https://metadata-static.plex.tv/1/people/15b2b24619953be2c59337ca811ebc60.jpg" />
+<Role filter="actor=33736" id="33736" role="Board Member Howard Jaffe (voice)" tag="John Ratzenberger" tagKey="5d776824961905001eb9097e" thumb="https://metadata-static.plex.tv/d/people/df4288c1598eb9a26649541c93d0ffa7.jpg" />
+<Role filter="actor=129748" id="129748" role="Nathan (voice)" tag="Jamie Costa" tagKey="5d776b20f617c9002017253c" thumb="https://metadata-static.plex.tv/8/people/8da0cae3e71954b4e0d790ce37b8c147.jpg" />
+<Role filter="actor=1612" id="1612" role="Levity Love (voice)" tag="Kether Donohue" tagKey="5d77685285719b001f3a8989" thumb="https://metadata-static.plex.tv/a/people/abdcf8f9b24855be6dffe09f876d48d1.jpg" />
+<Role filter="actor=24254" id="24254" role="Emory Lutz (voice)" tag="Aasif Mandvi" tagKey="5d776828a091de001f2e6399" thumb="https://metadata-static.plex.tv/7/people/78e63fbd79919d3f56c49a8c2ca3fcfc.jpg" />
+<Role filter="actor=23276" id="23276" role="Fazeli (voice)" tag="Matt Jones" tagKey="5d776887f59e58002189eee7" thumb="https://metadata-static.plex.tv/4/people/4e13f10099b561d6f25a868aadad0f4d.jpg" />
+<Role filter="actor=129749" id="129749" role="Dennis (voice)" tag="Justin Peck" tagKey="5d776abafb0d55001f54f30b" thumb="https://metadata-static.plex.tv/b/people/b89ae083884171f34750c90f1a8500d8.jpg" />
+<Role filter="actor=129750" id="129750" role="Floyd Merkerson (voice)" tag="Buck Chavez" tagKey="6acccc4d868c64085e4e959f" />
+<Role filter="actor=8246" id="8246" role="Rock la Rod (voice)" tag="Jeff Bennett" tagKey="5d77682e2e80df001ebdd858" thumb="https://metadata-static.plex.tv/d/people/ddd3945c42a8890523e7a94648425453.jpg" />
+<Role filter="actor=10862" id="10862" role="Board Member Bill (voice)" tag="Rich Moore" tagKey="5d7768c99ab54400214eb81c" thumb="https://metadata-static.plex.tv/people/5d7768c99ab54400214eb81c.jpg" />
+<Role filter="actor=120800" id="120800" role="Board Member / Stage Announcer (voice)" tag="Carrie Armstrong" tagKey="5d77686ceb5d26001f1eac91" thumb="https://metadata-static.plex.tv/4/people/4297c5be9f14a7f4ccde48847ec171d3.jpg" />
+<Role filter="actor=129751" id="129751" role="Board Member (voice)" tag="Nicholas Bird" tagKey="5d776824961905001eb90974" thumb="https://metadata-static.plex.tv/4/people/4f989c99ff1b491a7efbf46d4e023846.jpg" />
+<Role filter="actor=129752" id="129752" role="Board Member (voice)" tag="Terence Mathews" tagKey="5d7768515af944001f1ff094" />
+<Role filter="actor=23889" id="23889" role="Uber Venus Fan (voice)" tag="Ava Acres" tagKey="5d7768a296b655001fdbd8fb" thumb="https://metadata-static.plex.tv/5/people/5757ba6fe64e07db3478b1adce91745a.jpg" />
+<Role filter="actor=9504" id="9504" role="Vogel&#8217;s Assistant (voice)" tag="Marcella Lentz-Pope" tagKey="5d7768327228e5001f1de150" thumb="https://metadata-static.plex.tv/1/people/1b4e64e8e87cd40a1d336f1d81fb3a58.jpg" />
+<Role filter="actor=58943" id="58943" role="Repo Guy (voice)" tag="Scott Menville" tagKey="5d7768337e9a3c0020c6c72a" thumb="https://metadata-static.plex.tv/5/people/53d22b6b39d9bd485f8426a027133703.jpg" />
+<Role filter="actor=3743" id="3743" role="Repo Guy (voice)" tag="Shane Sweet" tagKey="5d776828880197001ec90e8c" thumb="https://metadata-static.plex.tv/8/people/8d0586ccf7db259e65eb5a256b331de9.jpg" />
+<Role filter="actor=129753" id="129753" role="Holo-Ad Announcer (voice)" tag="Jon Bruno" tagKey="5f3fc34fcae2c60042e76a3b" thumb="https://metadata-static.plex.tv/9/people/9cb00848f5f594d6bfd17ef6afcc7d8e.jpg" />
+<Role filter="actor=2058" id="2058" role="Holo-Ad Announcer (voice)" tag="Michael Corbett" tagKey="5d776843103a2d001f56b04b" thumb="https://metadata-static.plex.tv/people/5d776843103a2d001f56b04b.jpg" />
+<Role filter="actor=33160" id="33160" role="Holo-Ad Announcer (voice)" tag="Eddie Frierson" tagKey="5d77682e961905001eb92c8f" thumb="https://metadata-static.plex.tv/7/people/7e14eec68ee3bac2a2de1883e0a0ca15.jpg" />
+<Role filter="actor=114784" id="114784" role="Holo-Ad Announcer (voice)" tag="Elisa Gabrielli" tagKey="5d77682861141d001fb13817" thumb="https://metadata-static.plex.tv/c/people/c1db23b925cb8e8c474389023eaecef2.jpg" />
+<Role filter="actor=81242" id="81242" role="Holo-Ad Announcer (voice)" tag="Michael Godere" tagKey="5d77687c6f4521001eaa917f" thumb="https://metadata-static.plex.tv/b/people/bb580de8df9ba15a1e6412a1788320c5.jpg" />
+<Role filter="actor=129754" id="129754" role="Sparky (voice)" tag="Beanie Bird" tagKey="6acccc4ee2ccafcf9b5c5daf" />
+<Producer filter="producer=129755" id="129755" tag="Brad Bird" tagKey="5d77682b8718ba001e312763" thumb="https://metadata-static.plex.tv/9/people/9845343c1bc9eee6bdddf1012755029f.jpg" />
+<Producer filter="producer=129756" id="129756" tag="John Lasseter" tagKey="5d776828880197001ec90e76" thumb="https://metadata-static.plex.tv/b/people/b245d71fdef328cab9241904bf3ade4f.jpg" />
+<Producer filter="producer=129757" id="129757" tag="Lisa Beroud" tagKey="5e163afecd0850003b763ff0" />
+<Producer filter="producer=78511" id="78511" tag="David Ellison" tagKey="5d7768338718ba001e31415a" thumb="https://metadata-static.plex.tv/f/people/f6e087ce839448d2487899162b4f1bd3.jpg" />
+<Producer filter="producer=78512" id="78512" tag="Dana Goldberg" tagKey="5d7768e19ab54400214ecb1d" thumb="https://metadata-static.plex.tv/5/people/55d9fc831355001104388ba7a448c3d1.jpg" />
+<CommonSenseMedia id="226" oneLiner="Stellar animation in stylish but violent sci-fi mystery." />
+</Video>
+</MediaContainer>

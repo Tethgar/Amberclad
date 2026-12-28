@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample shaped like /:/prefs on the test server (threshold=95, behaviour=3, OnDeckWindow=16 per docs/phase-0/LAB.md). -->
+<MediaContainer size="3">
+<Setting id="LibraryVideoPlayedThreshold" label="Video play completion threshold (%)" value="95" default="85" type="int"/>
+<Setting id="LibraryVideoPlayedAtBehaviour" label="Video play completion behaviour" value="3" default="1" type="int"/>
+<Setting id="OnDeckWindow" label="Weeks to consider for On Deck" value="16" default="16" type="int"/>
+</MediaContainer>

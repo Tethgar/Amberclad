@@ -1,0 +1,1478 @@
+import AppKit
+import SwiftUI
+import Observation
+import PlexKit
+import PlaybackKit
+import SyncKit
+import DownloadsKit
+
+/// Single source of truth for the app session: sign-in phase, active server,
+/// library structure, navigation route stack, appearance settings, and toasts
+/// (PLAN.md §2.2 route model, §3.1 module map).
+@MainActor
+@Observable
+final class AppState {
+    // MARK: - Session phase
+
+    enum Phase: Equatable {
+        case signedOut
+        /// Launch-time attempt to restore a Keychain account token.
+        case restoring
+        /// PIN created; waiting for the user to authorize in the browser.
+        case awaitingAuthorization
+        case choosingServer
+        case ready
+        /// Connection/library loading failed terminally; UI offers retry.
+        case failed(String)
+    }
+
+    private(set) var phase: Phase = .signedOut
+    var account: PlexAccount?
+    private(set) var servers: [PlexServer] = []
+    var activeServer: PlexServer?
+    /// Base URL of the connection last successfully answered. `serverRequest`
+    /// updates it on every success so failover winners are remembered and
+    /// artwork follows the working candidate instead of always the first one
+    /// (verifier finding M8).
+    private(set) var activeBaseURL: URL?
+    /// Plex Home profiles for the account (user switching lands later; data
+    /// is already fetched so the picker has real content — PLAN.md §2.3).
+    private(set) var homeUsers: [PlexHomeUser] = []
+    private(set) var sections: [PlexSection] = []
+    var signInError: String?
+
+    let auth = PlexAuth(productVersion: AppState.productVersion)
+
+    static var productVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
+    }
+
+    // MARK: - Navigation (custom route stack; no tabs — PLAN.md §2.2)
+
+    enum Route: Hashable {
+        case home
+        case library(sectionID: Int)
+        case search
+        case activity
+        case downloads
+        case settings
+        case item(ratingKey: String)
+        case player(PlaybackLaunch)
+    }
+
+    /// Player route is on top: the shell hides the sidebar and renders the
+    /// full-window player (Phase 2 has no mini player; Back stops playback).
+    var isPlayerOnTop: Bool {
+        if case .player = currentRoute { return true }
+        return false
+    }
+
+    /// Bumped whenever playback may have changed server watch state, so
+    /// watches re-read metadata (DetailView, Home) and watched/progress
+    /// badges reflect the result.
+    private(set) var watchStateRevision = 0
+
+    /// Unified playback coordinator (owns the single `PlaybackHost`).
+    @ObservationIgnored private(set) var playback: PlaybackCoordinator!
+
+    /// Window-level presentation of the single persistent player surface
+    /// (Phase 5): owns the presentation phase machine for the stage overlay.
+    /// Its transition logging goes to the coordinator (diagnostics only).
+    @ObservationIgnored let presentation: PlayerPresentationController
+
+    /// Shared chrome auto-hide activity source (Step 9): one clock/state for
+    /// inline and full-screen-stage chrome.
+    @ObservationIgnored let chromeActivity = PlayerChromeActivity()
+
+    /// Dynamic Theater window edge (Phase 5 Step 16, P1 optional; preference
+    /// `dynamicTheaterEnabled` defaults off). Owns the window frame, the
+    /// pinned inline height and a 30 Hz timer only while armed or mid-move;
+    /// completely inert while the flag is off and the window is expanded.
+    @ObservationIgnored let dynamicTheater: DynamicTheaterWindowController
+
+    /// Player presentation preferences (Step 9: chrome auto-hide delay;
+    /// Step 11: skip intro/credits policies). Persisted as tolerant JSON;
+    /// defaults apply when absent.
+    var playerPreferences: PlayerPreferences {
+        didSet {
+            persistPlayerPreferences()
+            // Skip pills/auto-skip derive from the live policies: re-evaluate
+            // immediately so a Settings change takes effect mid-session.
+            if playback != nil { playback.skipPreferencesDidChange() }
+        }
+    }
+
+    private static let playerPreferencesKey = "amberclad.playerPreferences"
+
+    private func persistPlayerPreferences() {
+        guard let data = try? JSONEncoder().encode(playerPreferences) else { return }
+        defaults.set(data, forKey: Self.playerPreferencesKey)
+    }
+
+    /// Durable watch-state sync stack (Phase 4 Wave B).
+    @ObservationIgnored let sync: SyncCoordinator
+    /// Minimal observable projection of the engine status (full UI is Step 13).
+    var syncStatusModel: SyncStatusModel { sync.statusModel }
+    /// Mirror overrides cache for the active scope. Refreshed wherever the app
+    /// already reloads watch state; the read path that consumes it is Step 8.
+    private(set) var syncMirrorOverrides: [String: WatchStateRow] = [:]
+    /// Bumped when local history entries change (History UI is Step 12).
+    private(set) var syncHistoryRevision = 0
+    @ObservationIgnored private var syncActivatedScope: SyncScope?
+    @ObservationIgnored private var syncActivatedBase: URL?
+    @ObservationIgnored private var recoveredSyncScopes: Set<SyncScope> = []
+    @ObservationIgnored private var sessionResetTask: Task<Void, Never>?
+
+    /// Downloads stack (Phase 6): store + engine + location + preferences.
+    /// Self-disables on store failure exactly like `sync`; assigned last in
+    /// `init` (its engine closures resolve through this session).
+    @ObservationIgnored private(set) var downloads: DownloadsCoordinator!
+
+    /// Offline session cache (Phase 6/7): a token-free JSON snapshot of the
+    /// signed-in state in the app container; `restoreSession` falls back to
+    /// it when the cloud is unreachable.
+    @ObservationIgnored private let sessionCache =
+        SessionCacheStore(url: AppState.sessionCacheURL())
+    /// Per-server access tokens (Keychain vault, account
+    /// `serverToken.<serverID>`). The cache JSON never carries tokens —
+    /// the vault does.
+    @ObservationIgnored private let tokenVault = ServerTokenVault.keychainBacked
+
+    /// The cache file inside the app container (created on demand).
+    private static func sessionCacheURL() -> URL {
+        let fileManager = FileManager.default
+        let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
+        let directory = base.appendingPathComponent("Amberclad", isDirectory: true)
+        try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory.appendingPathComponent("session.json", isDirectory: false)
+    }
+
+    /// Phase 7: persist the offline session state — every discovered server's
+    /// token to the Keychain vault and a token-free `CachedSession` snapshot
+    /// to the app container. Best-effort: a cache failure never breaks the
+    /// live session. Runs after every successful sign-in / server selection /
+    /// library load / connection probe.
+    private func persistSessionState() {
+        for server in servers {
+            guard let token = server.accessToken, !token.isEmpty else { continue }
+            try? tokenVault.setToken(token, forServer: server.id)
+        }
+        var session = CachedSession(account: nil, servers: [], homeUsers: [], sections: [],
+                                    activeServerID: nil, lastBaseURL: nil, savedAt: Date())
+        session.account = account?.toCachedAccount()
+        session.servers = servers.map { $0.toCachedServer() }
+        session.homeUsers = homeUsers.map { $0.toCachedHomeUser() }
+        session.sections = sections.map { $0.toCachedSection() }
+        session.activeServerID = activeServer?.id
+        session.lastBaseURL = activeBaseURL?.absoluteString
+        try? sessionCache.save(session)
+    }
+
+    func playbackDidFinish() {
+        watchStateRevision += 1
+        Task { await loadHome() }
+    }
+
+    /// Called by the sync coordinator after reconciliation changed watch state.
+    func playbackDidDetectWatchStateChange() {
+        watchStateRevision += 1
+        Task { await loadHome() }
+    }
+
+    /// Called by the sync coordinator when the local history log changed.
+    func syncHistoryDidChange() {
+        syncHistoryRevision += 1
+    }
+
+    // MARK: - Effective watch state (Step 8 read path)
+
+    /// Effective watch state for display/resume: the engine's pure merge of
+    /// the server metadata, the local mirror override and any pending local
+    /// mutation (`WatchStateMerge.effective`). Server wins unless a pending
+    /// local mutation exists; a local-only short-stop resume is flagged; an
+    /// active playback playhead for the same key is never overwritten.
+    func effectiveWatchState(for item: PlexMetadata) -> EffectiveWatchState {
+        let local = syncMirrorOverrides[item.ratingKey]
+        return WatchStateMerge.effective(
+            server: PlexWatchState(item),
+            local: local,
+            hasPendingLocal: local?.pending ?? false,
+            activePlayheadMs: activePlayheadMs(for: item.ratingKey)
+        )
+    }
+
+    private func activePlayheadMs(for ratingKey: String) -> Int? {
+        guard playback != nil, playback.active, playback.item?.ratingKey == ratingKey else { return nil }
+        let ms = Int(max(0, playback.currentTime) * 1000)
+        return ms > 0 ? ms : nil
+    }
+
+    /// Watched flag from the effective state (server + mirror + pending local).
+    func isWatched(_ item: PlexMetadata) -> Bool {
+        effectiveWatchState(for: item).watched
+    }
+
+    /// True when a pending explicit mark-unwatched intent owns the key: the
+    /// optimistic mirror is `.explicit` + unwatched while its outbox row is
+    /// still live. Position display/resume is suppressed until it confirms or
+    /// is discarded (m16; `WatchStateMerge.effective` itself is unchanged).
+    func hasPendingExplicitUnwatch(forKey ratingKey: String) -> Bool {
+        guard let local = syncMirrorOverrides[ratingKey] else { return false }
+        return local.pending && local.source == .explicit && !local.watched
+    }
+
+    /// 0...1 for partially watched items from the effective state; nil when
+    /// unwatched/complete, suppressed by a pending unwatch, or nothing to resume.
+    func progressFraction(_ item: PlexMetadata) -> Double? {
+        guard !hasPendingExplicitUnwatch(forKey: item.ratingKey) else { return nil }
+        let state = effectiveWatchState(for: item)
+        guard state.positionMs > 0, let duration = item.duration, duration > 0,
+              state.positionMs < duration else { return nil }
+        return min(1, Double(state.positionMs) / Double(duration))
+    }
+
+    /// "1h 2m left" from the effective resume position; nil when none, or
+    /// while a pending explicit unwatch owns the key (m16).
+    func remainingText(_ item: PlexMetadata) -> String? {
+        guard !hasPendingExplicitUnwatch(forKey: item.ratingKey) else { return nil }
+        let state = effectiveWatchState(for: item)
+        guard state.positionMs > 0, let duration = item.duration, duration > 0,
+              state.positionMs < duration else { return nil }
+        guard let text = Format.duration(duration - state.positionMs) else { return nil }
+        return "\(text) left"
+    }
+
+    /// Starts playback for a playable item. Movies/episodes from Detail,
+    /// episode rows, Home/Library cards and Search all route here.
+    ///
+    /// Phase 5: re-selecting the item that is already the live session returns
+    /// to the player route without reloading the engine/session (no reload,
+    /// no new sync session). "From Beginning" always restarts.
+    func play(ratingKey: String, startFromBeginning: Bool = false) {
+        if !startFromBeginning, playback.active, playback.failure == nil, !playback.ended,
+           playback.item?.ratingKey == ratingKey {
+            restorePlayer()
+            return
+        }
+        let launch = PlaybackLaunch(ratingKey: ratingKey, startFromBeginning: startFromBeginning)
+        push(.player(launch))
+        presentation.activate()
+        Task { await playback.start(launch) }
+    }
+
+    /// Returns to the player route for the live session (mini tap-to-restore,
+    /// PiP restore UI callback, re-selecting the active item) and asks the
+    /// presentation controller to morph the surface back inline. Pushes the
+    /// player route with the session's current launch only when it is not
+    /// already on top. Never starts or reloads playback.
+    func restorePlayer() {
+        guard playback.active else { return }
+        if !isPlayerOnTop {
+            guard let launch = playback.currentLaunch else { return }
+            push(.player(launch))
+        }
+        presentation.activate()
+    }
+
+    /// "Next Episode" (Steps 11–12: the credits skip pill, the ended card's
+    /// primary action, and the `N` key): starts the resolved next episode
+    /// as a new logical session. When the player route is already on top its
+    /// launch is replaced in place (no duplicate player route stacked);
+    /// otherwise the player route is pushed. `PlaybackCoordinator.start` ends
+    /// the current session through the existing replacement path, so the swap
+    /// reports exactly one final `stopped` and one `started` (never a
+    /// duplicate session or a zero-position report).
+    func playNextEpisode(ratingKey: String) {
+        let launch = PlaybackLaunch(ratingKey: ratingKey)
+        if isPlayerOnTop, !routeStack.isEmpty {
+            routeStack[routeStack.count - 1] = .player(launch)
+            // Same history semantics as `push`: a new launch discards the
+            // forward stack.
+            forwardStack = []
+        } else {
+            push(.player(launch))
+        }
+        presentation.activate()
+        Task { await playback.start(launch) }
+    }
+
+    /// Phase 6 (offline playback): play a completed download from its local
+    /// file. The launch carries the downloads-table id; `PlaybackCoordinator`
+    /// resolves a local-file plan from the record's snapshot instead of
+    /// contacting the server (works online and offline alike).
+    func playDownloaded(record: DownloadRecord) {
+        let launch = PlaybackLaunch(ratingKey: record.ratingKey, downloadID: record.id)
+        push(.player(launch))
+        presentation.activate()
+        Task { await playback.start(launch) }
+    }
+
+    /// Programmatic mini-player action from the player chrome (Step 9): stops
+    /// nothing. On the player route it uses the existing Back rule (pop the
+    /// route and dock the surface to mini); if the player route is somehow not
+    /// on top it docks the surface in place while the session continues.
+    func minimizePlayer() {
+        if isPlayerOnTop, routeStack.count > 1 {
+            pop()
+            return
+        }
+        if playback.active && playback.failure == nil && !playback.ended {
+            presentation.minimize()
+        }
+    }
+
+    /// Pull-gesture minimize commit (Q16): the controller is already morphing
+    /// the surface to mini; mirror Back's route rule so the previous route
+    /// (detail page) shows beneath the docked mini instead of the black player
+    /// page. Never stops playback and never re-triggers the morph.
+    func popPlayerRouteForDockedMini() {
+        guard isPlayerOnTop, routeStack.count > 1 else { return }
+        routeStack.removeLast()
+    }
+
+    // MARK: - Mini player toggle (Step 13 menu item + `I` key)
+
+    /// True while the Mini Player command / `I` key has an honest action:
+    /// minimizing from the player route needs steady playback (active, no
+    /// failure, not ended — an ended card's Back stops instead); restoring
+    /// needs only a live session (the docked ended/failure card can restore).
+    var canToggleMiniPlayer: Bool {
+        guard phase == .ready, let playback, playback.active else { return false }
+        if isPlayerOnTop { return playback.failure == nil && !playback.ended }
+        return true
+    }
+
+    /// View-menu title mirroring what the action will do right now. Only a
+    /// docked live session advertises "Restore"; an idle menu keeps the
+    /// neutral minimize title (the item is disabled either way).
+    var miniPlayerToggleTitle: String {
+        if isPlayerOnTop { return "Minimize to Mini Player" }
+        return playback?.active == true ? "Restore Player" : "Minimize to Mini Player"
+    }
+
+    /// Shared by the View-menu Mini Player item and the hoisted `I` key:
+    /// on the player route it uses Back's minimize rule; docked it restores
+    /// (re-pushing the player route via `restorePlayer()`). Never stops
+    /// playback and never reloads the session.
+    func toggleMiniPlayer() {
+        guard canToggleMiniPlayer else { return }
+        if isPlayerOnTop {
+            minimizePlayer()
+        } else {
+            restorePlayer()
+        }
+    }
+
+    /// True while the player route shows the surface in a steady in-window
+    /// presentation (inline / full-screen stage) that can toggle
+    /// stage full-screen from the View menu (Step 9).
+    var canToggleStagePresentation: Bool {
+        guard phase == .ready, isPlayerOnTop, playback != nil, playback.active,
+              playback.failure == nil, !playback.ended else { return false }
+        switch presentation.output.phase {
+        case .inline, .fullscreen: return true
+        default: return false
+        }
+    }
+
+    private(set) var routeStack: [Route] = [.home]
+    private(set) var forwardStack: [Route] = []
+
+    var currentRoute: Route { routeStack.last ?? .home }
+    var topLevelRoute: Route { routeStack.first ?? .home }
+    var canGoBack: Bool { routeStack.count > 1 }
+    var canGoForward: Bool { !forwardStack.isEmpty }
+
+    func push(_ route: Route) {
+        routeStack.append(route)
+        forwardStack = []
+    }
+
+    /// Back / ⌘[. Phase 5 (Q3): popping the player route while playback is
+    /// active (and not ended/failed) DOCKs the mini player and returns to the
+    /// previous route — the session, heartbeat and surface continue untouched.
+    /// When the session is over/failed or idle it stops as before.
+    func pop() {
+        guard routeStack.count > 1 else { return }
+        let popped = routeStack.removeLast()
+        if case .player = popped {
+            if playback.active && playback.failure == nil && !playback.ended {
+                presentation.minimize()
+            } else {
+                playback.stop(reason: .userExited)
+                presentation.stopAndHide()
+            }
+            return
+        }
+        forwardStack.append(popped)
+    }
+
+    /// Explicit Stop & Back (Playback menu ⌘., chrome More → Stop & Back):
+    /// stops playback (final `stopped` timeline, as before) and, when the
+    /// player route is on top, returns to the previous route. Unlike Back it
+    /// never docks the mini player.
+    func stopPlaybackAndBack() {
+        let onPlayer = isPlayerOnTop
+        playback.stop(reason: .userExited)
+        presentation.stopAndHide()
+        if onPlayer, routeStack.count > 1 {
+            routeStack.removeLast()
+        }
+    }
+
+    /// ⌘] — forward history (PLAN.md §2.2).
+    func redo() {
+        guard let route = forwardStack.popLast() else { return }
+        routeStack.append(route)
+    }
+
+    func selectTopLevel(_ route: Route) {
+        if isPlayerOnTop {
+            playback.stop(reason: .userExited)
+            presentation.stopAndHide()
+        }
+        routeStack = [route]
+        forwardStack = []
+    }
+
+    // MARK: - Home data
+
+    var homeHubs: [PlexHubItem] = []
+    var continueWatching: [PlexMetadata] = []
+    var homeLoading = false
+    var homeError: String?
+
+    // MARK: - Search state (hoisted so query/results survive back/forward
+    // navigation and post-watched-toggle refreshes have a target)
+
+    var searchQuery = ""
+    private(set) var searchResults: [PlexMetadata] = []
+    private(set) var searchLoading = false
+    private(set) var searchError: String?
+    private var searchTask: Task<Void, Never>?
+
+    /// Debounced entry point: each keystroke cancels the pending search task.
+    func searchDebounced() {
+        searchTask?.cancel()
+        let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else {
+            searchResults = []
+            searchError = nil
+            return
+        }
+        searchTask = Task { [weak self] in
+            guard let self else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            await self.runSearch(q)
+        }
+    }
+
+    /// Runs one `/hubs/search` query through the failover client.
+    func runSearch(_ query: String) async {
+        searchLoading = true
+        defer { searchLoading = false }
+        let start = Date()
+        do {
+            let found = try await serverRequest { try await $0.search(query: query) }
+            guard !Task.isCancelled else { return }
+            searchResults = found
+            searchError = nil
+            Log.note("search finished in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(found.count) result(s)")
+        } catch {
+            guard !Task.isCancelled else { return }
+            searchResults = []
+            searchError = error.localizedDescription
+        }
+    }
+
+    var trimmedSearchQuery: String {
+        searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // MARK: - Appearance / settings (persisted)
+
+    private let defaults = UserDefaults.standard
+    private static let accentKey = "amberclad.accentHex"
+    private static let sidebarKey = "amberclad.sidebarIconsOnly"
+    private static let appearanceKey = "amberclad.appearanceMode"
+
+    enum AppearanceMode: String, CaseIterable, Identifiable {
+        case system, light, dark
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .system: return "System"
+            case .light: return "Light"
+            case .dark: return "Dark"
+            }
+        }
+    }
+
+    var accentHex: UInt32 {
+        didSet { defaults.set(Int(accentHex), forKey: Self.accentKey) }
+    }
+
+    var sidebarIconsOnly: Bool {
+        didSet { defaults.set(sidebarIconsOnly, forKey: Self.sidebarKey) }
+    }
+
+    var appearanceMode: AppearanceMode {
+        didSet { defaults.set(appearanceMode.rawValue, forKey: Self.appearanceKey) }
+    }
+
+    /// Builds the resolved palette for the environment's effective color
+    /// scheme (system mode is resolved by the view layer).
+    func theme(for scheme: ColorScheme) -> Theme {
+        Theme(colorScheme: scheme, accent: Color(hex: accentHex), accentHex: accentHex)
+    }
+
+    var resolvedColorScheme: ColorScheme? {
+        switch appearanceMode {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
+    // MARK: - Toasts
+
+    struct Toast: Identifiable, Equatable {
+        enum Style { case info, success, error }
+        let id = UUID()
+        var text: String
+        var style: Style
+    }
+
+    var toast: Toast?
+    private var toastTask: Task<Void, Never>?
+
+    func showToast(_ text: String, style: Toast.Style = .info) {
+        toastTask?.cancel()
+        toast = Toast(text: text, style: style)
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3.2))
+            guard !Task.isCancelled else { return }
+            self?.toast = nil
+        }
+    }
+
+    // MARK: - Init
+
+    init() {
+        PlexDiagnostics.setNote { Log.note($0) }
+        accentHex = UInt32(max(0, defaults.integer(forKey: Self.accentKey))) == 0
+            ? AccentOption.defaultHex
+            : UInt32(defaults.integer(forKey: Self.accentKey))
+        sidebarIconsOnly = defaults.object(forKey: Self.sidebarKey) as? Bool ?? true
+        appearanceMode = AppearanceMode(rawValue: defaults.string(forKey: Self.appearanceKey) ?? "system") ?? .system
+        playerPreferences = PlayerPreferences.decode(
+            from: defaults.data(forKey: Self.playerPreferencesKey) ?? Data()
+        )
+        let coordinator = SyncCoordinator(clientIdentifier: auth.currentIdentity.clientIdentifier)
+        sync = coordinator
+        let playbackCoordinator = PlaybackCoordinator(
+            clientIdentifier: { [auth] in auth.currentIdentity.clientIdentifier },
+            coordinator: coordinator
+        )
+        playback = playbackCoordinator
+        presentation = PlayerPresentationController(playback: playbackCoordinator)
+        dynamicTheater = DynamicTheaterWindowController()
+        dynamicTheater.attach(app: self)
+        playbackCoordinator.attach(app: self)
+        // A committed scroll-down restore gesture leaves the model awaiting its
+        // inline anchor: bring the player route back (this pushes it when the
+        // user navigated elsewhere) and resolve the anchor from the page.
+        presentation.onRestoreCommitted = { [weak self] in
+            self?.restorePlayer()
+        }
+        // A committed pull-to-minimize gesture docks the surface via the
+        // controller; pop the player route so the previous route shows beneath
+        // the mini (Back's rule), instead of the black player page (Q16).
+        presentation.onMinimizeCommitted = { [weak self] in
+            self?.popPlayerRouteForDockedMini()
+        }
+        // Dynamic Theater (Step 16): any intent that leaves the steady inline
+        // phase (minimize, full-screen stage, hide, pull-to-minimize) first
+        // restores a collapsed window and re-syncs the stage bounds, so the
+        // morph captures its mini/fullscreen target rects from the expanded
+        // window. A no-op while the window is expanded (flag-off inertness).
+        presentation.onWillLeaveInline = { [weak self] in
+            self?.dynamicTheater.prepareForLeavingInline()
+        }
+        // PiP restore (system UI) returns to the player route when needed and
+        // brings the window forward; the surface stays the same persistent view.
+        playback.onRestoreFromPiP = { [weak self] in
+            guard let self else { return }
+            self.restorePlayer()
+            if let window = NSApp.windows.first(where: { $0.isVisible || $0.isMiniaturized }) {
+                if window.isMiniaturized { window.deminiaturize(nil) }
+                window.makeKeyAndOrderFront(nil)
+            }
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        coordinator.onWatchStateChanged = { [weak self] in
+            self?.playbackDidDetectWatchStateChange()
+        }
+        coordinator.onHistoryChanged = { [weak self] in
+            self?.syncHistoryDidChange()
+        }
+        // Phase 6: downloads subsystem, last — its engine's resolve/artwork
+        // closures reach back into this session through the coordinator's
+        // bridge. A store failure disables it gracefully (storeError).
+        downloads = DownloadsCoordinator(app: self)
+        Log.note("app launched")
+    }
+
+    // MARK: - Sign-in (JWT PIN flow — PLAN.md §2.3 Onboarding)
+
+    private var pollTask: Task<Void, Never>?
+    var pinChallenge: PlexAuth.PinChallenge?
+    private var didAttemptRestore = false
+
+    /// Silently restores a session from the Keychain account token at launch
+    /// (runs once per process). First launch / signed-out stays on the
+    /// sign-in card; an expired token clears itself and returns there too.
+    func restoreSession() async {
+        await sessionResetTask?.value
+        guard !didAttemptRestore else { return }
+        didAttemptRestore = true
+
+        let token: String?
+        do {
+            token = try await auth.accountToken
+        } catch {
+            Log.note("restore: keychain read failed — \(error.localizedDescription)")
+            return
+        }
+        guard let token else {
+            Log.note("restore: no account token — first run or signed out")
+            return
+        }
+
+        phase = .restoring
+        do {
+            let cloud = PlexCloudClient(identity: auth.currentIdentity)
+            account = try await cloud.currentUser(token: token)
+            homeUsers = (try? await cloud.homeUsers(token: token)) ?? []
+            servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
+            Log.note("restore: account '\(account?.title ?? "?")' — \(servers.count) server(s)")
+            if servers.count == 1, let only = servers.first {
+                await selectServer(only)
+            } else if servers.isEmpty {
+                phase = .signedOut
+                signInError = "No Plex servers found for this account."
+            } else {
+                phase = .choosingServer
+            }
+        } catch PlexAPIError.tokenExpired {
+            Log.note("restore: token expired — clearing and requiring sign-in")
+            try? await auth.setAccountToken(nil)
+            phase = .signedOut
+        } catch {
+            Log.note("restore failed — \(error.localizedDescription)")
+            // Phase 7: the cloud may simply be unreachable — try the cached
+            // offline session before dropping to the sign-in card.
+            await restoreOfflineSession()
+        }
+    }
+
+    /// Phase 7: rebuild the session from the token-free cache + the Keychain
+    /// vault when the cloud is unreachable. The provisional base URL is the
+    /// last one that answered; sync activates against it and the engine
+    /// reports `.offline` on the first failed send. Downloads deliberately
+    /// stay inactive offline (part resolution needs the server) — the
+    /// reconnect path activates them. With no usable cache, or no resolvable
+    /// active server, the app stays on the sign-in card.
+    private func restoreOfflineSession() async {
+        guard let cached = sessionCache.load() else {
+            Log.note("restore: offline session unavailable — no cache")
+            phase = .signedOut
+            return
+        }
+        account = cached.account?.toAccount()
+        homeUsers = cached.homeUsers.map { $0.toHomeUser() }
+        sections = cached.sections.map { $0.toSection() }
+        servers = cached.servers.map { cachedServer in
+            let token = (try? tokenVault.token(forServer: cachedServer.id)) ?? nil
+            return cachedServer.toServer(accessToken: token)
+        }
+        guard let activeID = cached.activeServerID,
+              let active = servers.first(where: { $0.id == activeID }) else {
+            Log.note("restore: offline cache has no resolvable active server — sign-in required")
+            phase = .signedOut
+            return
+        }
+        activeServer = active
+        // Provisional winner: the last URL that answered; `selectServer`
+        // keeps it while it is one of this server's candidates.
+        activeBaseURL = cached.lastBaseURL.flatMap { URL(string: $0) } ?? active.primaryBaseURL
+        phase = .ready
+        Log.note("restore: offline session — \(active.name) via \(activeBaseURL?.host ?? "?")")
+        await activateSyncIfPossible()
+        await reloadMirrorOverrides()
+        // Phase 6: prime the downloads UI feed from the store — the engine
+        // stays inactive offline (part resolution needs the server); the
+        // reconnect path activates it.
+        await downloads.prepareOfflineFeed(scope:
+            DownloadScope(serverID: active.id, userID: account?.id ?? "account"))
+    }
+
+    func startSignIn() {
+        didAttemptRestore = true
+        signInError = nil
+        pinChallenge = nil
+        phase = .awaitingAuthorization
+        pollTask?.cancel()
+        pollTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                guard let challenge = try await self.auth.createPinChallenge() else {
+                    // Plex reused an authorized PIN and handed back a token.
+                    Log.note("sign-in: PIN reused — token returned immediately")
+                    await self.completeSignIn()
+                    return
+                }
+                self.pinChallenge = challenge
+                Log.note("sign-in: PIN \(challenge.pinID) created, code=\(challenge.code)")
+                let opened = NSWorkspace.shared.open(challenge.authURL)
+                Log.note("sign-in: browser open \(opened ? "succeeded" : "FAILED") — \(challenge.authURL.absoluteString)")
+                var consecutiveFailures = 0
+                while !Task.isCancelled {
+                    try await Task.sleep(for: .seconds(2))
+                    do {
+                        if try await self.auth.pollPin(pinID: challenge.pinID) != nil {
+                            Log.note("sign-in: PIN authorized — completing")
+                            await self.completeSignIn()
+                            return
+                        }
+                        consecutiveFailures = 0
+                    } catch {
+                        consecutiveFailures += 1
+                        Log.note("sign-in: poll failure #\(consecutiveFailures) — \(error.localizedDescription)")
+                        if consecutiveFailures >= 5 { throw error }
+                    }
+                }
+            } catch is CancellationError {
+                Log.note("sign-in: cancelled")
+                return
+            } catch {
+                Log.note("sign-in failed — \(error.localizedDescription)")
+                self.pinChallenge = nil
+                self.signInError = error.localizedDescription
+                self.phase = .signedOut
+            }
+        }
+    }
+
+    func cancelSignIn() {
+        pollTask?.cancel()
+        pollTask = nil
+        pinChallenge = nil
+        phase = .signedOut
+    }
+
+    private func completeSignIn() async {
+        await sessionResetTask?.value
+        // NOTE: this runs *inside* the poll task — clearing (not cancelling)
+        // the handle avoids cancelling the currently executing task, which
+        // would make every in-flight URLSession call throw `.cancelled`.
+        pollTask = nil
+        pinChallenge = nil
+        do {
+            guard let token = try await auth.accountToken else {
+                throw PlexAPIError.tokenExpired
+            }
+            let cloud = PlexCloudClient(identity: auth.currentIdentity)
+            account = try await cloud.currentUser(token: token)
+            homeUsers = (try? await cloud.homeUsers(token: token)) ?? []
+            servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
+            // Phase 7: tokens to the vault + a token-free cache snapshot so
+            // an offline relaunch can rebuild this session.
+            persistSessionState()
+            Log.note("sign-in complete: account '\(account?.title ?? "?")' — \(servers.count) server(s)")
+            if servers.count == 1, let only = servers.first {
+                await selectServer(only)
+            } else {
+                phase = .choosingServer
+            }
+        } catch {
+            Log.note("completeSignIn failed — \(error.localizedDescription)")
+            signInError = error.localizedDescription
+            phase = .signedOut
+        }
+    }
+
+    // MARK: - Server activation
+
+    func selectServer(_ server: PlexServer) async {
+        await sessionResetTask?.value
+        // Stop playback and freeze/flush the old scope BEFORE switching.
+        await playback.stopForScopeChange()
+        presentation.stopAndHide()
+        syncActivatedScope = nil
+        syncActivatedBase = nil
+        activeServer = server
+        // Drop the previous server's winner so probes and artwork cannot
+        // target a stale host — unless the existing base is one of THIS
+        // server's candidate connections. An offline launch keeps the cached
+        // winner until a probe wins (PLAN §7 Step 7).
+        if let current = activeBaseURL,
+           server.connections.contains(where: { URL(string: $0.uri) == current }) {
+            // Keep the provisional base; `establishConnection` replaces it
+            // when a probe wins.
+        } else {
+            activeBaseURL = nil
+        }
+        await establishConnection()
+        await loadLibrary()
+        // Scope + server base URL are now resolved: install the durable sync
+        // transport and recover/prime the engine for this scope.
+        await activateSyncIfPossible()
+        // Phase 6: activate the downloads engine for this scope (the previous
+        // scope's in-flight transfers normalize to `paused` first; `.part`
+        // offsets survive for the next activation).
+        await activateDownloadsIfPossible()
+        // Phase 7: refresh the offline cache with the pinned winner.
+        persistSessionState()
+    }
+
+    /// Phase 6: activate the downloads engine for the selected scope.
+    private func activateDownloadsIfPossible() async {
+        await sessionResetTask?.value
+        guard let server = activeServer, let token = server.accessToken, !token.isEmpty,
+              let userID = account?.id else { return }
+        await downloads.activate(scope: DownloadScope(serverID: server.id, userID: userID))
+    }
+
+    /// Installs the engine transport once scope + base URL are ready, then
+    /// recovers (first activation in this process) and primes the mirror.
+    private func activateSyncIfPossible() async {
+        await sessionResetTask?.value
+        guard let base = activeBaseURL, let server = activeServer,
+              let token = server.accessToken, !token.isEmpty else { return }
+        let scope = playbackScope
+        if sync.activeScope == scope, syncActivatedScope == scope, syncActivatedBase == base { return }
+        let client = PlexServerClient(baseURL: base, token: token, identity: auth.currentIdentity)
+        let transport = PlexSyncTransport(client: client,
+                                          clientIdentifier: auth.currentIdentity.clientIdentifier)
+        await sync.activate(scope: scope, transport: transport)
+        syncActivatedScope = scope
+        syncActivatedBase = base
+        if recoveredSyncScopes.insert(scope).inserted {
+            // Launch / first entry into this scope: crash recovery + launch poll.
+            await sync.recover()
+        } else {
+            // Transport/connection was re-established for a known scope.
+            await sync.reconcile(.reconnect)
+        }
+        await reloadMirrorOverrides()
+    }
+
+    /// Reloads the active scope's mirror overrides cache (read-path usage is
+    /// Step 8; this keeps the cache current at existing refresh points).
+    func reloadMirrorOverrides() async {
+        syncMirrorOverrides = await sync.mirrorOverrides()
+    }
+
+    /// App activation trigger (NSApplication.didBecomeActiveNotification via
+    /// AppDelegate): reconnect if needed, throttled reconcile + poll now, and
+    /// reload the mirror overrides.
+    func handleActivation() {
+        Task {
+            await activateSyncIfPossible()
+            // Phase 6/9: reconnect path — the downloads engine re-activates
+            // (crash recovery for rows left mid-transfer) and entitlement
+            // reconciliation hooks in here (Step 9).
+            await activateDownloadsIfPossible()
+            await downloads.reconcileEntitlements()
+            await sync.handleAppActivation()
+            await reloadMirrorOverrides()
+        }
+    }
+
+    /// System sleep (NSWorkspace.willSleepNotification via AppDelegate):
+    /// pause the session at its playhead, then persist it and freeze ticking
+    /// so no phantom progress accrues while asleep. Downloads pause too —
+    /// in-flight transfers cancel and `.part` offsets survive for the wake.
+    func handleSleep() {
+        Task {
+            await playback.systemWillSleep()
+            await sync.sleep()
+            await downloads.systemWillSleep()
+        }
+    }
+
+    /// System wake (NSWorkspace.didWakeNotification via AppDelegate):
+    /// reconcile remote state before resuming sends, then resume playback if
+    /// it was playing when the Mac slept. Downloads resume from their `.part`
+    /// offsets when auto-resume is on.
+    func handleWake() {
+        Task {
+            await sync.wake()
+            await reloadMirrorOverrides()
+            await downloads.systemDidWake()
+            // Phase 6/9: wake is a reconnect-like event — reconcile completed
+            // downloads' entitlements (bounded, never deletes).
+            await downloads.reconcileEntitlements()
+            playback.systemDidWake()
+        }
+    }
+
+    /// Races a liveness probe across all candidate connections and pins the
+    /// first one that answers as `activeBaseURL`. The static connection
+    /// ranking can put an unreachable candidate first (a stale interface
+    /// address ranks equal to the live LAN one); without this, every request
+    /// pays that candidate's connect timeout before failing over.
+    private func establishConnection() async {
+        guard let server = activeServer, let token = server.accessToken, !token.isEmpty else { return }
+        let identity = auth.currentIdentity
+        // Wave 1 prefers LAN candidates (privacy and stability); wave 2 falls
+        // back to remote/relay only when nothing local answers.
+        let ranked = server.candidateConnections.compactMap { connection -> (URL, Bool)? in
+            guard let url = URL(string: connection.uri) else { return nil }
+            return (url, connection.local)
+        }
+        guard !ranked.isEmpty else { return }
+        let start = Date()
+        for wave in [ranked.filter { $0.1 }, ranked.filter { !$0.1 }] {
+            guard !wave.isEmpty else { continue }
+            let winner: URL? = await withTaskGroup(of: URL?.self) { group in
+                for (url, _) in wave {
+                    group.addTask {
+                        let client = PlexServerClient(baseURL: url, token: token, identity: identity,
+                                                      timeoutInterval: 4)
+                        do {
+                            try await client.probe()
+                            return url
+                        } catch {
+                            return nil
+                        }
+                    }
+                }
+                var result: URL?
+                while let answer = await group.next() {
+                    if let answer {
+                        result = answer
+                        break
+                    }
+                }
+                group.cancelAll()
+                return result
+            }
+            if let winner {
+                activeBaseURL = winner
+                Log.note("connection probe: \(winner.host ?? "?") answered in \(Int(Date().timeIntervalSince(start) * 1000))ms")
+                // Phase 7: the winner is the offline cache's provisional base.
+                persistSessionState()
+                return
+            }
+        }
+        Log.note("connection probe: no candidate answered")
+    }
+
+    func retryConnection() {
+        guard let server = activeServer else {
+            phase = .signedOut
+            return
+        }
+        Task { await selectServer(server) }
+    }
+
+    private func loadLibrary() async {
+        do {
+            sections = try await serverRequest { try await $0.sections() }
+            phase = .ready
+            routeStack = [.home]
+            Log.note("library ready — \(sections.count) video section(s)")
+            // Phase 7: the offline Library renders from these sections +
+            // download snapshots; refresh the cache now that they are fresh.
+            persistSessionState()
+            await loadHome()
+        } catch {
+            // Token expiry routes through handleTokenExpired (already at
+            // .signedOut); don't clobber that with the failure screen.
+            guard phase != .signedOut else { return }
+            Log.note("library load failed — \(error.localizedDescription)")
+            phase = .failed(error.localizedDescription)
+        }
+    }
+
+    func loadHome() async {
+        homeLoading = true
+        defer { homeLoading = false }
+        let start = Date()
+        do {
+            // Independent fetches: run them concurrently instead of paying
+            // each round trip in sequence.
+            async let hubs = serverRequest { try await $0.promotedHubs() }
+            async let watching = serverRequest { try await $0.continueWatchingItems() }
+            // Assign only after both succeed so a mixed failure cannot leave
+            // fresh hubs beside a stale continue-watching list.
+            let freshHubs = try await hubs
+            let freshWatching = try await watching
+            homeHubs = freshHubs
+            continueWatching = freshWatching
+            homeError = nil
+            Log.note("home loaded in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(homeHubs.count) hub(s)")
+        } catch {
+            homeError = error.localizedDescription
+        }
+        await reloadMirrorOverrides()
+    }
+
+    /// Runs an operation against the active server, failing over across the
+    /// server's candidate connections on transport errors (PLAN.md §3.1).
+    /// Token expiry aborts immediately and drops back to sign-in.
+    func serverRequest<T>(_ operation: (PlexServerClient) async throws -> T) async throws -> T {
+        guard let server = activeServer, let token = server.accessToken, !token.isEmpty else {
+            throw PlexAPIError.tokenExpired
+        }
+        var candidates = server.candidateConnections
+        // The connection that answered last goes first: skipping straight to
+        // the known winner avoids re-probing unreachable candidates on every
+        // request (establishConnection pins the winner at selection).
+        if let base = activeBaseURL,
+           let index = candidates.firstIndex(where: { URL(string: $0.uri) == base }) {
+            let winner = candidates.remove(at: index)
+            candidates.insert(winner, at: 0)
+        }
+        guard !candidates.isEmpty else {
+            throw PlexAPIError.transport("server has no connections")
+        }
+        // Before a winner exists every attempt is a guess; keep those short so
+        // a dead server fails fast instead of stalling per candidate.
+        let attemptTimeout: TimeInterval = activeBaseURL == nil ? 8 : 30
+        var lastError: Error = PlexAPIError.transport("no connections")
+        for connection in candidates {
+            guard let url = URL(string: connection.uri) else { continue }
+            let client = PlexServerClient(baseURL: url, token: token, identity: auth.currentIdentity,
+                                          timeoutInterval: attemptTimeout)
+            do {
+                let result = try await operation(client)
+                activeBaseURL = url
+                // Offline → online transition: a candidate answered again.
+                // Reconnect the sync engine now (PLAN §7 Step 6), reactivate
+                // downloads, and reconcile completed rows' entitlements
+                // (PLAN §7 Step 9 — bounded, never deletes).
+                if syncStatusModel.connectivity == .offline {
+                    Task {
+                        await self.activateSyncIfPossible()
+                        await self.activateDownloadsIfPossible()
+                        await self.downloads.reconcileEntitlements()
+                    }
+                }
+                return result
+            } catch let error as PlexAPIError {
+                switch error {
+                case .tokenExpired:
+                    handleTokenExpired()
+                    throw error
+                case .transport:
+                    lastError = error
+                    continue
+                default:
+                    throw error
+                }
+            }
+        }
+        throw lastError
+    }
+
+    private func handleTokenExpired() {
+        showToast("Plex session expired — sign in again", style: .error)
+        phase = .signedOut
+        // Expiry is not a confirmed sign-out: reset credentials/session but
+        // never wipe scoped sync data without explicit user confirmation.
+        scheduleResetSession(keepDeviceIdentity: true, wipeScopes: [])
+    }
+
+    /// User-initiated sign-out. Wiping this Mac's local sync data for the
+    /// account is destructive and requires explicit confirmation (PLAN.md
+    /// §4.2): cancelling signs out of nothing and wipes nothing. Pre-session
+    /// states (no signed-in account) only reset transient state and never
+    /// touch the database.
+    func signOut() {
+        switch phase {
+        case .signedOut, .awaitingAuthorization, .restoring:
+            phase = .signedOut
+            scheduleResetSession(keepDeviceIdentity: false, wipeScopes: [])
+            return
+        case .choosingServer, .failed, .ready:
+            break
+        }
+        guard confirmSignOutWipe() else { return }
+        let scopes = scopesForLocalWipe()
+        phase = .signedOut
+        scheduleResetSession(keepDeviceIdentity: false, wipeScopes: scopes)
+    }
+
+    /// Serializes session resets/sign-out wipes (m13): a fast re-sign-in
+    /// awaits this task at the start of restore/sign-in/activation flows, so
+    /// the wipe can never race a fresh activation.
+    private func scheduleResetSession(keepDeviceIdentity: Bool, wipeScopes: [SyncScope]) {
+        let previous = sessionResetTask
+        sessionResetTask = Task { [weak self] in
+            await previous?.value
+            guard let self else { return }
+            await self.resetSession(keepDeviceIdentity: keepDeviceIdentity, wipeScopes: wipeScopes)
+        }
+    }
+
+    /// AppKit confirmation before sign-out wipes local sync data. Returns
+    /// true only when the user explicitly confirms.
+    private func confirmSignOutWipe() -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Sign out of Amberclad?"
+        alert.informativeText = "Signing out removes your Plex credentials from this Mac and wipes this account's local data — pending sync activity, cached watch state, local history and downloaded files. Your watch state on the Plex server is not changed. To revoke access for a lost device, remove Amberclad in your Plex account settings."
+        let confirm = alert.addButton(withTitle: "Sign Out and Wipe Local Data")
+        confirm.hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// Every scope this account may hold local sync data under on this Mac:
+    /// all known servers for the signed-in user plus the live/activated scope.
+    private func scopesForLocalWipe() -> [SyncScope] {
+        let userID = account?.id ?? "account"
+        var scopes = Set<SyncScope>()
+        for server in servers {
+            scopes.insert(SyncScope(serverID: server.id, userID: userID))
+        }
+        if let active = activeServer {
+            scopes.insert(SyncScope(serverID: active.id, userID: userID))
+        }
+        if let live = sync.activeScope { scopes.insert(live) }
+        if let activated = syncActivatedScope { scopes.insert(activated) }
+        return scopes.sorted { lhs, rhs in
+            if lhs.serverID != rhs.serverID { return lhs.serverID < rhs.serverID }
+            return lhs.userID < rhs.userID
+        }
+    }
+
+    /// Deactivates the old scope (bounded flush) BEFORE clearing the session
+    /// state, so no old-scope work leaks across a server/account switch. On a
+    /// confirmed sign-out, wipes each account scope's local sync data only.
+    private func resetSession(keepDeviceIdentity: Bool, wipeScopes: [SyncScope] = []) async {
+        pollTask?.cancel()
+        pollTask = nil
+        searchTask?.cancel()
+        searchTask = nil
+        await playback.stopForScopeChange()
+        presentation.stopAndHide()
+        if !wipeScopes.isEmpty {
+            for scope in wipeScopes {
+                let wiped = await sync.wipeScope(scope)
+                Log.note("sync: sign-out wipe \(scope.serverID) — sessions \(wiped.sessions), rows \(wiped.rows), mirror \(wiped.mirrorRows), history \(wiped.history)")
+                // Phase 6: downloaded rows + files for the same account scope
+                // (active scope goes through the engine, others via the store).
+                let downloadResult = await downloads.wipeScope(
+                    DownloadScope(serverID: scope.serverID, userID: scope.userID))
+                Log.note("downloads: sign-out wipe \(scope.serverID) — rows \(downloadResult.rows)")
+            }
+        }
+        syncActivatedScope = nil
+        syncActivatedBase = nil
+        recoveredSyncScopes.removeAll()
+        syncMirrorOverrides = [:]
+        syncHistoryRevision += 1
+        pinChallenge = nil
+        signInError = nil
+        if !keepDeviceIdentity {
+            // Phase 7: an explicit sign-out also clears the offline cache and
+            // every per-server token (the cache JSON holds no tokens; the
+            // vault does). Must run while `servers` is still populated.
+            for server in servers {
+                try? tokenVault.removeToken(forServer: server.id)
+            }
+            sessionCache.remove()
+        }
+        account = nil
+        servers = []
+        activeServer = nil
+        activeBaseURL = nil
+        homeUsers = []
+        sections = []
+        routeStack = [.home]
+        forwardStack = []
+        homeHubs = []
+        continueWatching = []
+        homeError = nil
+        searchQuery = ""
+        searchResults = []
+        searchError = nil
+        if !keepDeviceIdentity {
+            Task { try? await auth.signOut() }
+        }
+    }
+
+    // MARK: - Helpers for views
+
+    func section(id: Int) -> PlexSection? {
+        sections.first { $0.sectionID == id }
+    }
+
+    /// Fetches artwork for a relative Plex path (thumb/art) through the
+    /// token-header image loader — the token rides in an `X-Plex-Token`
+    /// request header, never in a URL (verifier finding M3), and the loader
+    /// caches in memory only.
+    func artworkData(path: String?) async -> Data? {
+        guard let path, !path.isEmpty,
+              let server = activeServer, let token = server.accessToken, !token.isEmpty,
+              let base = activeBaseURL ?? server.primaryBaseURL else { return nil }
+        return await PlexImageLoader.shared.data(baseURL: base, path: path, token: token)
+    }
+
+    /// Phase 6: resolves one download's source from live metadata — the part
+    /// key is re-derived on every start/resume (the stored key is diagnostics
+    /// only), identity headers ride in headers only, and the bearer never
+    /// enters the URL (PLAN §7 Step 6). The engine maps thrown errors to
+    /// failure kinds.
+    func resolveDownloadSource(for request: DownloadResolveRequest) async throws -> ResolvedDownloadSource {
+        try await serverRequest { client in
+            let item = try await client.fullItem(ratingKey: request.ratingKey)
+            guard let media = item.media, request.mediaIndex < media.count else {
+                throw DownloadError.transferFailure("no media version \(request.mediaIndex) for this item")
+            }
+            let version = media[request.mediaIndex]
+            guard let parts = version.parts, request.partIndex < parts.count else {
+                throw DownloadError.transferFailure("no part \(request.partIndex) in this version")
+            }
+            let part = parts[request.partIndex]
+            guard let partKey = part.key, !partKey.isEmpty else {
+                throw DownloadError.transferFailure("server did not expose a part key")
+            }
+            let source = client.playbackRequest(forPartKey: partKey)
+            return ResolvedDownloadSource(url: source.url, headers: source.forTransport(),
+                                          expectedSize: part.size,
+                                          container: part.container ?? version.container,
+                                          partKey: partKey)
+        }
+    }
+
+    /// Re-runs resource discovery from the server picker (or after a failure).
+    func refreshServers() {
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                guard let token = try await self.auth.accountToken else {
+                    self.phase = .signedOut
+                    return
+                }
+                let cloud = PlexCloudClient(identity: self.auth.currentIdentity)
+                self.servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
+                if self.servers.count == 1, let only = self.servers.first {
+                    await self.selectServer(only)
+                }
+            } catch {
+                self.signInError = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Playback session helpers
+
+    /// Active server/user scope tag for watch-state sync (Home-user switching
+    /// is not wired yet, so the scope is the signed-in account).
+    var playbackScope: SyncScope {
+        SyncScope(serverID: activeServer?.id ?? "none", userID: account?.id ?? "account")
+    }
+
+    // MARK: - Offline-aware session state (Phase 7)
+
+    /// True while the sync engine reports no connectivity (offline launch or
+    /// a network outage). UI surfaces switch to snapshot data on this flag.
+    var isOffline: Bool { syncStatusModel.connectivity == .offline }
+
+    /// A server client for sync work that survives an offline launch: the
+    /// pinned base + token when a connection is live, else the cached base
+    /// with the vault's token, else a sentinel base that fails as a
+    /// transport error (requests never silently succeed).
+    func offlineSyncClient() -> PlexServerClient { sessionClient() }
+
+    /// Playback/decision client — the same selection as `offlineSyncClient`:
+    /// playback rides the working connection, and offline it degrades to the
+    /// vault-backed cached base where local-file playback takes over (Step 8).
+    func playbackClient() -> PlexServerClient { sessionClient() }
+
+    private func sessionClient() -> PlexServerClient {
+        if let server = activeServer, let base = activeBaseURL ?? server.primaryBaseURL {
+            let token = server.accessToken.flatMap { $0.isEmpty ? nil : $0 }
+                ?? (try? tokenVault.token(forServer: server.id))
+            if let token, !token.isEmpty {
+                return PlexServerClient(baseURL: base, token: token, identity: auth.currentIdentity)
+            }
+        }
+        // No usable session: fail fast and visibly as a transport error.
+        return PlexServerClient(baseURL: URL(string: "https://offline.invalid")!,
+                                token: "", identity: auth.currentIdentity)
+    }
+
+    func isLocalConnection(_ base: URL) -> Bool {
+        guard let server = activeServer else { return true }
+        if let match = server.connections.first(where: { URL(string: $0.uri) == base }) {
+            return match.local
+        }
+        let host = base.host ?? ""
+        return host.hasPrefix("192.168.") || host.hasPrefix("10.") || host.hasPrefix("172.")
+    }
+
+    private static let playbackSourcePolicyKey = "amberclad.playback.sourcePolicy"
+
+    var playbackSourcePolicy: SourcePolicy {
+        get { SourcePolicy(rawValue: defaults.string(forKey: Self.playbackSourcePolicyKey) ?? "") ?? .originalOnly }
+        set { defaults.set(newValue.rawValue, forKey: Self.playbackSourcePolicyKey) }
+    }
+
+    /// Effective playback settings. The default is the verified original-part
+    /// path; Plex HLS conversion is opt-in (experimental) and Dolby Vision is
+    /// never transcoded. P7 policy stays `.convertToP81` (no `.hdr10Base`
+    /// user setting shipped this phase; the planner/host option is tested).
+    func playbackSettings(connectionLocal: Bool) -> PlaybackSettings {
+        var settings = PlaybackSettings.verifiedDefault
+        settings.sourcePolicy = playbackSourcePolicy
+        settings.hlsLocation = connectionLocal ? "lan" : "wan"
+        settings.p7Policy = .convertToP81
+        return settings
+    }
+
+    // MARK: - Explicit watch-state intents (Step 11)
+
+    /// Marks an item watched/unwatched through the durable outbox (explicit
+    /// intent; never a direct server write). Optimistic: the engine writes the
+    /// optimistic mirror immediately, the read path refreshes from it, and
+    /// confirmation arrives through coordinator invalidation/status refresh.
+    /// Failures surface in the Sync Status card + the existing toast idiom.
+    func setWatched(ratingKey: String, watched: Bool, item: PlexMetadata? = nil,
+                    then refresh: @escaping () async -> Void = {}) {
+        let snapshot = item.map { HistoryItemSnapshot($0) }
+        Task { [weak self] in
+            guard let self else { return }
+            let queued: Bool
+            if watched {
+                queued = await self.sync.markWatched(ratingKey: ratingKey, snapshot: snapshot)
+            } else {
+                queued = await self.sync.markUnWatched(ratingKey: ratingKey, snapshot: snapshot)
+            }
+            guard queued else {
+                self.showToast("Sync is unavailable — could not save watch-state change", style: .error)
+                return
+            }
+            self.watchStateRevision += 1
+            await self.reloadMirrorOverrides()
+            self.showToast(watched ? "Marked as watched" : "Marked as unwatched", style: .success)
+            await refresh()
+        }
+    }
+
+    /// Bulk explicit mark watched/unwatched for a show or season container:
+    /// resolves episode leaves via `/library/metadata/{key}/children` (one
+    /// extra hop through seasons for a show) and enqueues one explicit intent
+    /// per leaf. Per-leaf outcomes/failures surface in Sync Status.
+    func setWatched(container: PlexMetadata, watched: Bool,
+                    then refresh: @escaping () async -> Void = {}) {
+        let containerKey = container.ratingKey
+        let containerLabel = container.title ?? "episodes"
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let leaves = try await self.episodeLeaves(forContainerKey: containerKey)
+                guard !leaves.isEmpty else {
+                    self.showToast("No episodes found to update", style: .info)
+                    return
+                }
+                let intents: [WatchIntent] = leaves.map { leaf in
+                    watched ? .markWatched(leaf.ratingKey, snapshot: HistoryItemSnapshot(leaf))
+                            : .markUnwatched(leaf.ratingKey, snapshot: HistoryItemSnapshot(leaf))
+                }
+                let queued = await self.sync.enqueueExplicit(intents)
+                guard queued else {
+                    self.showToast("Sync is unavailable — could not save watch-state change", style: .error)
+                    return
+                }
+                self.watchStateRevision += 1
+                await self.reloadMirrorOverrides()
+                let count = leaves.count
+                self.showToast("Marking \(count) episode\(count == 1 ? "" : "s") \(watched ? "watched" : "unwatched")", style: .success)
+                await refresh()
+            } catch {
+                self.showToast("Could not load \(containerLabel): \(PlexRedactor.redact(error.localizedDescription))", style: .error)
+            }
+        }
+    }
+
+    /// Episode leaves for a show or season container (children filtered to
+    /// `type == "episode"`; shows resolve one level of seasons first).
+    private func episodeLeaves(forContainerKey key: String) async throws -> [PlexMetadata] {
+        let (children, _) = try await serverRequest { try await $0.children(ratingKey: key) }
+        let direct = WatchIntentPlanner.leaves(from: children)
+        if !direct.isEmpty { return direct }
+        let seasons = children.filter { $0.type == "season" }
+        guard !seasons.isEmpty else { return [] }
+        var leaves: [PlexMetadata] = []
+        for season in seasons {
+            let (seasonChildren, _) = try await serverRequest { try await $0.children(ratingKey: season.ratingKey) }
+            leaves.append(contentsOf: WatchIntentPlanner.leaves(from: seasonChildren))
+        }
+        return leaves
+    }
+
+    // MARK: - Sync Status / History actions (Steps 12–13)
+
+    func historyItems() async -> [HistoryEntry] {
+        await sync.historyItems()
+    }
+
+    func clearLocalHistory() async {
+        await sync.clearLocalHistory()
+    }
+
+    func removeHistoryEntry(id: Int64) async {
+        await sync.deleteHistoryEntry(id: id)
+    }
+
+    /// "Refresh now" (Q11 resolution): the Settings Sync card's manual
+    /// reconcile surface — `reconcile(.manualRefresh)` + Home reload. No ⌘R.
+    func refreshSyncNow() async {
+        await sync.manualRefresh()
+        watchStateRevision += 1
+        await loadHome()
+    }
+
+    func retrySyncRow(_ row: SyncRowSummary) async {
+        await sync.retry(rowID: row.rowID)
+        await reloadMirrorOverrides()
+        watchStateRevision += 1
+    }
+
+    func discardSyncRow(_ row: SyncRowSummary) async {
+        await sync.discard(rowID: row.rowID)
+        await reloadMirrorOverrides()
+        watchStateRevision += 1
+    }
+
+    func retryAllFailedSyncRows() async {
+        await sync.retryAllFailedRows()
+        await reloadMirrorOverrides()
+        watchStateRevision += 1
+    }
+
+    /// Q14: explicit user-tapped reset of the sync database after the
+    /// subsystem self-disabled (`.corrupt` / `.futureSchema`). Never
+    /// automatic: deletes the DB file, recreates v1 migrations, recovers the
+    /// active scope. Plex watch state is never touched.
+    func resetSyncDatabase() async {
+        let reset = await sync.resetStore()
+        if reset {
+            watchStateRevision += 1
+            syncHistoryRevision += 1
+            await reloadMirrorOverrides()
+            showToast("Sync database reset", style: .success)
+            await loadHome()
+        } else {
+            showToast(sync.storeError ?? "Could not reset the sync database", style: .error)
+        }
+    }
+}

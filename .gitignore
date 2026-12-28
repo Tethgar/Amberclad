@@ -1,0 +1,14 @@
+/Icon?
+Amberclad.xcodeproj/Icon?
+.DS_Store
+.build/
+.swiftpm/
+**/.build/
+**/.swiftpm/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.operator/
+.opencode/
+design/

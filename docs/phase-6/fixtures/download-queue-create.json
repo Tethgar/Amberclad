@@ -1,0 +1,14 @@
+{
+  "MediaContainer" : {
+    "DownloadQueue" : [
+      {
+        "clientIdentifier" : "<redacted>",
+        "id" : 1,
+        "itemCount" : 0,
+        "owner" : 1,
+        "status" : "done"
+      }
+    ],
+    "size" : 1
+  }
+}

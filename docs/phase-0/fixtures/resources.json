@@ -1,0 +1,75 @@
+[
+ {
+  "accessToken": "REDACTED-FIXTURE",
+  "clientIdentifier": "<redacted-machine-id>",
+  "connections": [
+   {
+    "IPv6": false,
+    "address": "<redacted-address>",
+    "local": true,
+    "port": 32400,
+    "protocol": "https",
+    "relay": false,
+    "uri": "https://<redacted-host>:32400"
+   },
+   {
+    "IPv6": false,
+    "address": "<redacted-address>",
+    "local": true,
+    "port": 32400,
+    "protocol": "https",
+    "relay": false,
+    "uri": "https://<redacted-host>:32400"
+   },
+   {
+    "IPv6": false,
+    "address": "<redacted-address>",
+    "local": true,
+    "port": 32400,
+    "protocol": "https",
+    "relay": false,
+    "uri": "https://<redacted-host>:32400"
+   },
+   {
+    "IPv6": false,
+    "address": "<redacted-address>",
+    "local": false,
+    "port": 32400,
+    "protocol": "https",
+    "relay": false,
+    "uri": "https://<redacted-host>:32400"
+   },
+   {
+    "IPv6": false,
+    "address": "<redacted-address>",
+    "local": false,
+    "port": 8443,
+    "protocol": "https",
+    "relay": true,
+    "uri": "https://<redacted-host>:8443"
+   }
+  ],
+  "createdAt": "2026-01-01T00:00:00Z",
+  "device": "Server",
+  "dnsRebindingProtection": false,
+  "home": false,
+  "httpsRequired": false,
+  "lastSeenAt": "2026-01-01T00:00:00Z",
+  "name": "Server",
+  "natLoopbackSupported": false,
+  "owned": true,
+  "ownerId": null,
+  "platform": "Linux",
+  "platformVersion": "6.x.y-generic",
+  "presence": true,
+  "product": "Plex Media Server",
+  "productVersion": "1.43.6.0-redacted",
+  "provides": "server",
+  "publicAddress": "<redacted-address>",
+  "publicAddressMatches": true,
+  "relay": true,
+  "searchEnabled": true,
+  "sourceTitle": null,
+  "synced": false
+ }
+]

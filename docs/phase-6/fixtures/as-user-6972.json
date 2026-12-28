@@ -1,0 +1,13 @@
+{
+  "admin" : "no",
+  "bodyPreview" : "<html><head><title>Not Found<\/title><\/head><body><h1>404 Not Found<\/h1><\/body><\/html>",
+  "interpretation" : "not found \/ not visible to this user",
+  "metadataStatus" : 404,
+  "ratingKey" : "6972",
+  "restricted" : "yes",
+  "server" : "<redacted-machine-id>",
+  "serverVisibleToUser" : true,
+  "user" : "Test",
+  "userIdPrefix" : "<redacted-id-prefix>",
+  "userOwnedServer" : false
+}

@@ -1,0 +1,128 @@
+import SwiftUI
+import PlexKit
+
+/// Home (PLAN.md §2.3): Continue Watching first, then promoted hubs in server
+/// order. Data lives in `AppState` so navigating away and back is instant.
+struct HomeView: View {
+    @Environment(AppState.self) private var app
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                // Phase 6: offline state card — the home hubs need the
+                // server, but downloads and the last-synced state remain.
+                if app.isOffline {
+                    offlineCard
+                }
+                if app.homeLoading && app.homeHubs.isEmpty && app.continueWatching.isEmpty {
+                    HomeSkeleton()
+                } else if let error = app.homeError, app.homeHubs.isEmpty, app.continueWatching.isEmpty {
+                    ErrorStateView(message: error) {
+                        Task { await app.loadHome() }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 320)
+                } else {
+                    if !app.continueWatching.isEmpty {
+                        HubSection(title: "Continue Watching") {
+                            horizontalRow(items: app.continueWatching, isLandscape: true)
+                        }
+                    }
+                    ForEach(filteredHubs) { hub in
+                        if let items = hub.items, !items.isEmpty {
+                            HubSection(title: hub.title ?? "From your libraries") {
+                                horizontalRow(items: items, isLandscape: false)
+                            }
+                        }
+                    }
+                    if app.homeHubs.isEmpty && app.continueWatching.isEmpty && !app.homeLoading {
+                        Text("This library is empty.")
+                            .font(.system(size: 14))
+                            .foregroundStyle(theme.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 200)
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 44)
+            .padding(.bottom, 30)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .refreshable {
+            await app.loadHome()
+        }
+    }
+
+    /// Phase 6 (Step 13): compact offline banner. Home hubs are server-fed;
+    /// downloads keep playing and the library pages fall back to their
+    /// SQLite snapshots (Library/Detail), so the message points there.
+    private var offlineCard: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "wifi.slash")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(theme.warning)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Offline")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.textPrimary)
+                Text("Home shelves need the server. Downloaded items keep playing, and the library pages use their saved copies.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(theme.warning.opacity(0.10))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(theme.warning.opacity(0.35), lineWidth: 1)
+        )
+    }
+
+    /// The Continue Watching row already renders in-progress items, so the
+    /// promoted `home.continue` hub is dropped; music hubs and playlists are
+    /// out of scope until their phases land (PLAN §2.6).
+    private var filteredHubs: [PlexHubItem] {
+        app.homeHubs.filter { hub in
+            if let identifier = hub.hubIdentifier {
+                if identifier.hasPrefix("home.continue") { return false }
+                if identifier.hasPrefix("music.") { return false }
+                if identifier.hasPrefix("home.playlists") { return false }
+            }
+            if let type = hub.type, ["album", "track", "artist", "photo", "photoalbum"].contains(type) {
+                return false
+            }
+            return true
+        }
+    }
+
+    @ViewBuilder
+    private func horizontalRow(items: [PlexMetadata], isLandscape: Bool) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 14) {
+                ForEach(items) { item in
+                    // Episode hubs (On Deck, up-next shelves) carry 16:9 thumbs;
+                    // the 2:3 poster frame would fill-crop them into zoomed
+                    // slices, so episodes always get the landscape card.
+                    if isLandscape || item.type == "episode" {
+                        ContinueCard(item: item, onWatchStateChange: { await app.loadHome() }) {
+                            app.push(.item(ratingKey: item.ratingKey))
+                        }
+                    } else {
+                        PosterCard(item: item, width: 150, onWatchStateChange: { await app.loadHome() }) {
+                            app.push(.item(ratingKey: item.ratingKey))
+                        }
+                    }
+                }
+            }
+            .padding(.bottom, 2)
+        }
+        .softHorizontalScrollEdges()
+    }
+}

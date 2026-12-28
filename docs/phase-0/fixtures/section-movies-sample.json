@@ -1,0 +1,1182 @@
+{
+  "MediaContainer" : {
+    "allowSync" : true,
+    "art" : "\/:\/resources\/movie-fanart.jpg",
+    "identifier" : "com.plexapp.plugins.library",
+    "librarySectionID" : 1,
+    "librarySectionTitle" : "Movies",
+    "librarySectionUUID" : "<redacted-section-uuid>",
+    "Meta" : {
+      "FieldType" : [
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is"
+            },
+            {
+              "key" : "!=",
+              "title" : "is not"
+            }
+          ],
+          "type" : "tag"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is"
+            },
+            {
+              "key" : "!=",
+              "title" : "is not"
+            },
+            {
+              "key" : ">>=",
+              "title" : "is greater than"
+            },
+            {
+              "key" : "<<=",
+              "title" : "is less than"
+            }
+          ],
+          "type" : "integer"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "contains"
+            },
+            {
+              "key" : "!=",
+              "title" : "does not contain"
+            },
+            {
+              "key" : "==",
+              "title" : "is"
+            },
+            {
+              "key" : "!==",
+              "title" : "is not"
+            },
+            {
+              "key" : "<=",
+              "title" : "begins with"
+            },
+            {
+              "key" : ">=",
+              "title" : "ends with"
+            }
+          ],
+          "type" : "string"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is true"
+            },
+            {
+              "key" : "!=",
+              "title" : "is false"
+            }
+          ],
+          "type" : "boolean"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "<<=",
+              "title" : "is before"
+            },
+            {
+              "key" : ">>=",
+              "title" : "is after"
+            }
+          ],
+          "type" : "date"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is"
+            },
+            {
+              "key" : "!=",
+              "title" : "is not"
+            }
+          ],
+          "type" : "subtitleLanguage"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is"
+            },
+            {
+              "key" : "!=",
+              "title" : "is not"
+            }
+          ],
+          "type" : "audioLanguage"
+        },
+        {
+          "Operator" : [
+            {
+              "key" : "=",
+              "title" : "is"
+            }
+          ],
+          "type" : "resolution"
+        }
+      ],
+      "Type" : [
+        {
+          "active" : true,
+          "Field" : [
+            {
+              "key" : "title",
+              "title" : "Title",
+              "type" : "string"
+            },
+            {
+              "key" : "studio",
+              "title" : "Studio",
+              "type" : "string"
+            },
+            {
+              "key" : "userRating",
+              "subType" : "rating",
+              "title" : "Rating",
+              "type" : "integer"
+            },
+            {
+              "key" : "contentRating",
+              "title" : "Content Rating",
+              "type" : "tag"
+            },
+            {
+              "key" : "year",
+              "subType" : "year",
+              "title" : "Year",
+              "type" : "integer"
+            },
+            {
+              "key" : "decade",
+              "subType" : "decade",
+              "title" : "Decade",
+              "type" : "integer"
+            },
+            {
+              "key" : "originallyAvailableAt",
+              "title" : "Release Date",
+              "type" : "date"
+            },
+            {
+              "key" : "duration",
+              "subType" : "duration",
+              "title" : "Duration",
+              "type" : "integer"
+            },
+            {
+              "key" : "unmatched",
+              "title" : "Unmatched",
+              "type" : "boolean"
+            },
+            {
+              "key" : "duplicate",
+              "title" : "Duplicate",
+              "type" : "boolean"
+            },
+            {
+              "key" : "genre",
+              "title" : "Genre",
+              "type" : "tag"
+            },
+            {
+              "key" : "collection",
+              "title" : "Collection",
+              "type" : "tag"
+            },
+            {
+              "key" : "director",
+              "title" : "Director",
+              "type" : "tag"
+            },
+            {
+              "key" : "writer",
+              "title" : "Writer",
+              "type" : "tag"
+            },
+            {
+              "key" : "producer",
+              "title" : "Producer",
+              "type" : "tag"
+            },
+            {
+              "key" : "actor",
+              "title" : "Actor",
+              "type" : "tag"
+            },
+            {
+              "key" : "country",
+              "title" : "Country",
+              "type" : "tag"
+            },
+            {
+              "key" : "addedAt",
+              "title" : "Date Added",
+              "type" : "date"
+            },
+            {
+              "key" : "viewCount",
+              "title" : "Plays",
+              "type" : "integer"
+            },
+            {
+              "key" : "lastViewedAt",
+              "title" : "Last Watched",
+              "type" : "date"
+            },
+            {
+              "key" : "unwatched",
+              "title" : "Unwatched",
+              "type" : "boolean"
+            },
+            {
+              "key" : "resolution",
+              "title" : "Resolution",
+              "type" : "resolution"
+            },
+            {
+              "key" : "hdr",
+              "subType" : "hdr",
+              "title" : "HDR",
+              "type" : "boolean"
+            },
+            {
+              "key" : "dovi",
+              "subType" : "dovi",
+              "title" : "DOVI",
+              "type" : "boolean"
+            },
+            {
+              "key" : "hdr10plus",
+              "subType" : "hdr10plus",
+              "title" : "HDR10+",
+              "type" : "boolean"
+            },
+            {
+              "key" : "atmos",
+              "subType" : "atmos",
+              "title" : "Atmos",
+              "type" : "boolean"
+            },
+            {
+              "key" : "mediaSize",
+              "subType" : "fileSize",
+              "title" : "File Size",
+              "type" : "integer"
+            },
+            {
+              "key" : "mediaBitrate",
+              "subType" : "bitrate",
+              "title" : "Bitrate",
+              "type" : "integer"
+            },
+            {
+              "key" : "videoCodec",
+              "subType" : "videoCodec",
+              "title" : "Video Codec",
+              "type" : "tag"
+            },
+            {
+              "key" : "audioCodec",
+              "subType" : "audioCodec",
+              "title" : "Audio Codec",
+              "type" : "tag"
+            },
+            {
+              "key" : "subtitleCodec",
+              "subType" : "subtitleCodec",
+              "title" : "Subtitle Codec",
+              "type" : "tag"
+            },
+            {
+              "key" : "audioLayout",
+              "subType" : "audioLayout",
+              "title" : "Audio Layout",
+              "type" : "tag"
+            },
+            {
+              "key" : "subtitleLanguage",
+              "title" : "Subtitle Language",
+              "type" : "subtitleLanguage"
+            },
+            {
+              "key" : "audioLanguage",
+              "title" : "Audio Language",
+              "type" : "audioLanguage"
+            },
+            {
+              "key" : "inProgress",
+              "title" : "In Progress",
+              "type" : "boolean"
+            },
+            {
+              "key" : "trash",
+              "title" : "Trash",
+              "type" : "boolean"
+            },
+            {
+              "key" : "location",
+              "title" : "Folder Location",
+              "type" : "tag"
+            },
+            {
+              "key" : "editionTitle",
+              "title" : "Edition",
+              "type" : "string"
+            },
+            {
+              "key" : "contentRatingAge",
+              "title" : "Common Sense Media Age Rating",
+              "type" : "integer"
+            },
+            {
+              "key" : "label",
+              "title" : "Label",
+              "type" : "tag"
+            }
+          ],
+          "Filter" : [
+            {
+              "filter" : "genre",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/genre",
+              "title" : "Genre",
+              "type" : "filter"
+            },
+            {
+              "filter" : "year",
+              "filterType" : "integer",
+              "key" : "\/library\/sections\/1\/year",
+              "title" : "Year",
+              "type" : "filter"
+            },
+            {
+              "filter" : "decade",
+              "filterType" : "integer",
+              "key" : "\/library\/sections\/1\/decade",
+              "title" : "Decade",
+              "type" : "filter"
+            },
+            {
+              "filter" : "contentRating",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/contentRating",
+              "title" : "Content Rating",
+              "type" : "filter"
+            },
+            {
+              "filter" : "collection",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/collection",
+              "title" : "Collection",
+              "type" : "filter"
+            },
+            {
+              "filter" : "director",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/director",
+              "title" : "Director",
+              "type" : "filter"
+            },
+            {
+              "filter" : "actor",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/actor",
+              "title" : "Actor",
+              "type" : "filter"
+            },
+            {
+              "filter" : "writer",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/writer",
+              "title" : "Writer",
+              "type" : "filter"
+            },
+            {
+              "filter" : "producer",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/producer",
+              "title" : "Producer",
+              "type" : "filter"
+            },
+            {
+              "filter" : "country",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/country",
+              "title" : "Country",
+              "type" : "filter"
+            },
+            {
+              "filter" : "studio",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/studio",
+              "title" : "Studio",
+              "type" : "filter"
+            },
+            {
+              "filter" : "resolution",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/resolution",
+              "title" : "Resolution",
+              "type" : "filter"
+            },
+            {
+              "filter" : "hdr",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/hdr",
+              "title" : "HDR",
+              "type" : "filter"
+            },
+            {
+              "filter" : "dovi",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/dovi",
+              "title" : "DOVI",
+              "type" : "filter"
+            },
+            {
+              "filter" : "hdr10plus",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/hdr10plus",
+              "title" : "HDR10+",
+              "type" : "filter"
+            },
+            {
+              "filter" : "atmos",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/atmos",
+              "title" : "Atmos",
+              "type" : "filter"
+            },
+            {
+              "filter" : "unwatched",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/unwatched",
+              "title" : "Unwatched",
+              "type" : "filter"
+            },
+            {
+              "filter" : "inProgress",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/inProgress",
+              "title" : "In Progress",
+              "type" : "filter"
+            },
+            {
+              "filter" : "unmatched",
+              "filterType" : "boolean",
+              "key" : "\/library\/sections\/1\/unmatched",
+              "title" : "Unmatched",
+              "type" : "filter"
+            },
+            {
+              "filter" : "videoCodec",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/videoCodec",
+              "title" : "Video Codec",
+              "type" : "filter"
+            },
+            {
+              "filter" : "audioCodec",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/audioCodec",
+              "title" : "Audio Codec",
+              "type" : "filter"
+            },
+            {
+              "filter" : "subtitleCodec",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/subtitleCodec",
+              "title" : "Subtitle Codec",
+              "type" : "filter"
+            },
+            {
+              "filter" : "audioLayout",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/audioLayout",
+              "title" : "Audio Layout",
+              "type" : "filter"
+            },
+            {
+              "filter" : "audioLanguage",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/audioLanguage",
+              "title" : "Audio Language",
+              "type" : "filter"
+            },
+            {
+              "filter" : "subtitleLanguage",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/subtitleLanguage",
+              "title" : "Subtitle Language",
+              "type" : "filter"
+            },
+            {
+              "filter" : "editionTitle",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/editionTitle",
+              "title" : "Edition",
+              "type" : "filter"
+            },
+            {
+              "filter" : "label",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/label",
+              "title" : "Labels",
+              "type" : "filter"
+            },
+            {
+              "filter" : "location",
+              "filterType" : "string",
+              "key" : "\/library\/sections\/1\/location",
+              "title" : "Folder Location",
+              "type" : "filter"
+            }
+          ],
+          "key" : "\/library\/sections\/1\/all?type=1",
+          "Sort" : [
+            {
+              "active" : true,
+              "activeDirection" : "asc",
+              "default" : "asc",
+              "defaultDirection" : "asc",
+              "descKey" : "titleSort:desc",
+              "firstCharacterKey" : "\/library\/sections\/1\/firstCharacter",
+              "key" : "titleSort",
+              "title" : "Title"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "originallyAvailableAt:desc",
+              "key" : "originallyAvailableAt",
+              "title" : "Release Date"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "rating:desc",
+              "key" : "rating",
+              "title" : "Critic Rating"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "audienceRating:desc",
+              "key" : "audienceRating",
+              "title" : "Audience Rating"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "duration:desc",
+              "key" : "duration",
+              "title" : "Duration"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "addedAt:desc",
+              "key" : "addedAt",
+              "title" : "Date Added"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "lastViewedAt:desc",
+              "key" : "lastViewedAt",
+              "title" : "Date Viewed"
+            },
+            {
+              "defaultDirection" : "asc",
+              "descKey" : "mediaHeight:desc",
+              "key" : "mediaHeight",
+              "title" : "Resolution"
+            },
+            {
+              "defaultDirection" : "desc",
+              "descKey" : "random:desc",
+              "key" : "random",
+              "title" : "Randomly"
+            }
+          ],
+          "title" : "Movies",
+          "type" : "movie"
+        },
+        {
+          "active" : false,
+          "key" : "\/library\/sections\/1\/folder",
+          "title" : "Folders",
+          "type" : "folder"
+        }
+      ]
+    },
+    "Metadata" : [
+      {
+        "addedAt" : 1788750944,
+        "art" : "\/library\/metadata\/6972\/art\/1797086873",
+        "audienceRating" : 5.5999999999999996,
+        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.spilled",
+        "contentRating" : "PG",
+        "Country" : [
+          {
+            "tag" : "United States of America"
+          }
+        ],
+        "Director" : [
+          {
+            "tag" : "Scotty Baker"
+          }
+        ],
+        "duration" : 5365481,
+        "Genre" : [
+          {
+            "tag" : "Science Fiction"
+          },
+          {
+            "tag" : "Thriller"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5d776bc6ad5437001f7a9a67",
+        "Image" : [
+          {
+            "alt" : "5th Passenger",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/6972\/thumb\/1797086873"
+          },
+          {
+            "alt" : "5th Passenger",
+            "type" : "background",
+            "url" : "\/library\/metadata\/6972\/art\/1797086873"
+          },
+          {
+            "alt" : "5th Passenger",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/6972\/squareArt\/1797086873"
+          }
+        ],
+        "key" : "\/library\/metadata\/6972",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : 2.3500000000000001,
+            "audioChannels" : 6,
+            "audioCodec" : "opus",
+            "bitrate" : 1261,
+            "container" : "mkv",
+            "duration" : 5365481,
+            "hasVoiceActivity" : true,
+            "height" : 800,
+            "id" : 10261,
+            "Part" : [
+              {
+                "container" : "mkv",
+                "duration" : 5365481,
+                "file" : "\/media\/Movies\/5th Passenger (2018)\/5th Passenger (2018).mkv",
+                "id" : 10261,
+                "key" : "\/library\/parts\/10261\/1789044239\/file.mkv",
+                "size" : 848767990,
+                "videoProfile" : "main"
+              }
+            ],
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "1080",
+            "width" : 1920
+          }
+        ],
+        "originallyAvailableAt" : "2018-07-10",
+        "primaryExtraKey" : "\/library\/metadata\/6973",
+        "ratingKey" : "6972",
+        "Role" : [
+          {
+            "tag" : "Doug Jones"
+          },
+          {
+            "tag" : "Tim Russ"
+          },
+          {
+            "tag" : "Marina Sirtis"
+          }
+        ],
+        "slug" : "5th-passenger-2018",
+        "studio" : "Adamant Images",
+        "summary" : "The year: 2151. In the aftermath of an oppressive class war, Miller, a pregnant officer aboard an escape pod must struggle to survive with her remaining crew when a mysterious and vicious life form attacks, determined to become the dominant species.",
+        "tagline" : "Question your humanity",
+        "thumb" : "\/library\/metadata\/6972\/thumb\/1797086873",
+        "title" : "5th Passenger",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "051324",
+          "bottomRight" : "173f49",
+          "topLeft" : "09222a",
+          "topRight" : "1d4957"
+        },
+        "updatedAt" : 1797086873,
+        "Writer" : [
+          {
+            "tag" : "Scotty Baker"
+          },
+          {
+            "tag" : "Morgan Lariah"
+          }
+        ],
+        "year" : 2018
+      },
+      {
+        "addedAt" : 1788837220,
+        "art" : "\/library\/metadata\/7881\/art\/1795789201",
+        "audienceRating" : 5.5999999999999996,
+        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.spilled",
+        "contentRating" : "PG-13",
+        "contentRatingAge" : 12,
+        "Country" : [
+          {
+            "tag" : "Canada"
+          },
+          {
+            "tag" : "United States of America"
+          }
+        ],
+        "Director" : [
+          {
+            "tag" : "Shane Acker"
+          }
+        ],
+        "duration" : 4757421,
+        "Genre" : [
+          {
+            "tag" : "Science Fiction"
+          },
+          {
+            "tag" : "Animation"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5d77683861141d001fb15f0e",
+        "Image" : [
+          {
+            "alt" : "9",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/7881\/thumb\/1795789201"
+          },
+          {
+            "alt" : "9",
+            "type" : "background",
+            "url" : "\/library\/metadata\/7881\/art\/1795789201"
+          },
+          {
+            "alt" : "9",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/7881\/squareArt\/1795789201"
+          }
+        ],
+        "key" : "\/library\/metadata\/7881",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : 1.78,
+            "audioChannels" : 6,
+            "audioCodec" : "opus",
+            "bitrate" : 6056,
+            "container" : "mkv",
+            "duration" : 4757421,
+            "hasVoiceActivity" : true,
+            "height" : 2160,
+            "id" : 11175,
+            "Part" : [
+              {
+                "container" : "mkv",
+                "duration" : 4757421,
+                "file" : "\/media\/Movies\/9 (2009)\/9 (2009).mkv",
+                "id" : 11175,
+                "key" : "\/library\/parts\/11175\/1788925822\/file.mkv",
+                "size" : 3603738323,
+                "videoProfile" : "main"
+              }
+            ],
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "4k",
+            "width" : 3840
+          }
+        ],
+        "originallyAvailableAt" : "2009-08-19",
+        "primaryExtraKey" : "\/library\/metadata\/7882",
+        "rating" : 5.7999999999999998,
+        "ratingImage" : "rottentomatoes:\/\/image.rating.rotten",
+        "ratingKey" : "7881",
+        "Role" : [
+          {
+            "tag" : "Elijah Wood"
+          },
+          {
+            "tag" : "Christopher Plummer"
+          },
+          {
+            "tag" : "Martin Landau"
+          }
+        ],
+        "slug" : "9-2009-3",
+        "studio" : "Tim Burton Productions",
+        "summary" : "When 9 first comes to life, he finds himself in a post-apocalyptic world. All humans are gone, and it is only by chance that he discovers a small community of others like him taking refuge from fearsome machines that roam the earth intent on their extinction. Despite being the neophyte of the group, 9 convinces the others that hiding will do them no good.",
+        "tagline" : "When our world ended, their mission began.",
+        "thumb" : "\/library\/metadata\/7881\/thumb\/1795789201",
+        "title" : "9",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "a72917",
+          "bottomRight" : "200906",
+          "topLeft" : "24090a",
+          "topRight" : "a92221"
+        },
+        "updatedAt" : 1795789201,
+        "Writer" : [
+          {
+            "tag" : "Pamela Pettler"
+          },
+          {
+            "tag" : "Cal Brunker"
+          }
+        ],
+        "year" : 2009
+      },
+      {
+        "addedAt" : 1797272647,
+        "art" : "\/library\/metadata\/20051\/art\/1797598120",
+        "chapterSource" : "media",
+        "contentRating" : "R",
+        "duration" : 5540534,
+        "guid" : "plex:\/\/movie\/5d7769c97a53e9001e6f0625",
+        "Image" : [
+          {
+            "alt" : "13 Sins",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/20051\/thumb\/1797598120"
+          },
+          {
+            "alt" : "13 Sins",
+            "type" : "background",
+            "url" : "\/library\/metadata\/20051\/art\/1797598120"
+          }
+        ],
+        "key" : "\/library\/metadata\/20051",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : 1.78,
+            "audioChannels" : 6,
+            "audioCodec" : "opus",
+            "audioProfile" : "ma",
+            "bitrate" : 3912,
+            "container" : "mkv",
+            "duration" : 5540534,
+            "hasVoiceActivity" : true,
+            "height" : 1080,
+            "id" : 26356,
+            "Part" : [
+              {
+                "audioProfile" : "ma",
+                "container" : "mkv",
+                "duration" : 5540534,
+                "file" : "\/media\/Movies\/13 Sins (2014)\/13 Sins (2014).mkv",
+                "id" : 26356,
+                "key" : "\/library\/parts\/26356\/1797880979\/file.mkv",
+                "size" : 2709290919,
+                "videoProfile" : "main"
+              }
+            ],
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "1080",
+            "width" : 1920
+          }
+        ],
+        "originallyAvailableAt" : "2014-04-11",
+        "primaryExtraKey" : "\/library\/metadata\/20052",
+        "ratingKey" : "20051",
+        "studio" : "Automatik Entertainment",
+        "summary" : "Drowning in debt as he's about to get married, a bright but meek salesman receives a mysterious phone call informing him that he's on a hidden-camera game show where he must execute 13 tasks to receive a multi-million dollar cash prize.",
+        "thumb" : "\/library\/metadata\/20051\/thumb\/1797598120",
+        "title" : "13 Sins",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "7e324c",
+          "bottomRight" : "493f47",
+          "topLeft" : "030403",
+          "topRight" : "5f2339"
+        },
+        "updatedAt" : 1797598120,
+        "year" : 2014
+      },
+      {
+        "addedAt" : 1788088779,
+        "art" : "\/library\/metadata\/1437\/art\/1792579380",
+        "audienceRating" : 8.5,
+        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.upright",
+        "chapterSource" : "media",
+        "contentRating" : "R",
+        "contentRatingAge" : 16,
+        "Country" : [
+          {
+            "tag" : "United Kingdom"
+          }
+        ],
+        "Director" : [
+          {
+            "tag" : "Danny Boyle"
+          }
+        ],
+        "duration" : 6837837,
+        "Genre" : [
+          {
+            "tag" : "Horror"
+          },
+          {
+            "tag" : "Science Fiction"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5d776824f54112001f5bbdd7",
+        "Image" : [
+          {
+            "alt" : "28 Days Later",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/1437\/thumb\/1792579380"
+          },
+          {
+            "alt" : "28 Days Later",
+            "type" : "background",
+            "url" : "\/library\/metadata\/1437\/art\/1792579380"
+          },
+          {
+            "alt" : "28 Days Later",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/1437\/clearLogo\/1792579380"
+          },
+          {
+            "alt" : "28 Days Later",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/1437\/squareArt\/1792579380"
+          }
+        ],
+        "key" : "\/library\/metadata\/1437",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : 1.78,
+            "audioChannels" : 8,
+            "audioCodec" : "opus",
+            "audioProfile" : "dolby truehd + dolby atmos",
+            "bitrate" : 11197,
+            "container" : "mkv",
+            "duration" : 6837837,
+            "hasVoiceActivity" : true,
+            "height" : 2160,
+            "id" : 4802,
+            "Part" : [
+              {
+                "audioProfile" : "dolby truehd + dolby atmos",
+                "container" : "mkv",
+                "duration" : 6837837,
+                "file" : "\/media\/Movies\/28 Days Later (2002)\/28 Days Later (2002).mkv",
+                "hasThumbnail" : "1",
+                "id" : 4802,
+                "key" : "\/library\/parts\/4802\/1794237605\/file.mkv",
+                "size" : 9584828212,
+                "videoProfile" : "main"
+              }
+            ],
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "4k",
+            "width" : 3840
+          }
+        ],
+        "originallyAvailableAt" : "2002-11-01",
+        "primaryExtraKey" : "\/library\/metadata\/1438",
+        "rating" : 8.6999999999999993,
+        "ratingImage" : "rottentomatoes:\/\/image.rating.ripe",
+        "ratingKey" : "1437",
+        "Role" : [
+          {
+            "tag" : "Cillian Murphy"
+          },
+          {
+            "tag" : "Naomie Harris"
+          },
+          {
+            "tag" : "Brendan Gleeson"
+          }
+        ],
+        "slug" : "28-days-later",
+        "studio" : "DNA Films",
+        "summary" : "Twenty-eight days after a killer virus was accidentally unleashed from a British research facility, a small group of London survivors are caught in a desperate struggle to protect themselves from the infected. Carried by animals and humans, the virus turns those it infects into homicidal maniacs -- and it's absolutely impossible to contain.",
+        "tagline" : "The days are numbered.",
+        "thumb" : "\/library\/metadata\/1437\/thumb\/1792579380",
+        "title" : "28 Days Later",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "430b04",
+          "bottomRight" : "9f1a03",
+          "topLeft" : "571002",
+          "topRight" : "6e190f"
+        },
+        "updatedAt" : 1792579380,
+        "Writer" : [
+          {
+            "tag" : "Alex Garland"
+          }
+        ],
+        "year" : 2002
+      },
+      {
+        "addedAt" : 1788087904,
+        "art" : "\/library\/metadata\/1426\/art\/1797086835",
+        "audienceRating" : 6.5999999999999996,
+        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.upright",
+        "chapterSource" : "media",
+        "contentRating" : "R",
+        "contentRatingAge" : 16,
+        "Country" : [
+          {
+            "tag" : "United Kingdom"
+          },
+          {
+            "tag" : "Spain"
+          }
+        ],
+        "Director" : [
+          {
+            "tag" : "Juan Carlos Fresnadillo"
+          }
+        ],
+        "duration" : 6006061,
+        "Genre" : [
+          {
+            "tag" : "Horror"
+          },
+          {
+            "tag" : "Thriller"
+          }
+        ],
+        "guid" : "plex:\/\/movie\/5d7768293c3c2a001fbcbc8e",
+        "Image" : [
+          {
+            "alt" : "28 Weeks Later",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/1426\/thumb\/1797086835"
+          },
+          {
+            "alt" : "28 Weeks Later",
+            "type" : "background",
+            "url" : "\/library\/metadata\/1426\/art\/1797086835"
+          },
+          {
+            "alt" : "28 Weeks Later",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/1426\/clearLogo\/1797086835"
+          },
+          {
+            "alt" : "28 Weeks Later",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/1426\/squareArt\/1797086835"
+          }
+        ],
+        "key" : "\/library\/metadata\/1426",
+        "loudnessAnalysisVersion" : "0.02",
+        "Media" : [
+          {
+            "aspectRatio" : 1.78,
+            "audioChannels" : 6,
+            "audioCodec" : "opus",
+            "audioProfile" : "ma",
+            "bitrate" : 10340,
+            "container" : "mkv",
+            "duration" : 6006061,
+            "hasVoiceActivity" : true,
+            "height" : 1080,
+            "id" : 1526,
+            "Part" : [
+              {
+                "audioProfile" : "ma",
+                "container" : "mkv",
+                "duration" : 6006061,
+                "file" : "\/media\/Movies\/28 Weeks Later (2007)\/28 Weeks Later (2007).mkv",
+                "id" : 1526,
+                "key" : "\/library\/parts\/1526\/1794064159\/file.mkv",
+                "size" : 7768480857,
+                "videoProfile" : "main"
+              }
+            ],
+            "videoCodec" : "av1",
+            "videoFrameRate" : "24p",
+            "videoProfile" : "main",
+            "videoResolution" : "1080",
+            "width" : 1920
+          }
+        ],
+        "originallyAvailableAt" : "2007-05-09",
+        "primaryExtraKey" : "\/library\/metadata\/1427",
+        "rating" : 7.2999999999999998,
+        "ratingImage" : "rottentomatoes:\/\/image.rating.ripe",
+        "ratingKey" : "1426",
+        "Role" : [
+          {
+            "tag" : "Imogen Poots"
+          },
+          {
+            "tag" : "Mackintosh Muggleton"
+          },
+          {
+            "tag" : "Rose Byrne"
+          }
+        ],
+        "slug" : "28-weeks-later-2007",
+        "studio" : "DNA Films",
+        "summary" : "Six months after the rage virus was inflicted on the population of Great Britain, the US Army helps to secure a small area of London for the survivors to repopulate and start again. But not everything goes according to plan.",
+        "tagline" : "When days turn to weeks...",
+        "thumb" : "\/library\/metadata\/1426\/thumb\/1797086835",
+        "title" : "28 Weeks Later",
+        "type" : "movie",
+        "UltraBlurColors" : {
+          "bottomLeft" : "540405",
+          "bottomRight" : "8b0504",
+          "topLeft" : "5c0202",
+          "topRight" : "ad191e"
+        },
+        "updatedAt" : 1797086835,
+        "Writer" : [
+          {
+            "tag" : "Rowan Joffé"
+          },
+          {
+            "tag" : "Juan Carlos Fresnadillo"
+          }
+        ],
+        "year" : 2007
+      }
+    ],
+    "offset" : 0,
+    "size" : 5,
+    "thumb" : "\/:\/resources\/movie.png",
+    "title1" : "Movies",
+    "title2" : "All Movies",
+    "totalSize" : 347,
+    "viewGroup" : "movie",
+    "viewMode" : 65592
+  }
+}

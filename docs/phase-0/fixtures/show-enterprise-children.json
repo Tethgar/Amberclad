@@ -1,0 +1,251 @@
+{
+  "MediaContainer" : {
+    "allowSync" : true,
+    "art" : "\/library\/metadata\/469\/art\/1795789211",
+    "Directory" : [
+      {
+        "key" : "\/library\/metadata\/469\/allLeaves",
+        "leafCount" : 98,
+        "thumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+        "title" : "All episodes",
+        "viewedLeafCount" : 43
+      }
+    ],
+    "identifier" : "com.plexapp.plugins.library",
+    "key" : "469",
+    "librarySectionID" : 2,
+    "librarySectionTitle" : "TV Shows",
+    "librarySectionUUID" : "<redacted-section-uuid>",
+    "Metadata" : [
+      {
+        "addedAt" : 1787921038,
+        "art" : "\/library\/metadata\/469\/art\/1795789211",
+        "guid" : "plex:\/\/season\/602e5be267f4c8002ce28d10",
+        "Image" : [
+          {
+            "alt" : "Season 1",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/957\/thumb\/1787921040"
+          },
+          {
+            "alt" : "Season 1",
+            "type" : "background",
+            "url" : "\/library\/metadata\/469\/art\/1795789211"
+          },
+          {
+            "alt" : "Season 1",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/469\/clearLogo\/1795789211"
+          },
+          {
+            "alt" : "Season 1",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/469\/squareArt\/1795789211"
+          }
+        ],
+        "index" : 1,
+        "key" : "\/library\/metadata\/957\/children",
+        "lastViewedAt" : 1794123908,
+        "leafCount" : 26,
+        "parentGuid" : "plex:\/\/show\/5d9c08041cae62001f748e14",
+        "parentIndex" : 1,
+        "parentKey" : "\/library\/metadata\/469",
+        "parentRatingKey" : "469",
+        "parentSlug" : "star-trek-enterprise",
+        "parentStudio" : "Paramount Television",
+        "parentTheme" : "\/library\/metadata\/469\/theme\/1795789211",
+        "parentThumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+        "parentTitle" : "Star Trek: Enterprise",
+        "parentYear" : 2001,
+        "ratingKey" : "957",
+        "skipCount" : 1,
+        "summary" : "Captain Jonathan Archer, son of the warp engine pioneer Henry, assembles a crew and takes the new starship Enterprise out into the heavens.",
+        "thumb" : "\/library\/metadata\/957\/thumb\/1787921040",
+        "title" : "Season 1",
+        "type" : "season",
+        "UltraBlurColors" : {
+          "bottomLeft" : "1b0a24",
+          "bottomRight" : "924042",
+          "topLeft" : "351a44",
+          "topRight" : "9b3541"
+        },
+        "updatedAt" : 1787921040,
+        "viewCount" : 28,
+        "viewedLeafCount" : 26
+      },
+      {
+        "addedAt" : 1788018486,
+        "art" : "\/library\/metadata\/469\/art\/1795789211",
+        "guid" : "plex:\/\/season\/602e5be367f4c8002ce28d31",
+        "Image" : [
+          {
+            "alt" : "Season 2",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/1124\/thumb\/1788018488"
+          },
+          {
+            "alt" : "Season 2",
+            "type" : "background",
+            "url" : "\/library\/metadata\/469\/art\/1795789211"
+          },
+          {
+            "alt" : "Season 2",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/469\/clearLogo\/1795789211"
+          },
+          {
+            "alt" : "Season 2",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/469\/squareArt\/1795789211"
+          }
+        ],
+        "index" : 2,
+        "key" : "\/library\/metadata\/1124\/children",
+        "lastViewedAt" : 1798162543,
+        "leafCount" : 26,
+        "parentGuid" : "plex:\/\/show\/5d9c08041cae62001f748e14",
+        "parentIndex" : 1,
+        "parentKey" : "\/library\/metadata\/469",
+        "parentRatingKey" : "469",
+        "parentSlug" : "star-trek-enterprise",
+        "parentStudio" : "Paramount Television",
+        "parentTheme" : "\/library\/metadata\/469\/theme\/1795789211",
+        "parentThumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+        "parentTitle" : "Star Trek: Enterprise",
+        "parentYear" : 2001,
+        "ratingKey" : "1124",
+        "summary" : "In one short year, Jonathan Archer, captain of the starship Enterprise NX-01, has made a name for himself and his crew, both with his Starfleet superiors and perhaps less favorably with mankind's alien neighbors.",
+        "thumb" : "\/library\/metadata\/1124\/thumb\/1788018488",
+        "title" : "Season 2",
+        "type" : "season",
+        "UltraBlurColors" : {
+          "bottomLeft" : "274877",
+          "bottomRight" : "36292e",
+          "topLeft" : "1b2a56",
+          "topRight" : "343674"
+        },
+        "updatedAt" : 1788018488,
+        "viewCount" : 17,
+        "viewedLeafCount" : 17
+      },
+      {
+        "addedAt" : 1787715154,
+        "art" : "\/library\/metadata\/469\/art\/1795789211",
+        "guid" : "plex:\/\/season\/602e5be467f4c8002ce28dcb",
+        "Image" : [
+          {
+            "alt" : "Season 3",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/470\/thumb\/1787715158"
+          },
+          {
+            "alt" : "Season 3",
+            "type" : "background",
+            "url" : "\/library\/metadata\/469\/art\/1795789211"
+          },
+          {
+            "alt" : "Season 3",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/469\/clearLogo\/1795789211"
+          },
+          {
+            "alt" : "Season 3",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/469\/squareArt\/1795789211"
+          }
+        ],
+        "index" : 3,
+        "key" : "\/library\/metadata\/470\/children",
+        "leafCount" : 24,
+        "parentGuid" : "plex:\/\/show\/5d9c08041cae62001f748e14",
+        "parentIndex" : 1,
+        "parentKey" : "\/library\/metadata\/469",
+        "parentRatingKey" : "469",
+        "parentSlug" : "star-trek-enterprise",
+        "parentStudio" : "Paramount Television",
+        "parentTheme" : "\/library\/metadata\/469\/theme\/1795789211",
+        "parentThumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+        "parentTitle" : "Star Trek: Enterprise",
+        "parentYear" : 2001,
+        "ratingKey" : "470",
+        "summary" : "After a devastating attack on Earth kills seven million people, Captain Archer and the crew of the NX-01 venture into the Delphic Expanse to seek out those responsible.",
+        "thumb" : "\/library\/metadata\/470\/thumb\/1787715158",
+        "title" : "Season 3",
+        "type" : "season",
+        "UltraBlurColors" : {
+          "bottomLeft" : "193858",
+          "bottomRight" : "90423b",
+          "topLeft" : "4c1c1e",
+          "topRight" : "4c285f"
+        },
+        "updatedAt" : 1787715158,
+        "viewedLeafCount" : 0
+      },
+      {
+        "addedAt" : 1788450689,
+        "art" : "\/library\/metadata\/469\/art\/1795789211",
+        "guid" : "plex:\/\/season\/602e5be567f4c8002ce28de8",
+        "Image" : [
+          {
+            "alt" : "Season 4",
+            "type" : "coverPoster",
+            "url" : "\/library\/metadata\/3596\/thumb\/1788450695"
+          },
+          {
+            "alt" : "Season 4",
+            "type" : "background",
+            "url" : "\/library\/metadata\/469\/art\/1795789211"
+          },
+          {
+            "alt" : "Season 4",
+            "type" : "clearLogo",
+            "url" : "\/library\/metadata\/469\/clearLogo\/1795789211"
+          },
+          {
+            "alt" : "Season 4",
+            "type" : "backgroundSquare",
+            "url" : "\/library\/metadata\/469\/squareArt\/1795789211"
+          }
+        ],
+        "index" : 4,
+        "key" : "\/library\/metadata\/3596\/children",
+        "leafCount" : 22,
+        "parentGuid" : "plex:\/\/show\/5d9c08041cae62001f748e14",
+        "parentIndex" : 1,
+        "parentKey" : "\/library\/metadata\/469",
+        "parentRatingKey" : "469",
+        "parentSlug" : "star-trek-enterprise",
+        "parentStudio" : "Paramount Television",
+        "parentTheme" : "\/library\/metadata\/469\/theme\/1795789211",
+        "parentThumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+        "parentTitle" : "Star Trek: Enterprise",
+        "parentYear" : 2001,
+        "ratingKey" : "3596",
+        "summary" : "Upon returning home after preventing a second Xindi attack, Enterprise explores cultural shifts on Vulcan; forges alliances with Earth's neighbors in the face of Romulan aggression; deals with a plague inside the Klingon Empire; explores the Mirror Universe; and overcomes xenophobic elements to lead an interstellar community.",
+        "thumb" : "\/library\/metadata\/3596\/thumb\/1788450695",
+        "title" : "Season 4",
+        "type" : "season",
+        "UltraBlurColors" : {
+          "bottomLeft" : "891c1f",
+          "bottomRight" : "381d53",
+          "topLeft" : "290b1b",
+          "topRight" : "3b1432"
+        },
+        "updatedAt" : 1788450695,
+        "viewedLeafCount" : 0
+      }
+    ],
+    "nocache" : true,
+    "parentIndex" : 1,
+    "parentTitle" : "Star Trek: Enterprise",
+    "parentYear" : 2001,
+    "size" : 5,
+    "summary" : "A century before Captain Kirk's five-year mission, Jonathan Archer captains the United Earth ship Enterprise during the early years of Starfleet, leading up to the Earth-Romulan War and the formation of the Federation.",
+    "theme" : "\/library\/metadata\/469\/theme\/1795789211",
+    "thumb" : "\/library\/metadata\/469\/thumb\/1795789211",
+    "title1" : "TV Shows",
+    "title2" : "Star Trek: Enterprise",
+    "viewGroup" : "season",
+    "viewMode" : 65593
+  }
+}

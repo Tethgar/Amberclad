@@ -1,0 +1,3032 @@
+{
+ "MediaContainer": {
+  "Hub": [
+   {
+    "Metadata": [
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Drama"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek",
+        "type": "coverPoster",
+        "url": "/library/metadata/4673/thumb/1795789285"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "background",
+        "url": "/library/metadata/4673/art/1795789285"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "clearLogo",
+        "url": "/library/metadata/4673/clearLogo/1795789285"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/4673/squareArt/1795789285"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       },
+       {
+        "tag": "DeForest Kelley"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "a02d0c",
+       "bottomRight": "421812",
+       "topLeft": "3b0d0a",
+       "topRight": "1b2c55"
+      },
+      "addedAt": 1788566935,
+      "art": "/library/metadata/4673/art/1795789285",
+      "audienceRating": 8.0,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 3,
+      "contentRating": "TV-PG",
+      "contentRatingAge": 8,
+      "duration": 3000000,
+      "guid": "plex://show/5d9c0802ba2e21001f18d19a",
+      "index": 1,
+      "key": "/library/metadata/4673/children",
+      "leafCount": 79,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "1966-09-06",
+      "primaryExtraKey": "/library/metadata/4676",
+      "ratingKey": "4673",
+      "score": "0.73080",
+      "slug": "star-trek",
+      "studio": "Desilu Productions",
+      "summary": "In the 23rd Century, Captain James T. Kirk and the crew of the U.S.S. Enterprise explore the galaxy and defend the United Federation of Planets.",
+      "tagline": "Boldly Go. Again. (2006 remasters tagline)",
+      "theme": "/library/metadata/4673/theme/1795789285",
+      "thumb": "/library/metadata/4673/thumb/1795789285",
+      "title": "Star Trek",
+      "type": "show",
+      "updatedAt": 1795789285,
+      "viewedLeafCount": 0,
+      "year": 1966
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Drama"
+       },
+       {
+        "tag": "Adventure"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Deep Space Nine",
+        "type": "coverPoster",
+        "url": "/library/metadata/4487/thumb/1795789283"
+       },
+       {
+        "alt": "Star Trek: Deep Space Nine",
+        "type": "background",
+        "url": "/library/metadata/4487/art/1795789283"
+       },
+       {
+        "alt": "Star Trek: Deep Space Nine",
+        "type": "clearLogo",
+        "url": "/library/metadata/4487/clearLogo/1795789283"
+       },
+       {
+        "alt": "Star Trek: Deep Space Nine",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/4487/squareArt/1795789283"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Deep Space Nine"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Avery Brooks"
+       },
+       {
+        "tag": "Nana Visitor"
+       },
+       {
+        "tag": "Colm Meaney"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "9c3630",
+       "bottomRight": "92413e",
+       "topLeft": "271b46",
+       "topRight": "2f2459"
+      },
+      "addedAt": 1788561542,
+      "art": "/library/metadata/4487/art/1795789283",
+      "audienceRating": 7.9,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 7,
+      "contentRating": "TV-PG",
+      "contentRatingAge": 10,
+      "duration": 2700000,
+      "guid": "plex://show/5d9c0819ba6eb9001fb9bde2",
+      "index": 1,
+      "key": "/library/metadata/4487/children",
+      "lastViewedAt": 1793824623,
+      "leafCount": 173,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "1993-01-03",
+      "ratingKey": "4487",
+      "score": "0.73079",
+      "showOrdering": "tvdbAbsolute",
+      "slug": "star-trek-deep-space-nine",
+      "studio": "Paramount Television",
+      "summary": "At Deep Space Nine, a space station located next to a wormhole in the vicinity of the liberated planet of Bajor, Commander Sisko and crew welcome alien visitors, root out evildoers and solve all types of unexpected problems that come their way.",
+      "tagline": "At the edge of the Final Frontier, the Universe's greatest mystery is about to unfold!",
+      "theme": "/library/metadata/4487/theme/1795789283",
+      "thumb": "/library/metadata/4487/thumb/1795789283",
+      "title": "Star Trek: Deep Space Nine",
+      "type": "show",
+      "updatedAt": 1795789283,
+      "viewCount": 1,
+      "viewedLeafCount": 171,
+      "year": 1993
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Field": [
+       {
+        "locked": true,
+        "name": "label"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Drama"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Strange New Worlds",
+        "type": "coverPoster",
+        "url": "/library/metadata/495/thumb/1796688371"
+       },
+       {
+        "alt": "Star Trek: Strange New Worlds",
+        "type": "background",
+        "url": "/library/metadata/495/art/1796688371"
+       },
+       {
+        "alt": "Star Trek: Strange New Worlds",
+        "type": "clearLogo",
+        "url": "/library/metadata/495/clearLogo/1796688371"
+       },
+       {
+        "alt": "Star Trek: Strange New Worlds",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/495/squareArt/1796688371"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Strange New Worlds"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Anson Mount"
+       },
+       {
+        "tag": "Ethan Peck"
+       },
+       {
+        "tag": "Jess Bush"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "2a5b40",
+       "bottomRight": "70302b",
+       "topLeft": "0d2343",
+       "topRight": "9a182c"
+      },
+      "addedAt": 1787715371,
+      "art": "/library/metadata/495/art/1796688371",
+      "audienceRating": 7.9,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 4,
+      "contentRating": "TV-14",
+      "contentRatingAge": 10,
+      "duration": 3120000,
+      "guid": "plex://show/5ec75ff037d69c0039b83267",
+      "index": 1,
+      "key": "/library/metadata/495/children",
+      "lastViewedAt": 1797036287,
+      "leafCount": 40,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2022-05-05",
+      "primaryExtraKey": "/library/metadata/498",
+      "ratingKey": "495",
+      "score": "0.73079",
+      "slug": "star-trek-strange-new-worlds",
+      "studio": "Secret Hideout",
+      "summary": "Star Trek boldly goes where the franchise has never gone before: to Strange New Worlds. Following the USS Enterprise, Captain Christopher Pike and everyone's favourite Vulcan-human hybrid, Spock, are charting the course that will lead to Star Trek: The Original Series and shape the destiny of Universe's future.",
+      "tagline": "The frontier awaits. (Season 1)",
+      "theme": "/library/metadata/495/theme/1796688371",
+      "thumb": "/library/metadata/495/thumb/1796688371",
+      "title": "Star Trek: Strange New Worlds",
+      "type": "show",
+      "updatedAt": 1796688371,
+      "viewedLeafCount": 0,
+      "year": 2022
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Animation"
+       },
+       {
+        "tag": "Comedy"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Lower Decks",
+        "type": "coverPoster",
+        "url": "/library/metadata/171/thumb/1795789209"
+       },
+       {
+        "alt": "Star Trek: Lower Decks",
+        "type": "background",
+        "url": "/library/metadata/171/art/1795789209"
+       },
+       {
+        "alt": "Star Trek: Lower Decks",
+        "type": "clearLogo",
+        "url": "/library/metadata/171/clearLogo/1795789209"
+       },
+       {
+        "alt": "Star Trek: Lower Decks",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/171/squareArt/1795789209"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Lower Decks"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Tawny Newsome"
+       },
+       {
+        "tag": "Jack Quaid"
+       },
+       {
+        "tag": "No\u00ebl Wells"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "812d54",
+       "bottomRight": "7c35a7",
+       "topLeft": "29143f",
+       "topRight": "6a1c65"
+      },
+      "addedAt": 1787625575,
+      "art": "/library/metadata/171/art/1795789209",
+      "audienceRating": 7.6,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 5,
+      "contentRating": "TV-14",
+      "contentRatingAge": 13,
+      "duration": 1620000,
+      "guid": "plex://show/5d9c091b02391c001f595877",
+      "index": 1,
+      "key": "/library/metadata/171/children",
+      "lastViewedAt": 1790966853,
+      "leafCount": 50,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2020-08-06",
+      "ratingKey": "171",
+      "score": "0.73076",
+      "skipCount": 1,
+      "slug": "star-trek-lower-decks",
+      "studio": "Roddenberry Entertainment",
+      "summary": "Boldly going where no one has gone before, Star Trek: Lower Decks follows the underdogs of Starfleet and their crazy adventures traversing the universe, helping civilizations and new life, and keeping up appearances without making total fools of themselves along the way. It's Star Trek, but more irreverent than you've ever seen it before.",
+      "tagline": "Rarely going where no one has gone before.",
+      "theme": "/library/metadata/171/theme/1795789209",
+      "thumb": "/library/metadata/171/thumb/1795789209",
+      "title": "Star Trek: Lower Decks",
+      "type": "show",
+      "updatedAt": 1795789209,
+      "viewCount": 12,
+      "viewedLeafCount": 25,
+      "year": 2020
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Drama"
+       },
+       {
+        "tag": "Adventure"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Enterprise",
+        "type": "coverPoster",
+        "url": "/library/metadata/469/thumb/1795789211"
+       },
+       {
+        "alt": "Star Trek: Enterprise",
+        "type": "background",
+        "url": "/library/metadata/469/art/1795789211"
+       },
+       {
+        "alt": "Star Trek: Enterprise",
+        "type": "clearLogo",
+        "url": "/library/metadata/469/clearLogo/1795789211"
+       },
+       {
+        "alt": "Star Trek: Enterprise",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/469/squareArt/1795789211"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Enterprise"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Scott Bakula"
+       },
+       {
+        "tag": "Jolene Blalock"
+       },
+       {
+        "tag": "Connor Trinneer"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "7a3228",
+       "bottomRight": "2b6775",
+       "topLeft": "53150f",
+       "topRight": "256871"
+      },
+      "addedAt": 1787715154,
+      "art": "/library/metadata/469/art/1795789211",
+      "audienceRating": 7.5,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 4,
+      "contentRating": "TV-PG",
+      "contentRatingAge": 8,
+      "duration": 2640000,
+      "guid": "plex://show/5d9c08041cae62001f748e14",
+      "index": 1,
+      "key": "/library/metadata/469/children",
+      "lastViewedAt": 1798174026,
+      "leafCount": 98,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originalTitle": "Enterprise",
+      "originallyAvailableAt": "2001-09-25",
+      "ratingKey": "469",
+      "score": "0.73075",
+      "skipCount": 1,
+      "slug": "star-trek-enterprise",
+      "studio": "Paramount Television",
+      "summary": "A century before Captain Kirk's five-year mission, Jonathan Archer captains the United Earth ship Enterprise during the early years of Starfleet, leading up to the Earth-Romulan War and the formation of the Federation.",
+      "tagline": "Before Janeway...and Picard...before Spock...and Kirk...the Star Trek saga began.",
+      "theme": "/library/metadata/469/theme/1795789211",
+      "thumb": "/library/metadata/469/thumb/1795789211",
+      "title": "Star Trek: Enterprise",
+      "type": "show",
+      "updatedAt": 1795789211,
+      "viewCount": 49,
+      "viewedLeafCount": 44,
+      "year": 2001
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Drama"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Picard",
+        "type": "coverPoster",
+        "url": "/library/metadata/10156/thumb/1797087007"
+       },
+       {
+        "alt": "Star Trek: Picard",
+        "type": "background",
+        "url": "/library/metadata/10156/art/1797087007"
+       },
+       {
+        "alt": "Star Trek: Picard",
+        "type": "clearLogo",
+        "url": "/library/metadata/10156/clearLogo/1797087007"
+       },
+       {
+        "alt": "Star Trek: Picard",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/10156/squareArt/1797087007"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Picard"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Patrick Stewart"
+       },
+       {
+        "tag": "Michelle Hurd"
+       },
+       {
+        "tag": "Jeri Ryan"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "366e12",
+       "bottomRight": "571c17",
+       "topLeft": "501815",
+       "topRight": "356e10"
+      },
+      "addedAt": 1789115629,
+      "art": "/library/metadata/10156/art/1797087007",
+      "audienceRating": 7.2,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 3,
+      "contentRating": "TV-14",
+      "contentRatingAge": 15,
+      "duration": 2760000,
+      "guid": "plex://show/5d9c09230aaccd001f8f4554",
+      "index": 1,
+      "key": "/library/metadata/10156/children",
+      "leafCount": 30,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2020-01-23",
+      "primaryExtraKey": "/library/metadata/10159",
+      "ratingKey": "10156",
+      "score": "0.73072",
+      "slug": "star-trek-picard",
+      "studio": "CBS Studios",
+      "summary": "At the end of the 24th century, and 14 years after his retirement from Starfleet, Jean-Luc Picard is living a quiet life on his vineyard, Chateau Picard. When he is sought out by a mysterious young woman, Dahj, in need of his help, he soon realizes she may have personal connections to his past.",
+      "tagline": "The End is only the Beginning.",
+      "theme": "/library/metadata/10156/theme/1797087007",
+      "thumb": "/library/metadata/10156/thumb/1797087007",
+      "title": "Star Trek: Picard",
+      "type": "show",
+      "updatedAt": 1797087007,
+      "viewedLeafCount": 3,
+      "year": 2020
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek: Starfleet Academy",
+        "type": "coverPoster",
+        "url": "/library/metadata/9619/thumb/1797087000"
+       },
+       {
+        "alt": "Star Trek: Starfleet Academy",
+        "type": "background",
+        "url": "/library/metadata/9619/art/1797087000"
+       },
+       {
+        "alt": "Star Trek: Starfleet Academy",
+        "type": "clearLogo",
+        "url": "/library/metadata/9619/clearLogo/1797087000"
+       },
+       {
+        "alt": "Star Trek: Starfleet Academy",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/9619/squareArt/1797087000"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Star Trek - Starfleet Academy"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Holly Hunter"
+       },
+       {
+        "tag": "Sandro Rosta"
+       },
+       {
+        "tag": "Karim Diane"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "8c4421",
+       "bottomRight": "a0331e",
+       "topLeft": "0c1b0b",
+       "topRight": "1a0405"
+      },
+      "addedAt": 1789058166,
+      "art": "/library/metadata/9619/art/1797087000",
+      "audienceRating": 5.4,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 1,
+      "contentRating": "TV-14",
+      "contentRatingAge": 13,
+      "duration": 3720000,
+      "guid": "plex://show/6426d5438debdad08445123d",
+      "index": 1,
+      "key": "/library/metadata/9619/children",
+      "leafCount": 10,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2026-01-15",
+      "primaryExtraKey": "/library/metadata/9654",
+      "ratingKey": "9619",
+      "score": "0.73054",
+      "slug": "star-trek-starfleet-academy",
+      "studio": "CBS Studios",
+      "summary": "A young group of cadets come together to pursue a common dream of hope and optimism. Under the watchful and demanding eyes of their instructors, they will discover what it takes to become Starfleet officers as they navigate blossoming friendships, explosive rivalries, first loves and a new enemy that threatens both the Academy and the Federation itself.",
+      "tagline": "Step into your future.",
+      "thumb": "/library/metadata/9619/thumb/1797087000",
+      "title": "Star Trek: Starfleet Academy",
+      "type": "show",
+      "updatedAt": 1797087000,
+      "viewedLeafCount": 0,
+      "year": 2026
+     },
+     {
+      "Country": [
+       {
+        "tag": "Japan"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Animation"
+       },
+       {
+        "tag": "Anime"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Re:ZERO -Starting Life in Another World-",
+        "type": "coverPoster",
+        "url": "/library/metadata/375/thumb/1797256401"
+       },
+       {
+        "alt": "Re:ZERO -Starting Life in Another World-",
+        "type": "background",
+        "url": "/library/metadata/375/art/1797256401"
+       },
+       {
+        "alt": "Re:ZERO -Starting Life in Another World-",
+        "type": "clearLogo",
+        "url": "/library/metadata/375/clearLogo/1797256401"
+       },
+       {
+        "alt": "Re:ZERO -Starting Life in Another World-",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/375/squareArt/1797256401"
+       }
+      ],
+      "Location": [
+       {
+        "path": "/media/TV Shows/Re - ZERO, Starting Life in Another World"
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Yusuke Kobayashi"
+       },
+       {
+        "tag": "Rie Takahashi"
+       },
+       {
+        "tag": "Yumi Uchiyama"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "385c9b",
+       "bottomRight": "23416e",
+       "topLeft": "172d50",
+       "topRight": "16274b"
+      },
+      "addedAt": 1791622678,
+      "art": "/library/metadata/375/art/1797256401",
+      "audienceRating": 8.1,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "childCount": 4,
+      "contentRating": "TV-MA",
+      "duration": 1500000,
+      "guid": "plex://show/5d9c0817e98e47001eb0777d",
+      "index": 1,
+      "key": "/library/metadata/375/children",
+      "lastViewedAt": 1797904886,
+      "leafCount": 85,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originalTitle": "Re:\u30bc\u30ed\u304b\u3089\u59cb\u3081\u308b\u7570\u4e16\u754c\u751f\u6d3b",
+      "originallyAvailableAt": "2016-04-03",
+      "ratingKey": "375",
+      "score": "0.33081",
+      "showOrdering": "tvdbAiring",
+      "skipCount": 2,
+      "slug": "re-zero-starting-life-in-another-world-1",
+      "studio": "White Fox",
+      "summary": "After being suddenly transported to another world, Subaru Natsuki and his new female partner are brutally murdered. However, Subaru awakens to a familiar scene, meeting the same girl again. The day begins to mysteriously repeat itself.",
+      "theme": "/library/metadata/375/theme/1797256401",
+      "thumb": "/library/metadata/375/thumb/1797256401",
+      "title": "Re:ZERO -Starting Life in Another World-",
+      "type": "show",
+      "updatedAt": 1797256401,
+      "viewCount": 19,
+      "viewedLeafCount": 85,
+      "year": 2016
+     }
+    ],
+    "context": "",
+    "hubIdentifier": "show",
+    "more": false,
+    "size": 8,
+    "style": "shelf",
+    "title": "Shows",
+    "type": "show"
+   },
+   {
+    "Metadata": [
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "J.J. Abrams"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek",
+        "type": "coverPoster",
+        "url": "/library/metadata/5128/thumb/1792579443"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "background",
+        "url": "/library/metadata/5128/art/1792579443"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "clearLogo",
+        "url": "/library/metadata/5128/clearLogo/1792579443"
+       },
+       {
+        "alt": "Star Trek",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/5128/squareArt/1792579443"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "audioProfile": "dolby truehd + dolby atmos",
+          "container": "mkv",
+          "duration": 7610101,
+          "file": "/media/Movies/Star Trek (2009)/Star Trek (2009).mkv",
+          "id": 12706,
+          "key": "/library/parts/12706/1795317202/file.mkv",
+          "size": 18959412276,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "audioProfile": "dolby truehd + dolby atmos",
+        "bitrate": 19917,
+        "container": "mkv",
+        "duration": 7610101,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 12706,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Chris Pine"
+       },
+       {
+        "tag": "Zachary Quinto"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "0f3149",
+       "bottomRight": "051e35",
+       "topLeft": "0b3148",
+       "topRight": "163a52"
+      },
+      "Writer": [
+       {
+        "tag": "Alex Kurtzman"
+       },
+       {
+        "tag": "Roberto Orci"
+       }
+      ],
+      "addedAt": 1788627486,
+      "art": "/library/metadata/5128/art/1792579443",
+      "audienceRating": 9.1,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG-13",
+      "contentRatingAge": 12,
+      "duration": 7610101,
+      "guid": "plex://movie/5d77683aeb5d26001f1e1cf3",
+      "key": "/library/metadata/5128",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "2009-05-06",
+      "primaryExtraKey": "/library/metadata/5129",
+      "rating": 9.4,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "5128",
+      "score": "0.73091",
+      "slug": "star-trek",
+      "studio": "Paramount Pictures",
+      "summary": "The brash James T. Kirk tries to live up to his father's legacy with Mr. Spock keeping him in check as a vengeful Romulan from the future creates black holes to destroy the Federation one planet at a time.",
+      "tagline": "The future begins.",
+      "thumb": "/library/metadata/5128/thumb/1792579443",
+      "title": "Star Trek",
+      "type": "movie",
+      "updatedAt": 1792579443,
+      "year": 2009
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "Nicholas Meyer"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek II: The Wrath of Khan",
+        "type": "coverPoster",
+        "url": "/library/metadata/1949/thumb/1797086840"
+       },
+       {
+        "alt": "Star Trek II: The Wrath of Khan",
+        "type": "background",
+        "url": "/library/metadata/1949/art/1797086840"
+       },
+       {
+        "alt": "Star Trek II: The Wrath of Khan",
+        "type": "clearLogo",
+        "url": "/library/metadata/1949/clearLogo/1797086840"
+       },
+       {
+        "alt": "Star Trek II: The Wrath of Khan",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/1949/squareArt/1797086840"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 6991561,
+          "file": "/media/Movies/Star Trek II - The Wrath of Khan (1982)/Star Trek II - The Wrath of Khan (1982).mkv",
+          "id": 2641,
+          "key": "/library/parts/2641/1794026336/file.mkv",
+          "size": 12685047262,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "bitrate": 14504,
+        "container": "mkv",
+        "duration": 6991561,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 2641,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       },
+       {
+        "tag": "Ricardo Montalban"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "723716",
+       "bottomRight": "2b2a2a",
+       "topLeft": "4b1f0c",
+       "topRight": "8b481f"
+      },
+      "Writer": [
+       {
+        "tag": "Jack B. Sowards"
+       },
+       {
+        "tag": "Harve Bennett"
+       }
+      ],
+      "addedAt": 1788172041,
+      "art": "/library/metadata/1949/art/1797086840",
+      "audienceRating": 9.0,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG",
+      "contentRatingAge": 10,
+      "duration": 6991561,
+      "guid": "plex://movie/5d7768248a7581001f12bc79",
+      "key": "/library/metadata/1949",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "1982-06-04",
+      "primaryExtraKey": "/library/metadata/1950",
+      "rating": 8.6,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "1949",
+      "score": "0.73090",
+      "slug": "star-trek-ii-the-wrath-of-khan-1982",
+      "studio": "Paramount Pictures",
+      "summary": "With the assistance of the Enterprise crew, Admiral Kirk must stop an old nemesis, Khan Noonien Singh, from using the life-generating Genesis Device as the ultimate weapon.",
+      "tagline": "At the end of the universe lies the beginning of vengeance.",
+      "thumb": "/library/metadata/1949/thumb/1797086840",
+      "title": "Star Trek II: The Wrath of Khan",
+      "type": "movie",
+      "updatedAt": 1797086840,
+      "year": 1982
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "J.J. Abrams"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek Into Darkness",
+        "type": "coverPoster",
+        "url": "/library/metadata/5074/thumb/1797086871"
+       },
+       {
+        "alt": "Star Trek Into Darkness",
+        "type": "background",
+        "url": "/library/metadata/5074/art/1797086871"
+       },
+       {
+        "alt": "Star Trek Into Darkness",
+        "type": "clearLogo",
+        "url": "/library/metadata/5074/clearLogo/1797086871"
+       },
+       {
+        "alt": "Star Trek Into Darkness",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/5074/squareArt/1797086871"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "audioProfile": "dolby truehd + dolby atmos",
+          "container": "mkv",
+          "duration": 7926425,
+          "file": "/media/Movies/Star Trek Into Darkness (2013)/Star Trek Into Darkness (2013).mkv",
+          "id": 14958,
+          "key": "/library/parts/14958/1794030092/file.mkv",
+          "size": 11938205390,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "audioProfile": "dolby truehd + dolby atmos",
+        "bitrate": 12036,
+        "container": "mkv",
+        "duration": 7926425,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 14958,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       },
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 7926428,
+          "file": "/media/Movies/Star Trek Into Darkness (2013)/Star Trek Into Darkness (2013).mkv",
+          "id": 14959,
+          "key": "/library/parts/14959/1789220377/file.mkv",
+          "size": 10115272291,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "bitrate": 10209,
+        "container": "mkv",
+        "duration": 7926428,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 14959,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "John Cho"
+       },
+       {
+        "tag": "Benedict Cumberbatch"
+       },
+       {
+        "tag": "Alice Eve"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "204c66",
+       "bottomRight": "163854",
+       "topLeft": "123142",
+       "topRight": "20667f"
+      },
+      "Writer": [
+       {
+        "tag": "Alex Kurtzman"
+       },
+       {
+        "tag": "Roberto Orci"
+       }
+      ],
+      "addedAt": 1788625293,
+      "art": "/library/metadata/5074/art/1797086871",
+      "audienceRating": 8.9,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG-13",
+      "contentRatingAge": 12,
+      "duration": 7926425,
+      "guid": "plex://movie/5d77689433f255001e85a1c8",
+      "key": "/library/metadata/5074",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "2013-05-09",
+      "primaryExtraKey": "/library/metadata/5075",
+      "rating": 8.4,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "5074",
+      "score": "0.73089",
+      "slug": "star-trek-into-darkness-2013",
+      "studio": "Bad Robot",
+      "summary": "After the crew of the Enterprise find an unstoppable force of terror from within their own organization, Captain Kirk leads a manhunt to a war-zone world to capture a one-man weapon of mass destruction.",
+      "tagline": "Beyond the darkness, lies greatness.",
+      "thumb": "/library/metadata/5074/thumb/1797086871",
+      "title": "Star Trek Into Darkness",
+      "type": "movie",
+      "updatedAt": 1797086871,
+      "year": 2013
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "Nicholas Meyer"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek VI: The Undiscovered Country",
+        "type": "coverPoster",
+        "url": "/library/metadata/2167/thumb/1795789157"
+       },
+       {
+        "alt": "Star Trek VI: The Undiscovered Country",
+        "type": "background",
+        "url": "/library/metadata/2167/art/1795789157"
+       },
+       {
+        "alt": "Star Trek VI: The Undiscovered Country",
+        "type": "clearLogo",
+        "url": "/library/metadata/2167/clearLogo/1795789157"
+       },
+       {
+        "alt": "Star Trek VI: The Undiscovered Country",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/2167/squareArt/1795789157"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 6597619,
+          "file": "/media/Movies/Star Trek VI - The Undiscovered Country (1991)/Star Trek VI - The Undiscovered Country (1991).mkv",
+          "id": 4098,
+          "key": "/library/parts/4098/1788484377/file.mkv",
+          "size": 9236847091,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "bitrate": 11200,
+        "container": "mkv",
+        "duration": 6597619,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 4098,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       },
+       {
+        "tag": "DeForest Kelley"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "23526e",
+       "bottomRight": "711e34",
+       "topLeft": "073536",
+       "topRight": "6e1f1b"
+      },
+      "Writer": [
+       {
+        "tag": "Nicholas Meyer"
+       },
+       {
+        "tag": "Denny Martin Flinn"
+       }
+      ],
+      "addedAt": 1788231312,
+      "art": "/library/metadata/2167/art/1795789157",
+      "audienceRating": 8.4,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG",
+      "contentRatingAge": 10,
+      "duration": 6597619,
+      "guid": "plex://movie/5d77682454c0f0001f301a41",
+      "key": "/library/metadata/2167",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "1991-12-06",
+      "primaryExtraKey": "/library/metadata/2168",
+      "rating": 8.3,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "2167",
+      "score": "0.73084",
+      "slug": "star-trek-vi-the-undiscovered-country-1991",
+      "studio": "Paramount Pictures",
+      "summary": "On the eve of retirement, Kirk and McCoy are charged with assassinating the Klingon High Chancellor and imprisoned. The Enterprise crew must help them escape to thwart a conspiracy aimed at sabotaging the last best hope for peace.",
+      "tagline": "The battle for peace has begun.",
+      "thumb": "/library/metadata/2167/thumb/1795789157",
+      "title": "Star Trek VI: The Undiscovered Country",
+      "type": "movie",
+      "updatedAt": 1795789157,
+      "year": 1991
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "Leonard Nimoy"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Adventure"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek IV: The Voyage Home",
+        "type": "coverPoster",
+        "url": "/library/metadata/1945/thumb/1795789155"
+       },
+       {
+        "alt": "Star Trek IV: The Voyage Home",
+        "type": "background",
+        "url": "/library/metadata/1945/art/1795789155"
+       },
+       {
+        "alt": "Star Trek IV: The Voyage Home",
+        "type": "clearLogo",
+        "url": "/library/metadata/1945/clearLogo/1795789155"
+       },
+       {
+        "alt": "Star Trek IV: The Voyage Home",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/1945/squareArt/1795789155"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 7131181,
+          "file": "/media/Movies/Star Trek IV - The Voyage Home (1986)/Star Trek IV - The Voyage Home (1986).mkv",
+          "id": 2631,
+          "key": "/library/parts/2631/1788468747/file.mkv",
+          "size": 31375284727,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "bitrate": 35188,
+        "container": "mkv",
+        "duration": 7131181,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 2631,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       },
+       {
+        "tag": "DeForest Kelley"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "0d2735",
+       "bottomRight": "2b686f",
+       "topLeft": "12323f",
+       "topRight": "255b63"
+      },
+      "Writer": [
+       {
+        "tag": "Steve Meerson"
+       },
+       {
+        "tag": "Peter Krikes"
+       }
+      ],
+      "addedAt": 1788170752,
+      "art": "/library/metadata/1945/art/1795789155",
+      "audienceRating": 8.1,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "contentRating": "PG",
+      "contentRatingAge": 10,
+      "duration": 7131181,
+      "guid": "plex://movie/5d776824880197001ec901ab",
+      "key": "/library/metadata/1945",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "1986-11-21",
+      "primaryExtraKey": "/library/metadata/1946",
+      "rating": 9.1,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "1945",
+      "score": "0.73081",
+      "slug": "star-trek-iv-the-voyage-home-1986",
+      "studio": "Paramount Pictures",
+      "summary": "To save Earth from an alien probe, Admiral James T. Kirk and his fugitive crew go back in time to San Francisco in 1986 to retrieve the only beings who can communicate with it: humpback whales.",
+      "tagline": "Star date: 1986. How on Earth can they save the future?",
+      "thumb": "/library/metadata/1945/thumb/1795789155",
+      "title": "Star Trek IV: The Voyage Home",
+      "type": "movie",
+      "updatedAt": 1795789155,
+      "year": 1986
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "Leonard Nimoy"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Science Fiction"
+       },
+       {
+        "tag": "Action"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek III: The Search for Spock",
+        "type": "coverPoster",
+        "url": "/library/metadata/4391/thumb/1792579441"
+       },
+       {
+        "alt": "Star Trek III: The Search for Spock",
+        "type": "background",
+        "url": "/library/metadata/4391/art/1792579441"
+       },
+       {
+        "alt": "Star Trek III: The Search for Spock",
+        "type": "clearLogo",
+        "url": "/library/metadata/4391/clearLogo/1792579441"
+       },
+       {
+        "alt": "Star Trek III: The Search for Spock",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/4391/squareArt/1792579441"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 6314121,
+          "file": "/media/Movies/Star Trek III - The Search for Spock (1984)/Star Trek III - The Search for Spock (1984).mkv",
+          "id": 7584,
+          "key": "/library/parts/7584/1795314488/file.mkv",
+          "size": 14198618006,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "bitrate": 17975,
+        "container": "mkv",
+        "duration": 6314121,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 7584,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "DeForest Kelley"
+       },
+       {
+        "tag": "James Doohan"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "16220c",
+       "bottomRight": "4f6631",
+       "topLeft": "040b03",
+       "topRight": "1d2b11"
+      },
+      "Writer": [
+       {
+        "tag": "Harve Bennett"
+       }
+      ],
+      "addedAt": 1788553459,
+      "art": "/library/metadata/4391/art/1792579441",
+      "audienceRating": 7.0,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG",
+      "contentRatingAge": 10,
+      "duration": 6314121,
+      "guid": "plex://movie/5d776824f54112001f5bbdd6",
+      "key": "/library/metadata/4391",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "1984-06-01",
+      "primaryExtraKey": "/library/metadata/4392",
+      "rating": 7.8,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "4391",
+      "score": "0.73070",
+      "slug": "star-trek-iii-the-search-for-spock",
+      "studio": "Paramount Pictures",
+      "summary": "Admiral Kirk and his bridge crew risk their careers stealing the decommissioned U.S.S. Enterprise to return to the restricted Genesis Planet to recover Spock's body.",
+      "tagline": "A dying planet. A fight for life. The search for Spock.",
+      "thumb": "/library/metadata/4391/thumb/1792579441",
+      "title": "Star Trek III: The Search for Spock",
+      "type": "movie",
+      "updatedAt": 1792579441,
+      "year": 1984
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "William Shatner"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Action"
+       },
+       {
+        "tag": "Adventure"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Star Trek V: The Final Frontier",
+        "type": "coverPoster",
+        "url": "/library/metadata/4380/thumb/1797086869"
+       },
+       {
+        "alt": "Star Trek V: The Final Frontier",
+        "type": "background",
+        "url": "/library/metadata/4380/art/1797086869"
+       },
+       {
+        "alt": "Star Trek V: The Final Frontier",
+        "type": "clearLogo",
+        "url": "/library/metadata/4380/clearLogo/1797086869"
+       },
+       {
+        "alt": "Star Trek V: The Final Frontier",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/4380/squareArt/1797086869"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 6392144,
+          "file": "/media/Movies/Star Trek V - The Final Frontier (1989)/Star Trek V - The Final Frontier (1989).mkv",
+          "id": 7573,
+          "key": "/library/parts/7573/1794028765/file.mkv",
+          "size": 12127516648,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "bitrate": 15163,
+        "container": "mkv",
+        "duration": 6392144,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 7573,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "William Shatner"
+       },
+       {
+        "tag": "Leonard Nimoy"
+       },
+       {
+        "tag": "DeForest Kelley"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "894b21",
+       "bottomRight": "6e2236",
+       "topLeft": "073536",
+       "topRight": "6e1f1b"
+      },
+      "Writer": [
+       {
+        "tag": "David Loughery"
+       },
+       {
+        "tag": "Harve Bennett"
+       }
+      ],
+      "addedAt": 1788552016,
+      "art": "/library/metadata/4380/art/1797086869",
+      "audienceRating": 2.5,
+      "audienceRatingImage": "rottentomatoes://image.rating.spilled",
+      "chapterSource": "media",
+      "contentRating": "PG",
+      "contentRatingAge": 10,
+      "duration": 6392144,
+      "guid": "plex://movie/5d7768243c3c2a001fbca85b",
+      "key": "/library/metadata/4380",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originallyAvailableAt": "1989-06-09",
+      "primaryExtraKey": "/library/metadata/4381",
+      "rating": 2.1,
+      "ratingImage": "rottentomatoes://image.rating.rotten",
+      "ratingKey": "4380",
+      "score": "0.73025",
+      "slug": "star-trek-v-the-final-frontier-1989",
+      "studio": "Paramount Pictures",
+      "summary": "Captain Kirk and his crew must deal with Mr. Spock's long-missing half-brother who hijacks the Enterprise for an obsessive search for God at the center of the galaxy.",
+      "tagline": "Adventure and imagination will meet at the final frontier.",
+      "thumb": "/library/metadata/4380/thumb/1797086869",
+      "title": "Star Trek V: The Final Frontier",
+      "type": "movie",
+      "updatedAt": 1797086869,
+      "year": 1989
+     },
+     {
+      "Country": [
+       {
+        "tag": "United States of America"
+       }
+      ],
+      "Director": [
+       {
+        "tag": "Gareth Edwards"
+       }
+      ],
+      "Genre": [
+       {
+        "tag": "Action"
+       },
+       {
+        "tag": "Adventure"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Rogue One: A Star Wars Story",
+        "type": "coverPoster",
+        "url": "/library/metadata/1718/thumb/1791897875"
+       },
+       {
+        "alt": "Rogue One: A Star Wars Story",
+        "type": "background",
+        "url": "/library/metadata/1718/art/1791897875"
+       },
+       {
+        "alt": "Rogue One: A Star Wars Story",
+        "type": "clearLogo",
+        "url": "/library/metadata/1718/clearLogo/1791897875"
+       },
+       {
+        "alt": "Rogue One: A Star Wars Story",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/1718/squareArt/1791897875"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "audioProfile": "dolby truehd + dolby atmos",
+          "container": "mkv",
+          "duration": 8037781,
+          "file": "/media/Movies/Rogue One - A Star Wars Story (2016)/Rogue One - A Star Wars Story (2016).mkv",
+          "id": 2153,
+          "key": "/library/parts/2153/1795469308/file.mkv",
+          "size": 8373821180,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 8,
+        "audioCodec": "opus",
+        "audioProfile": "dolby truehd + dolby atmos",
+        "bitrate": 8325,
+        "container": "mkv",
+        "duration": 8037781,
+        "hasVoiceActivity": true,
+        "height": 2160,
+        "id": 2153,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Felicity Jones"
+       },
+       {
+        "tag": "Diego Luna"
+       },
+       {
+        "tag": "Alan Tudyk"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "2d6480",
+       "bottomRight": "1f4567",
+       "topLeft": "0a0317",
+       "topRight": "081529"
+      },
+      "Writer": [
+       {
+        "tag": "Chris Weitz"
+       },
+       {
+        "tag": "John Knoll"
+       }
+      ],
+      "addedAt": 1788134431,
+      "art": "/library/metadata/1718/art/1791897875",
+      "audienceRating": 8.7,
+      "audienceRatingImage": "rottentomatoes://image.rating.upright",
+      "chapterSource": "media",
+      "contentRating": "PG-13",
+      "contentRatingAge": 11,
+      "duration": 8037781,
+      "guid": "plex://movie/5d776b85594b2b001e6dc647",
+      "key": "/library/metadata/1718",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "loudnessAnalysisVersion": "0.02",
+      "originalTitle": "Rogue One",
+      "originallyAvailableAt": "2016-12-14",
+      "primaryExtraKey": "/library/metadata/1720",
+      "rating": 8.4,
+      "ratingImage": "rottentomatoes://image.rating.ripe",
+      "ratingKey": "1718",
+      "score": "0.33087",
+      "slug": "rogue-one-a-star-wars-story",
+      "studio": "Lucasfilm Ltd.",
+      "summary": "All looks lost for the Rebellion against the Empire as they learn of the existence of a new super weapon, the Death Star. Once a possible weakness in its construction is uncovered, the Rebel Alliance must set out on a desperate mission to steal the plans for the Death Star. The future of the entire galaxy now rests upon its success.",
+      "tagline": "Empires are built on fear. Rebellions are built on hope.",
+      "thumb": "/library/metadata/1718/thumb/1791897875",
+      "title": "Rogue One: A Star Wars Story",
+      "type": "movie",
+      "updatedAt": 1791897875,
+      "year": 2016
+     }
+    ],
+    "context": "",
+    "hubIdentifier": "movie",
+    "more": false,
+    "size": 8,
+    "style": "shelf",
+    "title": "Movies",
+    "type": "movie"
+   },
+   {
+    "Metadata": [
+     {
+      "Image": [
+       {
+        "alt": "Star Studded Christmas Spectacular (2)",
+        "type": "coverPoster",
+        "url": "/library/metadata/5804/thumb/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (2)",
+        "type": "snapshot",
+        "url": "/library/metadata/15541/thumb/1789895207"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (2)",
+        "type": "background",
+        "url": "/library/metadata/5804/art/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (2)",
+        "type": "clearLogo",
+        "url": "/library/metadata/5804/clearLogo/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (2)",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/5804/squareArt/1797086924"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 690344,
+          "file": "/media/TV Shows/Aqua Teen Hunger Force/Season 4/Aqua Teen Hunger Force - S04E04 - Star Studded Xmas Spectacular (2).mkv",
+          "id": 19207,
+          "key": "/library/parts/19207/1791408998/file.mkv",
+          "size": 203250864,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.33,
+        "audioChannels": 2,
+        "audioCodec": "opus",
+        "bitrate": 2355,
+        "container": "mkv",
+        "duration": 690344,
+        "hasVoiceActivity": false,
+        "height": 1080,
+        "id": 19207,
+        "videoCodec": "av1",
+        "videoFrameRate": "NTSC",
+        "videoProfile": "main",
+        "videoResolution": "1080",
+        "width": 1440
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Dana Snyder"
+       },
+       {
+        "tag": "Carey Means"
+       },
+       {
+        "tag": "Dave Willis"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "4e1e45",
+       "bottomRight": "5f295d",
+       "topLeft": "41270e",
+       "topRight": "2d6d36"
+      },
+      "addedAt": 1789895206,
+      "art": "/library/metadata/5804/art/1797086924",
+      "contentRating": "TV-MA",
+      "duration": 690344,
+      "grandparentArt": "/library/metadata/5804/art/1797086924",
+      "grandparentGuid": "plex://show/5d9c080102391c001f57ea12",
+      "grandparentKey": "/library/metadata/5804",
+      "grandparentRatingKey": "5804",
+      "grandparentSlug": "aqua-teen-hunger-force",
+      "grandparentTheme": "/library/metadata/5804/theme/1797086924",
+      "grandparentThumb": "/library/metadata/5804/thumb/1797086924",
+      "grandparentTitle": "Aqua Teen Hunger Force",
+      "guid": "plex://episode/628e8a621d0614ba818ecca5",
+      "index": 4,
+      "key": "/library/metadata/15541",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2005-12-19",
+      "parentGuid": "plex://season/602e5b54c47d69002c8a7bac",
+      "parentIndex": 4,
+      "parentKey": "/library/metadata/14450",
+      "parentRatingKey": "14450",
+      "parentThumb": "/library/metadata/14450/thumb/1789760701",
+      "parentTitle": "Season 4",
+      "ratingKey": "15541",
+      "score": "0.71000",
+      "summary": "Part 2 of the deleted scenes from the Aqua Teen movie, hosted by Master Shake.",
+      "thumb": "/library/metadata/15541/thumb/1789895207",
+      "title": "Star Studded Christmas Spectacular (2)",
+      "type": "episode",
+      "updatedAt": 1789895207,
+      "year": 2005
+     },
+     {
+      "Image": [
+       {
+        "alt": "Star Studded Christmas Spectacular (1)",
+        "type": "coverPoster",
+        "url": "/library/metadata/5804/thumb/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (1)",
+        "type": "snapshot",
+        "url": "/library/metadata/15555/thumb/1789896333"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (1)",
+        "type": "background",
+        "url": "/library/metadata/5804/art/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (1)",
+        "type": "clearLogo",
+        "url": "/library/metadata/5804/clearLogo/1797086924"
+       },
+       {
+        "alt": "Star Studded Christmas Spectacular (1)",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/5804/squareArt/1797086924"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 1395794,
+          "file": "/media/TV Shows/Aqua Teen Hunger Force/Season 4/Aqua Teen Hunger Force - S04E03 - Star Studded Xmas Spectacular (1).mkv",
+          "id": 19233,
+          "key": "/library/parts/19233/1791462430/file.mkv",
+          "size": 198513282,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.33,
+        "audioChannels": 2,
+        "audioCodec": "opus",
+        "bitrate": 1138,
+        "container": "mkv",
+        "duration": 1395794,
+        "hasVoiceActivity": false,
+        "height": 720,
+        "id": 19233,
+        "videoCodec": "av1",
+        "videoFrameRate": "NTSC",
+        "videoProfile": "main",
+        "videoResolution": "720",
+        "width": 960
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Dana Snyder"
+       },
+       {
+        "tag": "Carey Means"
+       },
+       {
+        "tag": "Dave Willis"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "4d1d42",
+       "bottomRight": "60295d",
+       "topLeft": "402808",
+       "topRight": "216f2e"
+      },
+      "Writer": [
+       {
+        "tag": "Matt Maiellaro"
+       },
+       {
+        "tag": "Dave Willis"
+       }
+      ],
+      "addedAt": 1789896333,
+      "art": "/library/metadata/5804/art/1797086924",
+      "contentRating": "TV-MA",
+      "duration": 1395794,
+      "grandparentArt": "/library/metadata/5804/art/1797086924",
+      "grandparentGuid": "plex://show/5d9c080102391c001f57ea12",
+      "grandparentKey": "/library/metadata/5804",
+      "grandparentRatingKey": "5804",
+      "grandparentSlug": "aqua-teen-hunger-force",
+      "grandparentTheme": "/library/metadata/5804/theme/1797086924",
+      "grandparentThumb": "/library/metadata/5804/thumb/1797086924",
+      "grandparentTitle": "Aqua Teen Hunger Force",
+      "guid": "plex://episode/5d9c0cc3e264b7001fc6aa64",
+      "index": 3,
+      "key": "/library/metadata/15555",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2005-12-18",
+      "parentGuid": "plex://season/602e5b54c47d69002c8a7bac",
+      "parentIndex": 4,
+      "parentKey": "/library/metadata/14450",
+      "parentRatingKey": "14450",
+      "parentThumb": "/library/metadata/14450/thumb/1789760701",
+      "parentTitle": "Season 4",
+      "ratingKey": "15555",
+      "score": "0.71000",
+      "summary": "Master Shake reviews deleted scenes from the upcoming Aqua Teen movie.",
+      "thumb": "/library/metadata/15555/thumb/1789896333",
+      "title": "Star Studded Christmas Spectacular (1)",
+      "type": "episode",
+      "updatedAt": 1789896333,
+      "year": 2005
+     },
+     {
+      "Director": [
+       {
+        "tag": "Chris Long"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "START",
+        "type": "coverPoster",
+        "url": "/library/metadata/8368/thumb/1797086983"
+       },
+       {
+        "alt": "START",
+        "type": "snapshot",
+        "url": "/library/metadata/15162/thumb/1789816248"
+       },
+       {
+        "alt": "START",
+        "type": "background",
+        "url": "/library/metadata/8368/art/1797086983"
+       },
+       {
+        "alt": "START",
+        "type": "clearLogo",
+        "url": "/library/metadata/8368/clearLogo/1797086983"
+       },
+       {
+        "alt": "START",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/8368/squareArt/1797086983"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 4146808,
+          "file": "/media/TV Shows/The Americans (2013)/Season 6/The Americans (2013) - S06E10 - START.mkv",
+          "id": 18781,
+          "key": "/library/parts/18781/1789991652/file.mkv",
+          "size": 4710418595,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "bitrate": 9087,
+        "container": "mkv",
+        "duration": 4146808,
+        "hasVoiceActivity": false,
+        "height": 2160,
+        "id": 18781,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Keri Russell"
+       },
+       {
+        "tag": "Matthew Rhys"
+       },
+       {
+        "tag": "Holly Taylor"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "254171",
+       "bottomRight": "3c599d",
+       "topLeft": "0b2640",
+       "topRight": "08152b"
+      },
+      "Writer": [
+       {
+        "tag": "Joel Fields"
+       },
+       {
+        "tag": "Joe Weisberg"
+       }
+      ],
+      "addedAt": 1789816246,
+      "art": "/library/metadata/8368/art/1797086983",
+      "audienceRating": 9.4,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "contentRating": "TV-MA",
+      "duration": 4146808,
+      "grandparentArt": "/library/metadata/8368/art/1797086983",
+      "grandparentGuid": "plex://show/5d9c0869e98e47001eb0ee17",
+      "grandparentKey": "/library/metadata/8368",
+      "grandparentRatingKey": "8368",
+      "grandparentSlug": "the-americans-2013",
+      "grandparentTheme": "/library/metadata/8368/theme/1797086983",
+      "grandparentThumb": "/library/metadata/8368/thumb/1797086983",
+      "grandparentTitle": "The Americans (2013)",
+      "guid": "plex://episode/5fbd7f460f5e7b002d3ae40f",
+      "index": 10,
+      "key": "/library/metadata/15162",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2018-05-30",
+      "parentGuid": "plex://season/602e675466dfdb002c0a0608",
+      "parentIndex": 6,
+      "parentKey": "/library/metadata/14355",
+      "parentRatingKey": "14355",
+      "parentThumb": "/library/metadata/14355/thumb/1789751863",
+      "parentTitle": "Season 6",
+      "ratingKey": "15162",
+      "score": "0.51094",
+      "summary": "The Jennings face a choice that will change their lives forever.",
+      "thumb": "/library/metadata/15162/thumb/1789816248",
+      "title": "START",
+      "type": "episode",
+      "updatedAt": 1789816248,
+      "year": 2018
+     },
+     {
+      "Director": [
+       {
+        "tag": "Kristen Reidel"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Starting Over",
+        "type": "coverPoster",
+        "url": "/library/metadata/3208/thumb/1797256454"
+       },
+       {
+        "alt": "Starting Over",
+        "type": "snapshot",
+        "url": "/library/metadata/17098/thumb/1791622941"
+       },
+       {
+        "alt": "Starting Over",
+        "type": "background",
+        "url": "/library/metadata/3208/art/1797256454"
+       },
+       {
+        "alt": "Starting Over",
+        "type": "clearLogo",
+        "url": "/library/metadata/3208/clearLogo/1797256454"
+       },
+       {
+        "alt": "Starting Over",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/3208/squareArt/1797256454"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 2661064,
+          "file": "/media/TV Shows/9-1-1/Season 5/9-1-1 - S05E18 - Starting Over.mkv",
+          "id": 20942,
+          "key": "/library/parts/20942/1790830266/file.mkv",
+          "size": 1584848228,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "bitrate": 4765,
+        "container": "mkv",
+        "duration": 2661064,
+        "hasVoiceActivity": false,
+        "height": 1080,
+        "id": 20942,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "1080",
+        "width": 1920
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Angela Bassett"
+       },
+       {
+        "tag": "Peter Krause"
+       },
+       {
+        "tag": "Jennifer Love Hewitt"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "6f2e2e",
+       "bottomRight": "ac192e",
+       "topLeft": "142345",
+       "topRight": "752f39"
+      },
+      "Writer": [
+       {
+        "tag": "Kristen Reidel"
+       }
+      ],
+      "addedAt": 1790423845,
+      "art": "/library/metadata/3208/art/1797256454",
+      "audienceRating": 8.0,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "contentRating": "TV-14",
+      "duration": 2661064,
+      "grandparentArt": "/library/metadata/3208/art/1797256454",
+      "grandparentGuid": "plex://show/5d9c08e9705e7a001e6e645b",
+      "grandparentKey": "/library/metadata/3208",
+      "grandparentRatingKey": "3208",
+      "grandparentSlug": "9-1-1",
+      "grandparentTheme": "/library/metadata/3208/theme/1797256454",
+      "grandparentThumb": "/library/metadata/3208/thumb/1797256454",
+      "grandparentTitle": "9-1-1",
+      "guid": "plex://episode/6238d3c9cfbda806bfea366b",
+      "index": 18,
+      "key": "/library/metadata/17098",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2022-05-16",
+      "parentGuid": "plex://season/60f1af5fd30f3d002d065886",
+      "parentIndex": 5,
+      "parentKey": "/library/metadata/13102",
+      "parentRatingKey": "13102",
+      "parentThumb": "/library/metadata/13102/thumb/1789510259",
+      "parentTitle": "Season 5",
+      "ratingKey": "17098",
+      "score": "0.51080",
+      "summary": "Another day in the life of the 118, as its members race to rescue a cliffside wellness retreat guru after his followers turn on him. Then, they respond to an emergency call at an upscale hair salon. Meanwhile, Maddie contemplates returning to work, Eddie and May make decisions on their future, as do Buck and Taylor, and the 118 gathers for a surprise wedding.",
+      "thumb": "/library/metadata/17098/thumb/1791622941",
+      "title": "Starting Over",
+      "type": "episode",
+      "updatedAt": 1791622941,
+      "year": 2022
+     },
+     {
+      "Director": [
+       {
+        "tag": "Minkie Spiro"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "The Stars Our Destination",
+        "type": "coverPoster",
+        "url": "/library/metadata/14310/thumb/1797260054"
+       },
+       {
+        "alt": "The Stars Our Destination",
+        "type": "snapshot",
+        "url": "/library/metadata/16354/thumb/1790846689"
+       },
+       {
+        "alt": "The Stars Our Destination",
+        "type": "background",
+        "url": "/library/metadata/14310/art/1797260054"
+       },
+       {
+        "alt": "The Stars Our Destination",
+        "type": "clearLogo",
+        "url": "/library/metadata/14310/clearLogo/1797260054"
+       },
+       {
+        "alt": "The Stars Our Destination",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/14310/squareArt/1797260054"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "audioProfile": "dolby digital plus + dolby atmos",
+          "container": "mkv",
+          "duration": 2909048,
+          "file": "/media/TV Shows/3 Body Problem/Season 1/3 Body Problem - S01E06 - The Stars Our Destination.mkv",
+          "id": 20174,
+          "key": "/library/parts/20174/1790673568/file.mkv",
+          "size": 1611884596,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "audioProfile": "dolby digital plus + dolby atmos",
+        "bitrate": 4433,
+        "container": "mkv",
+        "duration": 2909048,
+        "hasVoiceActivity": false,
+        "height": 2160,
+        "id": 20174,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "4k",
+        "width": 3840
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Jovan Adepo"
+       },
+       {
+        "tag": "Rosalind Chao"
+       },
+       {
+        "tag": "Liam Cunningham"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "212325",
+       "bottomRight": "123244",
+       "topLeft": "0d3148",
+       "topRight": "2f628b"
+      },
+      "Writer": [
+       {
+        "tag": "Alexander Woo"
+       }
+      ],
+      "addedAt": 1790093830,
+      "art": "/library/metadata/14310/art/1797260054",
+      "audienceRating": 6.9,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "chapterSource": "media",
+      "contentRating": "TV-MA",
+      "duration": 2909048,
+      "grandparentArt": "/library/metadata/14310/art/1797260054",
+      "grandparentGuid": "plex://show/5f57bdaf782ab300435487d0",
+      "grandparentKey": "/library/metadata/14310",
+      "grandparentRatingKey": "14310",
+      "grandparentSlug": "3-body-problem",
+      "grandparentTheme": "/library/metadata/14310/theme/1797260054",
+      "grandparentThumb": "/library/metadata/14310/thumb/1797260054",
+      "grandparentTitle": "3 Body Problem",
+      "guid": "plex://episode/659971ba4ea61897884dd69f",
+      "index": 6,
+      "key": "/library/metadata/16354",
+      "lastViewedAt": 1787281931,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2024-03-21",
+      "parentGuid": "plex://season/602e7c5ade471d002d0841f4",
+      "parentIndex": 1,
+      "parentKey": "/library/metadata/14311",
+      "parentRatingKey": "14311",
+      "parentThumb": "/library/metadata/14311/thumb/1789716819",
+      "parentTitle": "Season 1",
+      "ratingKey": "16354",
+      "score": "0.51069",
+      "summary": "With the world in a state of panic following a momentous declaration, Wade gathers the world's greatest minds to prepare a defense plan.",
+      "thumb": "/library/metadata/16354/thumb/1790846689",
+      "title": "The Stars Our Destination",
+      "titleSort": "Stars Our Destination",
+      "type": "episode",
+      "updatedAt": 1790846689,
+      "viewCount": 1,
+      "year": 2024
+     },
+     {
+      "Director": [
+       {
+        "tag": "Adam Reed"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Movie Star",
+        "type": "coverPoster",
+        "url": "/library/metadata/6287/thumb/1797086937"
+       },
+       {
+        "alt": "Movie Star",
+        "type": "snapshot",
+        "url": "/library/metadata/17492/thumb/1791105652"
+       },
+       {
+        "alt": "Movie Star",
+        "type": "background",
+        "url": "/library/metadata/6287/art/1797086937"
+       },
+       {
+        "alt": "Movie Star",
+        "type": "clearLogo",
+        "url": "/library/metadata/6287/clearLogo/1797086937"
+       },
+       {
+        "alt": "Movie Star",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/6287/squareArt/1797086937"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "audioProfile": "ma",
+          "container": "mkv",
+          "duration": 1214400,
+          "file": "/media/TV Shows/Archer (2009)/Season 2/Archer (2009) - S02E07 - Movie Star.mkv",
+          "id": 21365,
+          "key": "/library/parts/21365/1792748707/file.mkv",
+          "size": 305994980,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "audioProfile": "ma",
+        "bitrate": 2011,
+        "container": "mkv",
+        "duration": 1214400,
+        "hasVoiceActivity": false,
+        "height": 1080,
+        "id": 21365,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "1080",
+        "width": 1920
+       }
+      ],
+      "Role": [
+       {
+        "tag": "H. Jon Benjamin"
+       },
+       {
+        "tag": "Judy Greer"
+       },
+       {
+        "tag": "Amber Nash"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "532b18",
+       "bottomRight": "873d7c",
+       "topLeft": "3a1611",
+       "topRight": "1c2224"
+      },
+      "Writer": [
+       {
+        "tag": "Adam Reed"
+       }
+      ],
+      "addedAt": 1791037272,
+      "art": "/library/metadata/6287/art/1797086937",
+      "audienceRating": 8.0,
+      "audienceRatingImage": "themoviedb://image.rating",
+      "chapterSource": "media",
+      "contentRating": "TV-MA",
+      "duration": 1214400,
+      "grandparentArt": "/library/metadata/6287/art/1797086937",
+      "grandparentGuid": "plex://show/5d9c086dba6eb9001fba3bd5",
+      "grandparentKey": "/library/metadata/6287",
+      "grandparentRatingKey": "6287",
+      "grandparentSlug": "archer-2009",
+      "grandparentTheme": "/library/metadata/6287/theme/1797086937",
+      "grandparentThumb": "/library/metadata/6287/thumb/1797086937",
+      "grandparentTitle": "Archer (2009)",
+      "guid": "plex://episode/5d9c12b902391c001f5fa35f",
+      "index": 7,
+      "key": "/library/metadata/17492",
+      "lastViewedAt": 1787281935,
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2011-03-10",
+      "parentGuid": "plex://season/602e681833eb76002d61a335",
+      "parentIndex": 2,
+      "parentKey": "/library/metadata/14376",
+      "parentRatingKey": "14376",
+      "parentThumb": "/library/metadata/14376/thumb/1789755071",
+      "parentTitle": "Season 2",
+      "ratingKey": "17492",
+      "score": "0.31080",
+      "summary": "On Malory's orders, Lana helps Hollywood star Rona Thorne (voice of Rachael Harris) research her role in a spy thriller while Malory writes a role for herself in the movie (with Cyril's reluctant assistance). Meanwhile, Pam steals Rona's diary.",
+      "thumb": "/library/metadata/17492/thumb/1791105652",
+      "title": "Movie Star",
+      "type": "episode",
+      "updatedAt": 1791105652,
+      "viewCount": 1,
+      "year": 2011
+     },
+     {
+      "Director": [
+       {
+        "tag": "Atsuko Kase"
+       }
+      ],
+      "Image": [
+       {
+        "alt": "Shooting Star",
+        "type": "coverPoster",
+        "url": "/library/metadata/19522/thumb/1795610076"
+       },
+       {
+        "alt": "Shooting Star",
+        "type": "snapshot",
+        "url": "/library/metadata/19574/thumb/1795778896"
+       },
+       {
+        "alt": "Shooting Star",
+        "type": "background",
+        "url": "/library/metadata/19522/art/1795610076"
+       },
+       {
+        "alt": "Shooting Star",
+        "type": "clearLogo",
+        "url": "/library/metadata/19522/clearLogo/1795610076"
+       },
+       {
+        "alt": "Shooting Star",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/19522/squareArt/1795610076"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 1447460,
+          "file": "/media/TV Shows/Armored Trooper VOTOMS/Season 1/Armored Trooper VOTOMS - S01E52 - Shooting Star.mkv",
+          "id": 25542,
+          "indexes": "sd",
+          "key": "/library/parts/25542/1796211501/file.mkv",
+          "size": 664395628,
+          "videoProfile": "main"
+         }
+        ],
+        "aspectRatio": 1.33,
+        "audioChannels": 2,
+        "audioCodec": "opus",
+        "bitrate": 3665,
+        "container": "mkv",
+        "duration": 1447460,
+        "hasVoiceActivity": false,
+        "height": 1080,
+        "id": 25542,
+        "videoCodec": "av1",
+        "videoFrameRate": "24p",
+        "videoProfile": "main",
+        "videoResolution": "1080",
+        "width": 1440
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Hozumi Goda"
+       },
+       {
+        "tag": "Kazuko Yanaga"
+       },
+       {
+        "tag": "Banjo Ginga"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "516630",
+       "bottomRight": "496835",
+       "topLeft": "233316",
+       "topRight": "864e16"
+      },
+      "Writer": [
+       {
+        "tag": "Hajime Yatate"
+       }
+      ],
+      "addedAt": 1795617523,
+      "art": "/library/metadata/19522/art/1795610076",
+      "chapterSource": "media",
+      "contentRating": "TV-MA",
+      "duration": 1447460,
+      "grandparentArt": "/library/metadata/19522/art/1795610076",
+      "grandparentGuid": "plex://show/5d9c086aec357c001f9ac607",
+      "grandparentKey": "/library/metadata/19522",
+      "grandparentRatingKey": "19522",
+      "grandparentSlug": "armored-trooper-votoms",
+      "grandparentTheme": "/library/metadata/19522/theme/1795610076",
+      "grandparentThumb": "/library/metadata/19522/thumb/1795610076",
+      "grandparentTitle": "Armored Trooper VOTOMS",
+      "guid": "plex://episode/5d9c123d2df347001e419b57",
+      "index": 52,
+      "key": "/library/metadata/19574",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originalTitle": "\u6d41\u661f",
+      "originallyAvailableAt": "1984-03-23",
+      "parentGuid": "plex://season/602e67731d3358002c4116bb",
+      "parentIndex": 1,
+      "parentKey": "/library/metadata/19523",
+      "parentRatingKey": "19523",
+      "parentThumb": "/library/metadata/19523/thumb/1795610077",
+      "parentTitle": "Season 1",
+      "ratingKey": "19574",
+      "score": "0.31000",
+      "summary": "The road was long and hard-fought but in the end, a choice will be made. That choice will determine the fate of the entire galaxy.",
+      "thumb": "/library/metadata/19574/thumb/1795778896",
+      "title": "Shooting Star",
+      "type": "episode",
+      "updatedAt": 1795778896,
+      "year": 1984
+     },
+     {
+      "Image": [
+       {
+        "alt": "2-And-A-Half Star Wars out of Five",
+        "type": "coverPoster",
+        "url": "/library/metadata/5804/thumb/1797086924"
+       },
+       {
+        "alt": "2-And-A-Half Star Wars out of Five",
+        "type": "snapshot",
+        "url": "/library/metadata/6856/thumb/1789562756"
+       },
+       {
+        "alt": "2-And-A-Half Star Wars out of Five",
+        "type": "background",
+        "url": "/library/metadata/5804/art/1797086924"
+       },
+       {
+        "alt": "2-And-A-Half Star Wars out of Five",
+        "type": "clearLogo",
+        "url": "/library/metadata/5804/clearLogo/1797086924"
+       },
+       {
+        "alt": "2-And-A-Half Star Wars out of Five",
+        "type": "backgroundSquare",
+        "url": "/library/metadata/5804/squareArt/1797086924"
+       }
+      ],
+      "Media": [
+       {
+        "Part": [
+         {
+          "container": "mkv",
+          "duration": 696502,
+          "file": "/media/TV Shows/Aqua Teen Hunger Force/Season 6/Aqua Teen Hunger Force - S06E07 - 2-And-A-Half Star Wars Out of Five.mkv",
+          "id": 10149,
+          "key": "/library/parts/10149/1791602056/file.mkv",
+          "size": 177760124,
+          "videoProfile": "main 10"
+         }
+        ],
+        "aspectRatio": 1.78,
+        "audioChannels": 6,
+        "audioCodec": "opus",
+        "bitrate": 2037,
+        "container": "mkv",
+        "duration": 696502,
+        "hasVoiceActivity": false,
+        "height": 1080,
+        "id": 10149,
+        "videoCodec": "hevc",
+        "videoFrameRate": "NTSC",
+        "videoProfile": "main 10",
+        "videoResolution": "1080",
+        "width": 1920
+       }
+      ],
+      "Role": [
+       {
+        "tag": "Dana Snyder"
+       },
+       {
+        "tag": "Carey Means"
+       },
+       {
+        "tag": "Dave Willis"
+       }
+      ],
+      "UltraBlurColors": {
+       "bottomLeft": "684721",
+       "bottomRight": "59461e",
+       "topLeft": "3b1404",
+       "topRight": "362106"
+      },
+      "Writer": [
+       {
+        "tag": "Matt Maiellaro"
+       },
+       {
+        "tag": "Dave Willis"
+       }
+      ],
+      "addedAt": 1788747475,
+      "art": "/library/metadata/5804/art/1797086924",
+      "contentRating": "TV-MA",
+      "duration": 696502,
+      "grandparentArt": "/library/metadata/5804/art/1797086924",
+      "grandparentGuid": "plex://show/5d9c080102391c001f57ea12",
+      "grandparentKey": "/library/metadata/5804",
+      "grandparentRatingKey": "5804",
+      "grandparentSlug": "aqua-teen-hunger-force",
+      "grandparentTheme": "/library/metadata/5804/theme/1797086924",
+      "grandparentThumb": "/library/metadata/5804/thumb/1797086924",
+      "grandparentTitle": "Aqua Teen Hunger Force",
+      "guid": "plex://episode/5d9c0cc32192ba001f33a05c",
+      "index": 7,
+      "key": "/library/metadata/6856",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "originallyAvailableAt": "2009-05-10",
+      "parentGuid": "plex://season/602e5b56c47d69002c8a7bc5",
+      "parentIndex": 6,
+      "parentKey": "/library/metadata/6849",
+      "parentRatingKey": "6849",
+      "parentThumb": "/library/metadata/6849/thumb/1788747460",
+      "parentTitle": "Season 6",
+      "ratingKey": "6856",
+      "score": "0.31000",
+      "summary": "A Pink Man tries to blow up the moon. Features a full-fledged orchestral score.",
+      "thumb": "/library/metadata/6856/thumb/1789562756",
+      "title": "2-And-A-Half Star Wars out of Five",
+      "type": "episode",
+      "updatedAt": 1789562756,
+      "year": 2009
+     }
+    ],
+    "context": "",
+    "hubIdentifier": "episode",
+    "more": false,
+    "size": 8,
+    "style": "shelf",
+    "title": "Episodes",
+    "type": "episode"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "artist",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Artists",
+    "type": "artist"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "album",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Albums",
+    "type": "album"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "track",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Tracks",
+    "type": "track"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "collection",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Collections",
+    "type": "collection"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "photoalbum",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Photo Albums",
+    "type": "photoalbum"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "autotag",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Automatic Tags",
+    "type": "autotag"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "photo",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Photos",
+    "type": "photo"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "tag",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Tags",
+    "type": "tag"
+   },
+   {
+    "Directory": [
+     {
+      "count": 2,
+      "filter": "actor=25138",
+      "id": 25138,
+      "key": "/library/sections/1/all?actor=25138",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Mike Starr",
+      "tagKey": "5d7768265af944001f1f6653",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/e/people/e53a5eaf0f08177d041a236fd41f1b62.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 2,
+      "filter": "actor=12858",
+      "id": 12858,
+      "key": "/library/sections/1/all?actor=12858",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Drew Starkey",
+      "tagKey": "5d776d329ab544002151c7c1",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/d/people/daf9bab55165d79ce2326c68616197ac.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 1,
+      "filter": "actor=127640",
+      "id": 127640,
+      "key": "/library/sections/1/all?actor=127640",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Craig Stark",
+      "tagKey": "5d77685ee6d55c0020411b81",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/6/people/6abe78de94da9f5c2c2c140ad72b716f.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 1,
+      "filter": "actor=46067",
+      "id": 46067,
+      "key": "/library/sections/1/all?actor=46067",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Beau Starr",
+      "tagKey": "5d7768282ec6b5001f6ba5e9",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/d/people/dab11f4e4c17ffd2e48f1eccac7638cd.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 1,
+      "filter": "actor=21943",
+      "id": 21943,
+      "key": "/library/sections/1/all?actor=21943",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Irina Starshenbaum",
+      "tagKey": "5d776c4bad5437001f7b9cf3",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/c/people/c6caa8fcd3c79ac958cf4c0cca4e5aa7.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 1,
+      "filter": "actor=20270",
+      "id": 20270,
+      "key": "/library/sections/1/all?actor=20270",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Ringo Starr",
+      "tagKey": "5d77682854c0f0001f301f4f",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/7/people/7bc2c23cbd22339d4f1b43d14c42ef6e.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 1,
+      "filter": "actor=14329",
+      "id": 14329,
+      "key": "/library/sections/1/all?actor=14329",
+      "librarySectionID": 1,
+      "librarySectionKey": "/library/sections/1",
+      "librarySectionTitle": "Movies",
+      "librarySectionType": 1,
+      "reason": "section",
+      "reasonID": 1,
+      "reasonTitle": "Movies",
+      "score": "0.32000",
+      "tag": "Teagan Stark",
+      "tagKey": "6045db850ef9dc002d317890",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/6/people/646223413089d1cd16e300974e9bcbff.jpg",
+      "type": "tag"
+     },
+     {
+      "count": 82,
+      "filter": "actor=24447",
+      "id": 24447,
+      "key": "/library/sections/2/all?actor=24447",
+      "librarySectionID": 2,
+      "librarySectionKey": "/library/sections/2",
+      "librarySectionTitle": "TV Shows",
+      "librarySectionType": 2,
+      "reason": "section",
+      "reasonID": 2,
+      "reasonTitle": "TV Shows",
+      "score": "0.32000",
+      "tag": "Antony Starr",
+      "tagKey": "5d776837880197001ec93ab0",
+      "tagType": 6,
+      "thumb": "https://metadata-static.plex.tv/a/people/aa2e65956be95d0476d6c8ddae09ac44.jpg",
+      "type": "tag"
+     }
+    ],
+    "context": "",
+    "hubIdentifier": "actor",
+    "more": false,
+    "size": 8,
+    "style": "shelf",
+    "title": "Actors",
+    "type": "actor"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "director",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Directors",
+    "type": "director"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "genre",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Genres",
+    "type": "genre"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "playlist",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Playlists",
+    "type": "playlist"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "shared",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Shared",
+    "type": "shared"
+   },
+   {
+    "context": "",
+    "hubIdentifier": "place",
+    "more": false,
+    "size": 0,
+    "style": "shelf",
+    "title": "Places",
+    "type": "place"
+   }
+  ],
+  "size": 17
+ }
+}

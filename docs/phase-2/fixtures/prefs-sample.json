@@ -1,0 +1,10 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "Setting": [
+      {"id": "LibraryVideoPlayedThreshold", "value": 95},
+      {"id": "LibraryVideoPlayedAtBehaviour", "value": 3},
+      {"id": "OnDeckWindow", "value": 16}
+    ]
+  }
+}

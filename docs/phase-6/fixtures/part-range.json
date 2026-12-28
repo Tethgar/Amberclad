@@ -1,0 +1,20 @@
+{
+  "acceptRanges" : "bytes",
+  "concatSHA256" : "c944f185b81e5ec2d82b40bc50788a963bcbd163bdf24e81844f98875cb4eb75",
+  "container" : "mkv",
+  "contentRange" : "bytes 0-0\/1533410819",
+  "contentRangeTotalMatchesPartSize" : true,
+  "etag" : "\"387aaf77affe2f7451aed9c3f7d199d3cbdd2c51\"",
+  "headerOnlyBearerAccepted" : true,
+  "mediaIndex" : 0,
+  "partIndex" : 0,
+  "partKey" : "\/library\/parts\/3491\/1788676912\/file.mkv",
+  "partSize" : 1533410819,
+  "probeRange" : "bytes=0-0",
+  "probeStatus" : 206,
+  "ratingKey" : "1142",
+  "receivedBytes" : 1,
+  "singleRangeSHA256" : "c944f185b81e5ec2d82b40bc50788a963bcbd163bdf24e81844f98875cb4eb75",
+  "statusIs206" : true,
+  "twoRangeSHAConsistent" : true
+}

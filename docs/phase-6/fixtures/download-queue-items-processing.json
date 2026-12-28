@@ -1,0 +1,49 @@
+{
+  "MediaContainer" : {
+    "DownloadQueueItem" : [
+      {
+        "DecisionResult" : {
+          "directPlayDecisionCode" : 3000,
+          "directPlayDecisionText" : "App cannot direct play this item. No direct play video profile exists for protocol http, with container mkv, and video codec av1.",
+          "generalDecisionCode" : 1001,
+          "generalDecisionText" : "Direct play not available; Conversion OK.",
+          "transcodeDecisionCode" : 1001,
+          "transcodeDecisionText" : "Direct play not available; Conversion OK."
+        },
+        "id" : 3,
+        "key" : "\/library\/metadata\/1142",
+        "queueId" : 1,
+        "status" : "processing",
+        "TranscodeSession" : {
+          "audioChannels" : 6,
+          "audioCodec" : "aac",
+          "audioDecision" : "transcode",
+          "complete" : false,
+          "container" : "mp4",
+          "context" : "static",
+          "duration" : 2573627,
+          "error" : false,
+          "key" : "\/transcode\/sessions\/<redacted-session-id>",
+          "offlineTranscode" : false,
+          "progress" : 3.7000000476837158,
+          "protocol" : "http",
+          "remaining" : 428,
+          "size" : 150994992,
+          "sourceAudioCodec" : "opus",
+          "sourceVideoCodec" : "av1",
+          "speed" : 6.0999999046325684,
+          "throttled" : false,
+          "transcodeHwDecoding" : "vaapi",
+          "transcodeHwDecodingTitle" : "Intel (VA API)",
+          "transcodeHwEncoding" : "vaapi",
+          "transcodeHwEncodingTitle" : "Intel (VA API)",
+          "transcodeHwFullPipeline" : true,
+          "transcodeHwRequested" : true,
+          "videoCodec" : "h264",
+          "videoDecision" : "transcode"
+        }
+      }
+    ],
+    "size" : 1
+  }
+}
