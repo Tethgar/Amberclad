@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Amberclad/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png?v=4" alt="Amberclad" width="112">
+  <img src="Amberclad/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png?v=5" alt="Amberclad" width="112">
 </p>
 
 <h1 align="center">Amberclad</h1>
