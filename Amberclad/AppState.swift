@@ -551,6 +551,11 @@ final class AppState {
         didSet { defaults.set(sidebarIconsOnly, forKey: Self.sidebarKey) }
     }
 
+    /// Width occupied by the floating Liquid Glass sidebar overlay (80 pt
+    /// icons-only rail or 204 pt expanded). Home shelves scroll underneath it;
+    /// other routes are inset by this width.
+    var sidebarWidth: CGFloat { sidebarIconsOnly ? 80 : 204 }
+
     var appearanceMode: AppearanceMode {
         didSet { defaults.set(appearanceMode.rawValue, forKey: Self.appearanceKey) }
     }

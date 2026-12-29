@@ -169,12 +169,15 @@ struct RootView: View {
         case .failed(let message):
             ConnectionFailureView(message: message)
         case .ready:
-            HStack(spacing: 0) {
-                if !app.isPlayerOnTop {
-                    SidebarView()
-                }
+            // Content fills the window; the Liquid Glass sidebar floats above
+            // it so Home's horizontal shelves scroll behind the glass.
+            ZStack(alignment: .topLeading) {
                 ContentArea()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if !app.isPlayerOnTop {
+                    SidebarView()
+                        .zIndex(10)
+                }
             }
         }
     }
@@ -247,5 +250,8 @@ struct ContentArea: View {
             }
         }
         .animation(.easeOut(duration: 0.18), value: app.routeStack.count)
+        // Home shelves run full-bleed behind the floating sidebar; every other
+        // route, and the full-window player stage, starts past the rail.
+        .padding(.leading, app.currentRoute == .home || app.isPlayerOnTop ? 0 : app.sidebarWidth)
     }
 }

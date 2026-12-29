@@ -150,12 +150,10 @@ private func glassMaterial(tint: Color?, interactive: Bool) -> Glass {
     return glass
 }
 
-/// Overlays persistent soft fades at both edges of a full-bleed horizontal
-/// shelf viewport (user decision 2026-12-28): the trailing fade is always
-/// visible so content dissolves into the window edge instead of ending at a
-/// hard black bar. The shelf's content carries a 28 pt leading/trailing inset
-/// equal to the fade width, so the leading fade sits over empty gutter at rest
-/// and only becomes visible once the row is scrolled to the right.
+/// Softens a full-bleed horizontal shelf viewport with a persistent trailing
+/// fade (user decision 2026-12-28): content dissolves into the window edge
+/// instead of ending at a hard black bar. There is no leading fade — Home
+/// shelves extend underneath the floating Liquid Glass sidebar instead.
 private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
     let fadeWidth: CGFloat
 
@@ -167,8 +165,7 @@ private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
                     let fraction = min(0.45, max(0, fadeWidth / width))
                     LinearGradient(
                         stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .black, location: fraction),
+                            .init(color: .black, location: 0),
                             .init(color: .black, location: 1 - fraction),
                             .init(color: .clear, location: 1),
                         ],
@@ -182,8 +179,8 @@ private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
 }
 
 extension View {
-    /// Softens a full-bleed horizontally scrolling shelf at its leading and
-    /// trailing edges with persistent edge fades.
+    /// Softens a full-bleed horizontally scrolling shelf at its trailing edge
+    /// with a persistent edge fade.
     func softHorizontalScrollEdges(fadeWidth: CGFloat = SoftScrollEdges.defaultFadeWidth) -> some View {
         modifier(SoftHorizontalScrollEdgesModifier(fadeWidth: fadeWidth))
     }

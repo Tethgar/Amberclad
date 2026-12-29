@@ -1047,6 +1047,8 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 | Player motion | Measured frame/corner interpolation with spring solver; inline corners 14 pt; theater bottom radius 17 pt; Reduce Motion collapses programmatic transitions to instant state changes while gesture tracking stays direct | Inline ↔ mini ↔ theater ↔ full-screen |
 
 > **Addendum (2026-12-28):** Home shelf rows are now full-bleed to the window edges with persistent 28 pt soft edge fades on a static mask (not `onScrollGeometryChange`): the trailing fade is always visible, and the leading fade sits over the 28 pt content gutter so it appears only when the row is scrolled right. This supersedes the "Soft scroll edges" row above for Home shelves.
+>
+> **Addendum 2 (2026-12-28):** The shelf leading fade is removed. The left sidebar is now a near-black within-window Liquid Glass panel (`NSVisualEffectView` `.hudWindow`, fixed `.active` state, linear pedestal removal so black backgrounds stay black) floating over the content layer; Home's horizontal category rows scroll underneath it. Sidebar visual values are identical whether the window is focused or unfocused. Non-Home routes keep a leading sidebar-width inset; the floating sidebar width is published as `AppState.sidebarWidth`.
 
 ---
 

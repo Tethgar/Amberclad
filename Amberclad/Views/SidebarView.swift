@@ -1,15 +1,19 @@
+import AppKit
+import CoreImage
 import SwiftUI
 
 /// Left icon rail (PLAN.md §2.2): 80 pt icons-only default, 204 pt expanded.
 /// Top: Home, library sections. Bottom: Downloads, Activity, profile avatar
 /// (Settings + profile switching live in the avatar popover; Search is the
-/// top-right floating glass control).
+/// top-right floating glass control). Rendered as a floating Liquid Glass
+/// panel over the content layer (user decision 2026-12-28) so horizontally
+/// scrolling Home shelves travel behind it.
 struct SidebarView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
     @State private var showProfileSwitcher = false
 
-    private var width: CGFloat { app.sidebarIconsOnly ? 80 : 204 }
+    private var width: CGFloat { app.sidebarWidth }
 
     var body: some View {
         VStack(spacing: 3) {
@@ -47,7 +51,9 @@ struct SidebarView: View {
         }
         .frame(width: width)
         .frame(maxHeight: .infinity)
-        .background(theme.sidebar)
+        .background {
+            SidebarGlassBackground(isDark: theme.isDark)
+        }
     }
 
     @ViewBuilder
@@ -202,6 +208,92 @@ struct SidebarView: View {
             .environment(\.theme, theme)
             .task { await app.refreshHomeProfiles() }
         }
+    }
+}
+
+/// Dark Liquid Glass backdrop for the floating sidebar (user decisions
+/// 2026-12-28): real within-window blur of the Home shelves scrolling behind
+/// it, a near-black resting appearance, and fixed visual values while the
+/// window is focused or unfocused.
+///
+/// SwiftUI `glassEffect` changes brightness with window key state and carries
+/// a gray floor over black. `NSVisualEffectView` with `state = .active` locks
+/// the focused appearance, and a linear-light color-matrix bias removes the
+/// `.hudWindow` material's neutral pedestal so an empty sidebar stays black
+/// while bright content behind stays visible.
+private struct SidebarGlassBackground: NSViewRepresentable {
+    let isDark: Bool
+
+    func makeNSView(context: Context) -> SidebarGlassNSView {
+        let view = SidebarGlassNSView()
+        view.setDark(isDark)
+        return view
+    }
+
+    func updateNSView(_ nsView: SidebarGlassNSView, context: Context) {
+        nsView.setDark(isDark)
+    }
+}
+
+private final class SidebarGlassNSView: NSView {
+    private let effect = NSVisualEffectView()
+    private var isDark = true
+    private var appliedDark: Bool?
+
+    /// Linear-light pedestal removed from the dark `.hudWindow` material so
+    /// black backgrounds read as black instead of the material's ~#151515.
+    private static let darkFloorBias: CGFloat = 0.006
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        effect.blendingMode = .withinWindow
+        effect.state = .active
+        effect.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(effect)
+        NSLayoutConstraint.activate([
+            effect.leadingAnchor.constraint(equalTo: leadingAnchor),
+            effect.trailingAnchor.constraint(equalTo: trailingAnchor),
+            effect.topAnchor.constraint(equalTo: topAnchor),
+            effect.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        wantsLayer = true
+        layerUsesCoreImageFilters = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        appliedDark = nil
+        setDark(isDark)
+    }
+
+    func setDark(_ dark: Bool) {
+        isDark = dark
+        guard appliedDark != dark, let layer else { return }
+        appliedDark = dark
+        if dark {
+            effect.material = .hudWindow
+            effect.appearance = NSAppearance(named: .darkAqua)
+            layer.filters = [Self.floorRemovalFilter()]
+        } else {
+            effect.material = .sidebar
+            effect.appearance = NSAppearance(named: .aqua)
+            layer.filters = []
+        }
+    }
+
+    private static func floorRemovalFilter() -> CIFilter {
+        let filter = CIFilter(name: "CIColorMatrix")!
+        filter.setValue(CIVector(x: 1, y: 0, z: 0, w: 0), forKey: "inputRVector")
+        filter.setValue(CIVector(x: 0, y: 1, z: 0, w: 0), forKey: "inputGVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: 1, w: 0), forKey: "inputBVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+        let bias = -darkFloorBias
+        filter.setValue(CIVector(x: bias, y: bias, z: bias, w: 0), forKey: "inputBiasVector")
+        return filter
     }
 }
 

@@ -7,6 +7,17 @@ struct HomeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
 
+    /// Titles and resting cards align past the floating Liquid Glass sidebar
+    /// plus the 28 pt page gutter; shelf viewports stay full-window so cards
+    /// scroll underneath the sidebar.
+    private var pageLeading: CGFloat {
+        app.sidebarWidth + SoftScrollEdges.defaultFadeWidth
+    }
+
+    private var pageTrailing: CGFloat {
+        SoftScrollEdges.defaultFadeWidth
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
@@ -17,23 +28,25 @@ struct HomeView: View {
                 }
                 if app.homeLoading && app.homeHubs.isEmpty && app.continueWatching.isEmpty {
                     HomeSkeleton()
-                        .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
+                        .padding(.leading, pageLeading)
+                        .padding(.trailing, pageTrailing)
                 } else if let error = app.homeError, app.homeHubs.isEmpty, app.continueWatching.isEmpty {
                     ErrorStateView(message: error) {
                         Task { await app.loadHome() }
                     }
                     .frame(maxWidth: .infinity, minHeight: 320)
-                    .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
+                    .padding(.leading, pageLeading)
+                    .padding(.trailing, pageTrailing)
                 } else {
                     if !app.continueWatching.isEmpty {
-                        HubSection(title: "Continue Watching", titleInset: SoftScrollEdges.defaultFadeWidth) {
+                        HubSection(title: "Continue Watching", titleLeadingInset: pageLeading, titleTrailingInset: pageTrailing) {
                             horizontalRow(items: app.continueWatching, isLandscape: true)
                         }
                     }
                     ForEach(filteredHubs) { hub in
                         if let items = hub.items, !items.isEmpty {
                             let isTVRecentlyAdded = hub.hubIdentifier?.hasPrefix("tv.recentlyadded") ?? false
-                            HubSection(title: hub.title ?? "From your libraries", titleInset: SoftScrollEdges.defaultFadeWidth) {
+                            HubSection(title: hub.title ?? "From your libraries", titleLeadingInset: pageLeading, titleTrailingInset: pageTrailing) {
                                 horizontalRow(
                                     items: isTVRecentlyAdded ? PlexHomeShelfPolicy.seriesDeduped(items) : items,
                                     isLandscape: false,
@@ -47,7 +60,8 @@ struct HomeView: View {
                             .font(.system(size: 14))
                             .foregroundStyle(theme.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 200)
-                            .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
+                            .padding(.leading, pageLeading)
+                            .padding(.trailing, pageTrailing)
                     }
                 }
             }
@@ -90,7 +104,8 @@ struct HomeView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(theme.warning.opacity(0.35), lineWidth: 1)
         )
-        .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
+        .padding(.leading, pageLeading)
+        .padding(.trailing, pageTrailing)
     }
 
     /// The Continue Watching row already renders in-progress items, so the
@@ -167,9 +182,10 @@ struct HomeView: View {
                     }
                 }
             }
-            // Match the page gutter on both sides so the leading persistent
-            // fade sits over empty space at rest and reveals only when scrolled.
-            .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
+            // Rest past the sidebar + page gutter; scrolled cards travel under
+            // the floating glass sidebar. Trailing gutter matches the fade.
+            .padding(.leading, pageLeading)
+            .padding(.trailing, pageTrailing)
             .padding(.bottom, 2)
         }
         .softHorizontalScrollEdges()
