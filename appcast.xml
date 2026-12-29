@@ -3,31 +3,30 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.2</title>
-            <pubDate>Mon, 28 Dec 2026 21:23:41 -0500</pubDate>
-            <sparkle:version>3</sparkle:version>
-            <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
+            <title>0.1.3</title>
+            <pubDate>Mon, 28 Dec 2026 23:11:18 -0500</pubDate>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.1**
-- Profile switcher with avatars and PIN prompts, with isolated per-profile library, sync, and downloads
-- Home shelf and UI polish, 16:9 episode stills, accent play button, and title-bar chrome
-- Dynamic Theater: immediate shrink on first frame, QuickTime-style aspect lock, gesture protection, and quit/crash recovery
-- Search: always-visible search icon with a glass pill that appears only while the title bar is hovered
-- Activity tab now uses the official Plex pulse-waveform glyph
-- New app, README, and GitHub icon from the supplied artwork (rendered full-bleed without an outline frame)
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.2**
+- Home shelves now extend full-bleed to the window edges and clip cleanly, with the edge fade masks removed.
+- Added a floating glass sidebar overlay: Home's horizontal shelves scroll underneath it and are visibly blurred behind the glass.
+- The sidebar blends into empty space — its blank color matches the window background exactly in light mode (white) and dark mode (black), and stays the same whether the window is focused or unfocused.
+- Click and hover input no longer passes through blank sidebar areas to cards behind it.
+- Non-Home pages keep their existing content inset and layout behavior.
 
 **Install**
-1. Open `Amberclad-0.1.2.dmg`.
+1. Open `Amberclad-0.1.3.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
 **Notes**
 - Requires macOS 26.4 or later on Apple silicon.
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
-- Existing 0.1.0/0.1.1 installs can also update in-app via Check for Updates once the appcast refreshes.
+- Existing installs can update in-app via Check for Updates once the appcast refreshes.
 ]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.2/Amberclad-0.1.2.dmg" length="24440832" type="application/octet-stream" sparkle:edSignature="rLr4mmHOa3eWGH+nKDeosuV8Dk7xXrL8l0yqTk62GoEK9koz6AWI8/2+kElKnTrqt/URZNqqMDdUWD9oLxylCQ=="/>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.3/Amberclad-0.1.3.dmg" length="24444928" type="application/octet-stream" sparkle:edSignature="BtRmEM9wqKQ7Yhng5LFkYrAT5uVeR/CrsgTH185olvv7RLgpIoUsOs3Emt5d5mza+ZveZ0p0onkYWwscgVrmDQ=="/>
         </item>
     </channel>
 </rss>
