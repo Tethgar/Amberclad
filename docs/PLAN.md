@@ -1046,6 +1046,8 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 | Player chrome | Scrub rail stacked 4 pt above glass 17 pt-radius controls capsule; icons ~12.5–17 pt; white overlay controls independent of accent; `ViewThatFits` collapses volume/less-used controls | Player page, mini player, full-screen |
 | Player motion | Measured frame/corner interpolation with spring solver; inline corners 14 pt; theater bottom radius 17 pt; Reduce Motion collapses programmatic transitions to instant state changes while gesture tracking stays direct | Inline ↔ mini ↔ theater ↔ full-screen |
 
+> **Addendum (2026-12-28):** Home shelf rows are now full-bleed to the window edges with persistent 28 pt soft edge fades on a static mask (not `onScrollGeometryChange`): the trailing fade is always visible, and the leading fade sits over the 28 pt content gutter so it appears only when the row is scrolled right. This supersedes the "Soft scroll edges" row above for Home shelves.
+
 ---
 
 ## Appendix B. Proposed Local Schema (SQLite, WAL)

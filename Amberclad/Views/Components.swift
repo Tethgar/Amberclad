@@ -71,6 +71,7 @@ enum Format {
 /// Section header used by Home shelves.
 struct HubSection<Content: View>: View {
     let title: String
+    var titleInset: CGFloat = 0
     @ViewBuilder var content: () -> Content
     @Environment(\.theme) private var theme
 
@@ -79,6 +80,7 @@ struct HubSection<Content: View>: View {
             Text(title)
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(theme.textPrimary)
+                .padding(.horizontal, titleInset)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

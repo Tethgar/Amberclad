@@ -17,21 +17,23 @@ struct HomeView: View {
                 }
                 if app.homeLoading && app.homeHubs.isEmpty && app.continueWatching.isEmpty {
                     HomeSkeleton()
+                        .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
                 } else if let error = app.homeError, app.homeHubs.isEmpty, app.continueWatching.isEmpty {
                     ErrorStateView(message: error) {
                         Task { await app.loadHome() }
                     }
                     .frame(maxWidth: .infinity, minHeight: 320)
+                    .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
                 } else {
                     if !app.continueWatching.isEmpty {
-                        HubSection(title: "Continue Watching") {
+                        HubSection(title: "Continue Watching", titleInset: SoftScrollEdges.defaultFadeWidth) {
                             horizontalRow(items: app.continueWatching, isLandscape: true)
                         }
                     }
                     ForEach(filteredHubs) { hub in
                         if let items = hub.items, !items.isEmpty {
                             let isTVRecentlyAdded = hub.hubIdentifier?.hasPrefix("tv.recentlyadded") ?? false
-                            HubSection(title: hub.title ?? "From your libraries") {
+                            HubSection(title: hub.title ?? "From your libraries", titleInset: SoftScrollEdges.defaultFadeWidth) {
                                 horizontalRow(
                                     items: isTVRecentlyAdded ? PlexHomeShelfPolicy.seriesDeduped(items) : items,
                                     isLandscape: false,
@@ -45,10 +47,10 @@ struct HomeView: View {
                             .font(.system(size: 14))
                             .foregroundStyle(theme.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 200)
+                            .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
                     }
                 }
             }
-            .padding(.horizontal, 28)
             .padding(.top, 44)
             .padding(.bottom, 30)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,6 +90,7 @@ struct HomeView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(theme.warning.opacity(0.35), lineWidth: 1)
         )
+        .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
     }
 
     /// The Continue Watching row already renders in-progress items, so the
@@ -164,6 +167,9 @@ struct HomeView: View {
                     }
                 }
             }
+            // Match the page gutter on both sides so the leading persistent
+            // fade sits over empty space at rest and reveals only when scrolled.
+            .padding(.horizontal, SoftScrollEdges.defaultFadeWidth)
             .padding(.bottom, 2)
         }
         .softHorizontalScrollEdges()

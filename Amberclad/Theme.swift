@@ -150,30 +150,14 @@ private func glassMaterial(tint: Color?, interactive: Bool) -> Glass {
     return glass
 }
 
-/// Which edges of a horizontally scrolling viewport currently have content
-/// scrolled past them.
-struct HorizontalScrollEdgeFade: Equatable {
-    var leading: Bool
-    var trailing: Bool
-}
-
-enum SoftScrollEdges {
-    static let defaultFadeWidth: CGFloat = 28
-    static let scrollTolerance: CGFloat = 0.5
-
-    static func state(contentOffsetX: CGFloat, contentInsetLeading: CGFloat,
-                      contentSizeWidth: CGFloat, containerWidth: CGFloat) -> HorizontalScrollEdgeFade {
-        let leadingOffset = contentOffsetX + contentInsetLeading
-        return HorizontalScrollEdgeFade(
-            leading: leadingOffset > scrollTolerance,
-            trailing: contentSizeWidth - containerWidth - leadingOffset > scrollTolerance
-        )
-    }
-}
-
+/// Overlays persistent soft fades at both edges of a full-bleed horizontal
+/// shelf viewport (user decision 2026-12-28): the trailing fade is always
+/// visible so content dissolves into the window edge instead of ending at a
+/// hard black bar. The shelf's content carries a 28 pt leading/trailing inset
+/// equal to the fade width, so the leading fade sits over empty gutter at rest
+/// and only becomes visible once the row is scrolled to the right.
 private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
     let fadeWidth: CGFloat
-    @State private var fade = HorizontalScrollEdgeFade(leading: false, trailing: false)
 
     func body(content: Content) -> some View {
         content
@@ -182,61 +166,31 @@ private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
                     let width = max(proxy.size.width, 1)
                     let fraction = min(0.45, max(0, fadeWidth / width))
                     LinearGradient(
-                        stops: gradientStops(fraction: fraction),
+                        stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black, location: fraction),
+                            .init(color: .black, location: 1 - fraction),
+                            .init(color: .clear, location: 1),
+                        ],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                     .frame(width: width, height: max(proxy.size.height, 1))
                 }
             }
-            .onScrollGeometryChange(for: HorizontalScrollEdgeFade.self) { geometry in
-                SoftScrollEdges.state(
-                    contentOffsetX: geometry.contentOffset.x,
-                    contentInsetLeading: geometry.contentInsets.leading,
-                    contentSizeWidth: geometry.contentSize.width,
-                    containerWidth: geometry.containerSize.width
-                )
-            } action: { _, newValue in
-                if newValue != fade { fade = newValue }
-            }
-    }
-
-    private func gradientStops(fraction: CGFloat) -> [Gradient.Stop] {
-        if fade.leading && fade.trailing {
-            return [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: fraction),
-                .init(color: .black, location: 1 - fraction),
-                .init(color: .clear, location: 1),
-            ]
-        }
-        if fade.leading {
-            return [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: fraction),
-                .init(color: .black, location: 1),
-            ]
-        }
-        if fade.trailing {
-            return [
-                .init(color: .black, location: 0),
-                .init(color: .black, location: fraction),
-                .init(color: .black, location: 1),
-            ]
-        }
-        return [
-            .init(color: .black, location: 0),
-            .init(color: .black, location: 1),
-        ]
     }
 }
 
 extension View {
-    /// Softens a horizontally scrolling pill/chip viewport at its leading and
-    /// trailing edges whenever content is scrolled past them.
+    /// Softens a full-bleed horizontally scrolling shelf at its leading and
+    /// trailing edges with persistent edge fades.
     func softHorizontalScrollEdges(fadeWidth: CGFloat = SoftScrollEdges.defaultFadeWidth) -> some View {
         modifier(SoftHorizontalScrollEdgesModifier(fadeWidth: fadeWidth))
     }
+}
+
+enum SoftScrollEdges {
+    static let defaultFadeWidth: CGFloat = 28
 }
 
 /// A plain button style with a subtle hover highlight and no default chrome.
