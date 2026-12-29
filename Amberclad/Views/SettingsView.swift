@@ -801,7 +801,7 @@ struct SettingsView: View {
             infoRow("Version", "\(AppState.productVersion) (build \(AppState.productBuild))")
             infoRow("Bundle", "com.amberclad.app")
             infoRow("Platform", "macOS 26.4+ · Apple silicon · Swift 6")
-            Text("Design language inspired by SwifTube. Playback, watch-state sync and Downloads & offline land across phases.")
+            Text("Playback, watch-state sync and Downloads & offline land across phases.")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.textTertiary)
                 .padding(.top, 2)
