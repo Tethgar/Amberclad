@@ -188,12 +188,18 @@ struct TopAreaHoverMonitor: NSViewRepresentable {
         }
 
         func pointerExited() {
-            guard let view, let window = view.window,
-                  window.styleMask.contains(.fullScreen) else {
+            guard let view, let window = view.window else {
                 report(false)
                 return
             }
-            evaluateFullScreenPointer(in: window)
+            if window.styleMask.contains(.fullScreen) {
+                evaluateFullScreenPointer(in: window)
+                return
+            }
+            // A tracking-area rebuild can emit a spurious mouseExited while
+            // the pointer is still in the band; verify the actual pointer.
+            let location = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+            report(insideTopBand(location, in: window))
         }
 
         private func evaluateFullScreenPointer(in window: NSWindow) {
