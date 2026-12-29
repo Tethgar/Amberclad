@@ -2,6 +2,25 @@ import AppKit
 import CoreImage
 import SwiftUI
 
+/// Icon-rail metrics ported from SwifTube's `SidebarLayout`: the 40 pt icon
+/// button sits in a 60 pt row inset by 10 pt on each side; the row padding
+/// shifts the icon column so its center lands on the yellow traffic light's
+/// x-center (44 pt) instead of the sidebar's geometric center (40 pt).
+@MainActor
+enum SidebarLayout {
+    static let iconsOnlyWidth: CGFloat = 80
+    static let iconButtonSize: CGFloat = 40
+    static let iconsOnlyHorizontalPadding: CGFloat = 10
+    static let iconsOnlyRowWidth = iconsOnlyWidth - iconsOnlyHorizontalPadding * 2
+
+    static func iconsOnlyRowPadding() -> (leading: CGFloat, trailing: CGFloat) {
+        let centerX = WindowChromeConfigurator.trafficLightCenterX
+        let total = iconsOnlyHorizontalPadding * 2
+        let leading = min(total, max(0, centerX - iconsOnlyRowWidth / 2))
+        return (leading, total - leading)
+    }
+}
+
 /// Left icon rail (PLAN.md §2.2): 80 pt icons-only default, 204 pt expanded.
 /// Top: Home, library sections. Bottom: Downloads, Activity, profile avatar
 /// (Settings + profile switching live in the avatar popover; Search is the
@@ -12,6 +31,7 @@ struct SidebarView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
     @State private var showProfileSwitcher = false
+    @State private var hoveredLabel: SidebarHoverLabelState?
 
     private var width: CGFloat { app.sidebarWidth }
 
@@ -46,6 +66,9 @@ struct SidebarView: View {
             sidebarRow(route: .activity, title: "Activity", systemImage: "waveform.path.ecg",
                        activityIcon: true)
             accountButton
+                .padding(.leading, app.sidebarIconsOnly ? SidebarLayout.iconsOnlyRowPadding().leading : 0)
+                .padding(.trailing, app.sidebarIconsOnly ? SidebarLayout.iconsOnlyRowPadding().trailing : 0)
+                .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.bottom, 14)
                 .padding(.top, 4)
         }
@@ -53,6 +76,32 @@ struct SidebarView: View {
         .frame(maxHeight: .infinity)
         .background {
             SidebarGlassBackground(isDark: theme.isDark)
+        }
+        .coordinateSpace(name: "sidebarRoot")
+        .onPreferenceChange(SidebarHoverLabelPreferenceKey.self) { state in
+            guard state != hoveredLabel else { return }
+            withAnimation(.easeOut(duration: 0.16)) {
+                hoveredLabel = state
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if app.sidebarIconsOnly, let label = hoveredLabel {
+                SidebarHoverPopout(title: label.title, selected: label.selected, theme: theme)
+                    .id(label.title)
+                    .offset(
+                        x: label.frame.maxX + 6,
+                        y: label.frame.midY - SidebarHoverPopout.height / 2
+                    )
+                    .transition(
+                        .asymmetric(
+                            insertion: .move(edge: .leading).combined(with: .opacity),
+                            removal: .opacity
+                        )
+                    )
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .zIndex(100)
+            }
         }
     }
 
@@ -135,9 +184,12 @@ struct SidebarView: View {
         .accessibilityLabel(badgeCount > 0
             ? "\(title), \(badgeCount) \(badgeHint)"
             : title)
-        .help(badgeCount > 0
-            ? "\(title) — \(badgeCount) \(badgeHint)"
-            : title)
+        .modifier(SidebarRowHelp(title: app.sidebarIconsOnly
+            ? nil
+            : (badgeCount > 0 ? "\(title) — \(badgeCount) \(badgeHint)" : title)))
+        .padding(.leading, app.sidebarIconsOnly ? SidebarLayout.iconsOnlyRowPadding().leading : 0)
+        .padding(.trailing, app.sidebarIconsOnly ? SidebarLayout.iconsOnlyRowPadding().trailing : 0)
+        .modifier(SidebarHoverReporter(title: title, selected: selected, iconsOnly: app.sidebarIconsOnly))
         .frame(maxWidth: .infinity, alignment: app.sidebarIconsOnly ? .center : .leading)
     }
 
@@ -208,6 +260,94 @@ struct SidebarView: View {
             .environment(\.theme, theme)
             .task { await app.refreshHomeProfiles() }
         }
+    }
+}
+
+/// Hover capsule metadata, ported from SwifTube's `SidebarView.swift`
+/// (`SidebarHoverLabelState`, `SidebarHoverLabelPreferenceKey`,
+/// `SidebarHoverPopout`): hovering an icon-only row floats a 26 pt liquid
+/// glass capsule with the row title to the right of the rail.
+private struct SidebarHoverLabelState: Equatable {
+    let title: String
+    let selected: Bool
+    let frame: CGRect
+}
+
+private struct SidebarHoverLabelPreferenceKey: PreferenceKey {
+    static let defaultValue: SidebarHoverLabelState? = nil
+
+    static func reduce(value: inout SidebarHoverLabelState?, nextValue: () -> SidebarHoverLabelState?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct SidebarRowHelp: ViewModifier {
+    let title: String?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let title {
+            content.help(title)
+        } else {
+            content
+        }
+    }
+}
+
+private struct SidebarHoverReporter: ViewModifier {
+    let title: String
+    let selected: Bool
+    let iconsOnly: Bool
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: SidebarHoverLabelPreferenceKey.self,
+                        value: iconsOnly && hovering
+                            ? SidebarHoverLabelState(
+                                title: title,
+                                selected: selected,
+                                frame: proxy.frame(in: .named("sidebarRoot"))
+                            )
+                            : nil
+                    )
+                }
+            )
+            .onHover { hovering = $0 }
+    }
+}
+
+private struct SidebarHoverPopout: View {
+    static let height: CGFloat = 26
+
+    let title: String
+    let selected: Bool
+    let theme: Theme
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(theme.textPrimary)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 10)
+            .frame(height: Self.height)
+            .glassSurface(
+                in: Capsule(style: .continuous),
+                interactive: false,
+                fallbackFill: theme.elevated,
+                fallbackStroke: theme.border,
+                fallbackShadow: theme.shadow,
+                fallbackShadowRadius: 12,
+                fallbackShadowY: 4
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(selected ? theme.accent.opacity(0.4) : Color.clear, lineWidth: 1)
+            )
     }
 }
 

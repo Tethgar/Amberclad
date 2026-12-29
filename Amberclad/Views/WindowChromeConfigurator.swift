@@ -31,6 +31,16 @@ struct WindowChromeConfigurator: NSViewRepresentable {
     static let trafficLightTrailingEdge: CGFloat = 75
     static let titleBarBackLeading: CGFloat = trafficLightTrailingEdge + 8
 
+    /// Native yellow (miniaturize) traffic-light geometry, ported from
+    /// SwifTube's `AppWindowMetrics`: the miniaturize button is centered at
+    /// x = 39 in the native 32 pt controls container, shifted right by the
+    /// titlebar inset (5 pt for Amberclad's 42 pt anchor) -> center x = 44.
+    static let nativeMiniaturizeButtonCenterX: CGFloat = 39
+    static var trafficLightCenterX: CGFloat {
+        nativeMiniaturizeButtonCenterX
+            + max(0, minimalChromeAnchorHeight / 2 - nativeTitlebarControlHeight / 2)
+    }
+
     func makeNSView(context: Context) -> ConfiguratorView {
         let view = ConfiguratorView()
         DispatchQueue.main.async { view.configureWindow() }
