@@ -150,46 +150,6 @@ private func glassMaterial(tint: Color?, interactive: Bool) -> Glass {
     return glass
 }
 
-/// Softens a full-bleed horizontal shelf viewport with a persistent trailing
-/// fade (user decision 2026-12-28): content dissolves into the window edge
-/// instead of ending at a hard black bar. There is no leading fade — Home
-/// shelves extend underneath the floating Liquid Glass sidebar instead.
-private struct SoftHorizontalScrollEdgesModifier: ViewModifier {
-    let fadeWidth: CGFloat
-
-    func body(content: Content) -> some View {
-        content
-            .mask {
-                GeometryReader { proxy in
-                    let width = max(proxy.size.width, 1)
-                    let fraction = min(0.45, max(0, fadeWidth / width))
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black, location: 0),
-                            .init(color: .black, location: 1 - fraction),
-                            .init(color: .clear, location: 1),
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .frame(width: width, height: max(proxy.size.height, 1))
-                }
-            }
-    }
-}
-
-extension View {
-    /// Softens a full-bleed horizontally scrolling shelf at its trailing edge
-    /// with a persistent edge fade.
-    func softHorizontalScrollEdges(fadeWidth: CGFloat = SoftScrollEdges.defaultFadeWidth) -> some View {
-        modifier(SoftHorizontalScrollEdgesModifier(fadeWidth: fadeWidth))
-    }
-}
-
-enum SoftScrollEdges {
-    static let defaultFadeWidth: CGFloat = 28
-}
-
 /// A plain button style with a subtle hover highlight and no default chrome.
 struct HoverButtonStyle: ButtonStyle {
     var theme: Theme

@@ -7,15 +7,19 @@ struct HomeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
 
-    /// Titles and resting cards align past the floating Liquid Glass sidebar
-    /// plus the 28 pt page gutter; shelf viewports stay full-window so cards
-    /// scroll underneath the sidebar.
+    /// Shared page gutter (user decision 2026-12-28: no edge fades; rows clip
+    /// cleanly at the window edge).
+    private static let pageGutter: CGFloat = 28
+
+    /// Titles and resting cards align past the floating sidebar plus the page
+    /// gutter; shelf viewports stay full-window so cards scroll underneath the
+    /// sidebar and clip cleanly at the right window edge.
     private var pageLeading: CGFloat {
-        app.sidebarWidth + SoftScrollEdges.defaultFadeWidth
+        app.sidebarWidth + Self.pageGutter
     }
 
     private var pageTrailing: CGFloat {
-        SoftScrollEdges.defaultFadeWidth
+        Self.pageGutter
     }
 
     var body: some View {
@@ -183,11 +187,10 @@ struct HomeView: View {
                 }
             }
             // Rest past the sidebar + page gutter; scrolled cards travel under
-            // the floating glass sidebar. Trailing gutter matches the fade.
+            // the floating glass sidebar and clip cleanly at the window edges.
             .padding(.leading, pageLeading)
             .padding(.trailing, pageTrailing)
             .padding(.bottom, 2)
         }
-        .softHorizontalScrollEdges()
     }
 }

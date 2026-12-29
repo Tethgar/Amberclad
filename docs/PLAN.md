@@ -1055,6 +1055,8 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 > **Addendum 4 (2026-12-28):** Supersedes Addendum 3's additive sheen. The sidebar backdrop is again an actual within-window Liquid Glass material (`NSGlassEffectView`, fixed subdued rendering so focused/unfocused values match) with a color matrix mapping blank rail pixels to pure window background (light gray floor -> pure white, dark floor -> black) while real blurred/refracted content stays visible behind the rail. A transparent input shield still blocks click-through in blank rail areas.
 >
 > **Addendum 5 (2026-12-28):** Supersedes the `NSGlassEffectView` backdrop in Addendum 4: its edge refraction left a visible gray vignette along the window edge, so blank rail whites never matched the page exactly. The backdrop is now `NSVisualEffectView` (`.hudWindow`, `.withinWindow`, fixed `.active` state) with a per-channel `CIColorMatrix` removing the material's gray floor — blank rail pixels measure exactly `(255,255,255)` in light mode and black in dark mode across the full width, while blurred Home rows remain visible behind the rail and focused/unfocused pixels match exactly.
+>
+> **Addendum 6 (2026-12-28):** Supersedes the trailing soft fade in Addendum 1: all edge fades are removed from Home shelves. Horizontal rows stay full-window but clip cleanly at the window edges with no mask; the sidebar blur remains the only edge treatment.
 
 ---
 
