@@ -59,6 +59,19 @@ struct PlayerPage: View {
                     .frame(width: fitted.width, height: fitted.height)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
+                // Standard player behaviour: click anywhere in the video
+                // viewport to pause/resume. Chrome, skip pills and cards sit
+                // in layers above and consume their own clicks first.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .frame(width: fitted.width, height: fitted.height)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .onTapGesture {
+                        guard playback.active, playback.failure == nil, !playback.ended else { return }
+                        playback.togglePlayPause()
+                    }
+                    .accessibilityHidden(true)
+
                 keyboardShortcuts
             }
             .frame(width: proxy.size.width, height: layoutHeight, alignment: .top)
@@ -192,12 +205,8 @@ struct PlayerPageChrome: View {
                         isStageFullscreen: false,
                         onShowInfo: { playback.infoSheetRequested = true },
                         onToggleStageFullscreen: { app.presentation.toggleFullscreenStage() },
-                        onToggleFullScreen: toggleFullScreen,
-                        onMinimize: { app.minimizePlayer() }
+                        onToggleFullScreen: toggleFullScreen
                     )
-                    .frame(maxWidth: 980)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, isFullScreen ? 20 : 14)
                 }
             } else {
                 VStack {

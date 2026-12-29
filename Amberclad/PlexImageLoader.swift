@@ -52,6 +52,27 @@ actor PlexImageLoader {
         return data
     }
 
+    /// Fetches absolute provider artwork URLs (e.g. Plex Discover watchlist
+    /// posters on `metadata-static.plex.tv`, `image.tmdb.org`,
+    /// `m.media-amazon.com`). Provider artwork is public, so these requests
+    /// NEVER carry the account token — verifier finding M1. Only HTTPS URLs
+    /// are accepted.
+    func remoteArtworkData(url: URL) async -> Data? {
+        guard PlexArtworkPolicy.isAllowedRemoteURL(url) else { return nil }
+        let cacheKey = "remote|" + url.absoluteString as NSString
+        if let cached = cache.object(forKey: cacheKey) {
+            return cached as Data
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse,
+              (200..<300).contains(http.statusCode),
+              !data.isEmpty else { return nil }
+        cache.setObject(data as NSData, forKey: cacheKey)
+        return data
+    }
+
     /// Memory-cache lookup for an avatar URL (no network/Keychain read).
     func cachedAvatarData(url: URL) -> Data? {
         cache.object(forKey: "avatar|\(url.absoluteString)" as NSString) as? Data

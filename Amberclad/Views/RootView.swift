@@ -131,11 +131,19 @@ struct RootView: View {
             TopAreaHoverMonitor(
                 restBand: restBand,
                 revealedBand: revealedBand,
-                isEnabled: app.phase == .ready && !app.isPlayerOnTop,
+                // Keep the title-bar hover band live on the player route too:
+                // the native traffic lights reveal only from the top-left
+                // title-bar region and hide again when the pointer leaves.
+                isEnabled: app.phase == .ready,
+                revealWidth: app.isPlayerOnTop
+                    ? WindowChromeConfigurator.trafficLightRevealWidth
+                    : nil,
                 hovering: $isTopAreaHovering
             )
         )
-        .background(WindowChromeConfigurator())
+        .background(WindowChromeConfigurator(
+            showsTrafficLights: !app.isPlayerOnTop || isTopAreaHovering
+        ))
         .background(navigationShortcuts)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
             isTopAreaHovering = false
@@ -239,6 +247,8 @@ struct ContentArea: View {
             switch app.currentRoute {
             case .home:
                 HomeView()
+            case .watchlist:
+                WatchlistView()
             case .library(let sectionID):
                 LibraryView(sectionID: sectionID)
                     .id(sectionID)

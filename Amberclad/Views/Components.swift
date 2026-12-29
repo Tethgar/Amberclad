@@ -302,6 +302,16 @@ struct PosterCard: View {
             } label: {
                 Label("Go to Title", systemImage: "info.circle")
             }
+            if item.type == "movie" || item.type == "show",
+               PlexWatchlistClient.discoverKey(for: item) != nil {
+                let inWatchlist = app.watchlist.isInWatchlist(item)
+                Button {
+                    Task { await app.watchlist.toggle(item: item) }
+                } label: {
+                    Label(inWatchlist ? "Remove from Watchlist" : "Add to Watchlist",
+                          systemImage: inWatchlist ? "bookmark.fill" : "bookmark")
+                }
+            }
             if item.type != "show" && item.type != "season" {
                 Button {
                     app.play(ratingKey: item.ratingKey)

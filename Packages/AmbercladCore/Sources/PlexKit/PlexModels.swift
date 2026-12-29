@@ -373,6 +373,10 @@ public struct PlexMedia: Sendable, Hashable, Decodable, Encodable {
 public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodable {
     public var ratingKey: String
     public var id: String { ratingKey }
+    /// Plex metadata GUID (`plex://movie/<discoverKey>`, `plex://show/…`).
+    /// Watchlist items carry this without a server ratingKey, so it is the
+    /// join key between the account watchlist and library items.
+    public var guid: String?
     public var type: String?          // "movie", "show", "season", "episode", "collection", …
     public var title: String?
     public var summary: String?
@@ -417,7 +421,7 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
     public var librarySectionTitle: String?
 
     enum CodingKeys: String, CodingKey {
-        case ratingKey, type, title, summary, tagline, year, originallyAvailableAt
+        case ratingKey, guid, type, title, summary, tagline, year, originallyAvailableAt
         case contentRating, userRating, audienceRating, rating, duration
         case viewOffset, viewCount, lastViewedAt, addedAt
         case parentRatingKey, grandparentRatingKey, grandparentTitle, parentTitle
@@ -480,6 +484,9 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
         var show = self
         show.ratingKey = key
         show.type = "show"
+        // The child episode/season guid must not survive on the series card:
+        // watchlist actions derive the Discover key from movie/show GUIDs only.
+        show.guid = nil
         show.title = title
         show.thumb = poster
         show.summary = nil

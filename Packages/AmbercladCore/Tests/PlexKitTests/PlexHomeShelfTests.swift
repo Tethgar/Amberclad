@@ -49,6 +49,7 @@ final class PlexHomeShelfTests: XCTestCase {
         XCTAssertEqual(showFromEpisode.title, episode.grandparentTitle)
         XCTAssertEqual(showFromEpisode.thumb, episode.grandparentThumb)
         XCTAssertNil(showFromEpisode.key)
+        XCTAssertNil(showFromEpisode.guid, "child episode guid must not survive on the show card")
         XCTAssertNil(showFromEpisode.media)
         XCTAssertNil(showFromEpisode.duration)
         XCTAssertNil(showFromEpisode.viewCount)
@@ -67,6 +68,7 @@ final class PlexHomeShelfTests: XCTestCase {
         XCTAssertEqual(showFromSeason.thumb, season.parentThumb)
         XCTAssertNil(showFromSeason.parentRatingKey)
         XCTAssertNil(showFromSeason.key)
+        XCTAssertNil(showFromSeason.guid, "child season guid must not survive on the show card")
 
         let show = try XCTUnwrap(items.first { $0.type == "show" })
         XCTAssertEqual(show.seriesCardItem.ratingKey, show.ratingKey)

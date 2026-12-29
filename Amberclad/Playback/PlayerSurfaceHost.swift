@@ -53,6 +53,10 @@ final class PlayerAnchorNSView: NSView {
         measure()
     }
 
+    /// Measurement-only placeholder: never intercept clicks so the player
+    /// page's click-to-play/pause surface above it receives the tap.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window != nil {

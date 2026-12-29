@@ -7,6 +7,10 @@ import SwiftUI
 /// `minimalChromeAnchorHeight / 2 - containerHeight / 2`, which is 5 pt for
 /// SwiftTube's 42 pt top-bar anchor and 32 pt native container.
 struct WindowChromeConfigurator: NSViewRepresentable {
+    /// Window traffic lights are hidden while the player route is on screen
+    /// (video playback chrome) and restored on every non-player route.
+    var showsTrafficLights: Bool = true
+
     static let minimalChromeAnchorHeight: CGFloat = 42
     static let nativeTitlebarControlHeight: CGFloat = 32
     /// The app's baseline window minimum (previously supplied by the root
@@ -29,6 +33,9 @@ struct WindowChromeConfigurator: NSViewRepresentable {
     /// 5 pt inset (three 16 pt buttons ending at 70 pt + 5 pt); the title-bar
     /// back button keeps an 8 pt gap after them.
     static let trafficLightTrailingEdge: CGFloat = 75
+    /// Top-left title-bar hover region that reveals the hidden traffic lights
+    /// on the player route (generous around the three 16pt buttons).
+    static let trafficLightRevealWidth: CGFloat = 120
     static let titleBarBackLeading: CGFloat = trafficLightTrailingEdge + 8
 
     /// Native yellow (miniaturize) traffic-light geometry, ported from
@@ -43,6 +50,7 @@ struct WindowChromeConfigurator: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ConfiguratorView {
         let view = ConfiguratorView()
+        view.showsTrafficLights = showsTrafficLights
         DispatchQueue.main.async { view.configureWindow() }
         return view
     }
@@ -50,6 +58,7 @@ struct WindowChromeConfigurator: NSViewRepresentable {
     func updateNSView(_ nsView: ConfiguratorView, context: Context) {
         // SwiftUI re-renders often; only nudge the container position rather
         // than rewriting window style each time.
+        nsView.showsTrafficLights = showsTrafficLights
         nsView.refreshPosition()
     }
 
@@ -58,8 +67,14 @@ struct WindowChromeConfigurator: NSViewRepresentable {
     }
 
     final class ConfiguratorView: NSView {
+        var showsTrafficLights = true
         nonisolated(unsafe) private var layoutObservers: [NSObjectProtocol] = []
         private weak var minSizeConfiguredWindow: NSWindow?
+        /// Containers this view actually hid (main window titlebar controls
+        /// and AppKit's native-full-screen helper container can both be
+        /// resolved in different states); tracking identities prevents a
+        /// stale single flag from skipping the restore after full-screen.
+        private let hiddenTitlebarContainers = NSHashTable<NSView>.weakObjects()
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -182,6 +197,31 @@ struct WindowChromeConfigurator: NSViewRepresentable {
             }
             if abs(container.frame.origin.y - targetY) > 0.5 {
                 container.frame.origin.y = targetY
+            }
+            applyTrafficLightVisibility(in: container, window: window)
+        }
+
+        /// Hides the native traffic lights (and disables their buttons) while
+        /// the player route is showing video; restores them when leaving. Only
+        /// views hidden by this method are restored, preserving AppKit's own
+        /// native-full-screen titlebar helper behaviour otherwise.
+        private func applyTrafficLightVisibility(in container: NSView, window: NSWindow) {
+            let buttonTypes: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+            if showsTrafficLights {
+                guard hiddenTitlebarContainers.contains(container) else { return }
+                hiddenTitlebarContainers.remove(container)
+                container.isHidden = false
+                container.alphaValue = 1
+                for type in buttonTypes {
+                    window.standardWindowButton(type)?.isEnabled = true
+                }
+            } else {
+                hiddenTitlebarContainers.add(container)
+                container.isHidden = true
+                container.alphaValue = 0
+                for type in buttonTypes {
+                    window.standardWindowButton(type)?.isEnabled = false
+                }
             }
         }
     }

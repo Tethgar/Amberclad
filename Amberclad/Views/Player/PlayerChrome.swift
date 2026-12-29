@@ -2,10 +2,22 @@ import AppKit
 import PlaybackKit
 import SwiftUI
 
-/// Bottom glass capsule: scrub bar with marker ticks, transport controls,
-/// elapsed/total time, subtitle / audio / version menus, PiP, Playback Info,
-/// full-screen stage, native window full screen, mini player and a More menu
-/// (Copy Diagnostics / Stop & Back).
+/// Bottom player chrome styled after SwiftTube's `PlayerChrome` /
+/// `PlayerControlsBar` / `PlayerScrubBar` (reference:
+/// `SwifTube/Player/PlayerSurface.swift`): a full-width scrub rail directly
+/// above a single 17pt-radius Liquid Glass control capsule (8pt horizontal /
+/// 4pt vertical padding, 4pt row spacing), 32×32 icon buttons with 15pt
+/// semibold glyphs (17pt for play/pause) and glyph-brightening hover (no gray
+/// hover tile), 30pt menu labels, outer 14pt horizontal/bottom + 26pt top
+/// insets.
+///
+/// Amberclad's control set — Play/Pause, back/forward 10s, time, subtitles,
+/// audio, version/quality, PiP, Dynamic Theater aspect lock (when enabled),
+/// full-screen stage (full-screen modes only), native full screen, More
+/// (Playback Info / Copy Diagnostics / Stop & Back). The mini-player chrome
+/// button is intentionally omitted (functionality remains on `I`); SwiftTube-
+/// only controls (mute/volume slider, speed, text CC/Auto/1x labels, theater)
+/// are not ported.
 struct PlayerChrome: View {
     let playback: PlaybackCoordinator
     /// Native window full screen (F) — unchanged from Phase 2.
@@ -15,7 +27,6 @@ struct PlayerChrome: View {
     let onShowInfo: () -> Void
     let onToggleStageFullscreen: () -> Void
     let onToggleFullScreen: () -> Void
-    let onMinimize: () -> Void
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
 
@@ -33,104 +44,126 @@ struct PlayerChrome: View {
                                       duration: playback.duration)
     }
 
-    /// Engine-resident (seekable) ranges; empty when the engine mirror has
-    /// reported none yet.
-    private var residentSpans: [ScrubberFractionSpan] {
-        ScrubberGeometry.residentSpans(ranges: playback.residentRanges,
-                                       duration: playback.duration)
-    }
-
     private var displayedTime: Double {
         min(max(playback.currentTime, 0), max(playback.duration, 0))
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             ScrubBar(
                 currentTime: playback.currentTime,
                 duration: playback.duration,
                 buffered: playback.bufferedPosition,
-                residentSpans: residentSpans,
                 markers: markers,
                 chapters: chapterSpans,
                 isEnabled: playback.failure == nil && playback.duration > 0,
                 onScrubbingChanged: { active in
                     app.chromeActivity.setScrubbing(active)
                 },
-                onSeek: { seconds in playback.seek(to: seconds) }
+                onSeek: { seconds in playback.seek(to: seconds) },
+                previewFrameProvider: { seconds in
+                    await playback.scrubPreviewImage(at: seconds)
+                },
+                previewIdentity: playback.item?.ratingKey ?? "",
+                previewEndProvider: {
+                    await playback.endScrubPreview()
+                }
             )
 
-            HStack(spacing: 8) {
-                iconButton(playback.isPlaying ? "pause.fill" : "play.fill",
-                           help: playback.isPlaying ? "Pause (Space)" : "Play (Space)") {
+            HStack(spacing: 4) {
+                PlayerIconButton(
+                    symbol: playback.isPlaying ? "pause.fill" : "play.fill",
+                    help: playback.isPlaying ? "Pause (Space)" : "Play (Space)",
+                    size: 17,
+                    showsTooltip: false
+                ) {
                     playback.togglePlayPause()
                 }
-                .frame(width: 34, height: 34)
 
-                iconButton("gobackward.10", help: "Back 10 seconds (J)") {
+                PlayerIconButton(symbol: "gobackward.10", help: "Back 10 seconds (J)",
+                                 showsTooltip: false) {
                     playback.skip(by: -10)
                 }
-                iconButton("goforward.10", help: "Forward 10 seconds (L)") {
+                PlayerIconButton(symbol: "goforward.10", help: "Forward 10 seconds (L)",
+                                 showsTooltip: false) {
                     playback.skip(by: 10)
                 }
 
+                // SwiftTube's PlayerTimeLabel: 12pt medium monospaced digits,
+                // white 85%, with the call site's leading inset.
                 Text("\(PlayerTime.format(displayedTime)) / \(PlayerTime.format(playback.duration))")
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .font(.system(size: 12, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(1)
-                    .fixedSize()
+                    .padding(.leading, 8)
 
-                Spacer(minLength: 6)
+                Spacer(minLength: 8)
 
                 subtitleMenu
-
                 audioMenu
-
                 versionMenu
 
-                iconButton(playback.isPiPActive ? "pip.exit" : "pip.enter",
-                           help: playback.isPiPPossible ? "Picture in Picture (⇧⌘P)" : "Picture in Picture is not available yet",
-                           disabled: !playback.isPiPPossible) {
+                PlayerIconButton(
+                    symbol: playback.isPiPActive ? "pip.exit" : "pip.enter",
+                    help: playback.isPiPPossible
+                        ? "Picture in Picture (⇧⌘P)"
+                        : "Picture in Picture is not available yet",
+                    disabled: !playback.isPiPPossible
+                ) {
                     playback.togglePiP()
-                }
-
-                iconButton("info.circle", help: "Playback Info") {
-                    onShowInfo()
                 }
 
                 if app.playerPreferences.dynamicTheaterEnabled {
                     aspectLockButton
                 }
 
-                iconButton(isStageFullscreen ? "rectangle.compress.vertical" : "rectangle.expand.vertical",
-                           help: isStageFullscreen ? "Exit Full-screen Stage (Esc)" : "Full-screen Stage (⇧⌘F)",
-                           active: isStageFullscreen) {
-                    onToggleStageFullscreen()
+                // Full-screen Stage is only offered in full-screen mode:
+                // hidden while the player is windowed (user request 2026-12-29);
+                // shown in native window full screen and while the stage itself
+                // is active (as its exit control).
+                if isFullScreen || isStageFullscreen {
+                    PlayerIconButton(
+                        symbol: isStageFullscreen ? "rectangle.compress.vertical" : "rectangle.expand.vertical",
+                        help: isStageFullscreen
+                            ? "Exit Full-screen Stage (Esc)"
+                            : "Full-screen Stage (⇧⌘F)",
+                        active: isStageFullscreen
+                    ) {
+                        onToggleStageFullscreen()
+                    }
                 }
 
-                iconButton("rectangle.bottomthird.inset.filled", help: "Mini Player") {
-                    onMinimize()
-                }
-
-                iconButton(isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                           help: isFullScreen ? "Exit Full Screen (Esc / F)" : "Full Screen (F)") {
+                PlayerIconButton(
+                    symbol: isFullScreen
+                        ? "arrow.down.right.and.arrow.up.left"
+                        : "arrow.up.left.and.arrow.down.right",
+                    help: isFullScreen ? "Exit Full Screen (Esc / F)" : "Full Screen (F)"
+                ) {
                     onToggleFullScreen()
                 }
 
                 moreMenu
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .glassSurface(
+                in: RoundedRectangle(cornerRadius: 17, style: .continuous),
+                interactive: false,
+                fallbackFill: .clear
+            )
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .glassSurface(
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-            tint: Color.white.opacity(0.06),
-            fallbackFill: Color.black.opacity(0.58),
-            fallbackStroke: Color.white.opacity(0.16),
-            fallbackShadow: Color.black.opacity(0.35),
-            fallbackShadowRadius: 16,
-            fallbackShadowY: 6
-        )
+        .padding(.horizontal, 14)
+        .padding(.bottom, 14)
+        .padding(.top, 26)
+        // Clicks in the chrome's padding/capsule background belong to the
+        // chrome (never fall through to the video click-to-pause surface).
+        .contentShape(Rectangle())
+        .onTapGesture {}
+        // Keep every in-player control white regardless of the app accent or
+        // light appearance (SwiftTube parity; borderless menus inherit this).
+        .environment(\.colorScheme, .dark)
+        .tint(.white)
     }
 
     // MARK: - Subtitles menu (Step 6 bridge data already exposed)
@@ -142,6 +175,11 @@ struct PlayerChrome: View {
               let track = playback.subtitleTracks.first(where: { $0.id == id }) else { return nil }
         if playback.subtitlesBurnedIn { return SubtitleTrackPresentation.burnInModeLabel }
         return track.modeLabel
+    }
+
+    private var subtitleHelp: String {
+        activeSubtitleModeLabel.map { "Subtitles (C) — \($0)" }
+            ?? "Subtitles (C) — Off"
     }
 
     @ViewBuilder
@@ -172,17 +210,18 @@ struct PlayerChrome: View {
                     }
                 }
             } label: {
-                menuLabel("captions.bubble")
+                menuLabel("captions.bubble",
+                          dimmed: playback.selectedSubtitleTrackIndex == nil)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help(activeSubtitleModeLabel.map { "Subtitles (C) — \($0)" }
-                  ?? "Subtitles (C) — Off")
+            .accessibilityLabel(subtitleHelp)
+            .chromeTooltip(subtitleHelp)
         }
     }
 
-    // MARK: - Audio menu (unchanged)
+    // MARK: - Audio menu
 
     @ViewBuilder
     private var audioMenu: some View {
@@ -207,7 +246,8 @@ struct PlayerChrome: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Audio track (A — cycles tracks)")
+            .accessibilityLabel("Audio track")
+            .chromeTooltip("Audio track (A — cycles tracks)")
         }
     }
 
@@ -225,7 +265,8 @@ struct PlayerChrome: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Version & Quality")
+            .accessibilityLabel("Version & Quality")
+            .chromeTooltip("Version & Quality")
         }
     }
 
@@ -233,6 +274,12 @@ struct PlayerChrome: View {
 
     private var moreMenu: some View {
         Menu {
+            Button {
+                onShowInfo()
+            } label: {
+                Label("Playback Info", systemImage: "info.circle")
+            }
+            Divider()
             Button {
                 playback.copyDiagnostics()
             } label: {
@@ -245,41 +292,42 @@ struct PlayerChrome: View {
                 Label("Stop & Back", systemImage: "xmark.circle")
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
-                .frame(width: 28, height: 28)
-                .contentShape(Circle())
+            ChromeMenuLabel(systemName: "ellipsis.circle", height: 32, width: 32)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("More")
+        .accessibilityLabel("More")
+        .chromeTooltip("More")
     }
 
-    private func menuLabel(_ systemName: String) -> some View {
-        Image(systemName: systemName)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.9))
-            .frame(width: 28, height: 28)
-            .contentShape(Circle())
+    /// SwiftTube `PlayerControlsBar.menuLabel` container (30pt high, 8pt
+    /// horizontal padding, 8pt rounded hit shape) adapted to Amberclad's
+    /// icon-only menus; no SwiftTube CC/Auto/1x text labels are added.
+    /// Hover highlights the glyph in the app accent color.
+    private func menuLabel(_ systemName: String, dimmed: Bool = false) -> some View {
+        ChromeMenuLabel(systemName: systemName, dimmed: dimmed)
     }
 
     /// QuickTime-style aspect-ratio lock for the Dynamic Theater shrunk window
     /// (default on; persisted in `PlayerPreferences`). The constraint applies
     /// only while the window is shrunk; in full-screen modes it is disabled.
+    /// User decision 2026-12-29: icon is white when On, accent orange when Off;
+    /// hover tooltip says only "Aspect Ratio Lock: On" / "Off".
     private var aspectLockButton: some View {
         let locked = app.playerPreferences.aspectRatioLockEnabled
         let fullScreen = isStageFullscreen || isFullScreen
-        return iconButton(
-            "aspectratio",
+        return PlayerIconButton(
+            symbol: "aspectratio",
             help: fullScreen
                 ? "Aspect Ratio Lock is available inline while Dynamic Theater is shrunk"
                 : (locked
                    ? "Aspect Ratio Lock: On — resizing the shrunk window keeps the video's shape"
                    : "Aspect Ratio Lock: Off — resizing the shrunk window is free"),
             active: locked,
-            disabled: fullScreen
+            disabled: fullScreen,
+            tooltip: locked ? "Aspect Ratio Lock: On" : "Aspect Ratio Lock: Off",
+            colorOverride: locked ? Color.white : theme.accent
         ) {
             var preferences = app.playerPreferences
             preferences.aspectRatioLockEnabled.toggle()
@@ -288,21 +336,143 @@ struct PlayerChrome: View {
         .accessibilityLabel("Aspect Ratio Lock")
         .accessibilityValue(locked ? "On" : "Off")
     }
+}
 
-    private func iconButton(_ systemName: String, help: String, active: Bool = false,
-                            disabled: Bool = false,
-                            action: @escaping () -> Void) -> some View {
+/// SwiftTube `PlayerIconButton` geometry: 32×32 hit target, 15pt semibold
+/// glyph (17pt for play/pause), white 94% (active = white). Hover brightens
+/// the glyph to white instead of drawing a gray rounded hover tile — the
+/// tile's left extension read as a gray glow beside the play button on the
+/// dark glass capsule (user report 2026-12-29); disabled stays white 35%.
+private struct PlayerIconButton: View {
+    let symbol: String
+    var help: String = ""
+    var size: CGFloat = 15
+    var active = false
+    var disabled = false
+    var showsTooltip = true
+    var tooltip: String? = nil
+    var colorOverride: Color? = nil
+    let action: () -> Void
+    @State private var hovering = false
+    @Environment(\.theme) private var theme
+
+    private var iconColor: Color {
+        let base = colorOverride
+            ?? ((active || hovering) ? theme.accent : Color.white.opacity(0.94))
+        return disabled ? base.opacity(0.35) : base
+    }
+
+    var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(disabled ? 0.35 : 0.92))
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.white.opacity(active ? 0.18 : 0)))
-                .contentShape(Circle())
+            Image(systemName: symbol)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(iconColor)
+                .frame(width: 32, height: 32)
+                .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(disabled)
-        .help(help)
+        .onHover { hovering = $0 }
+        .accessibilityLabel(help)
+        .accessibilityValue(disabled ? "Unavailable" : "")
+        .chromeTooltip(tooltip ?? help, enabled: showsTooltip && !help.isEmpty)
+    }
+}
+
+/// Chrome menu label with the SwiftTube 30pt/8pt-padding/rounded-8 container;
+/// glyph brightens to the app accent color on hover. Optional fixed width for
+/// the More menu's 32×32 target.
+private struct ChromeMenuLabel: View {
+    let systemName: String
+    var dimmed = false
+    var height: CGFloat = 30
+    var width: CGFloat? = nil
+    @State private var hovering = false
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(hovering
+                ? theme.accent
+                : (dimmed ? Color.white.opacity(0.6) : Color.white.opacity(0.95)))
+            .padding(.horizontal, 8)
+            .frame(width: width, height: height)
+            .background(Color.white.opacity(0.001),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .onHover { hovering = $0 }
+    }
+}
+
+// MARK: - Immediate hover tooltips
+
+private enum ChromeTooltipPlacement {
+    case above
+    case below
+}
+
+/// Immediate dark pill tooltip for player-chrome buttons (native `.help`
+/// waits ~1s and the custom PlayerChrome overlay can suppress it). Drawn as
+/// an overlay so it never changes control layout or hit-testing.
+private struct ChromeTooltipModifier: ViewModifier {
+    let text: String
+    var placement: ChromeTooltipPlacement = .above
+    var enabled: Bool = true
+    var alignLeading: Bool = false
+    @State private var hovering = false
+
+    private var overlayAlignment: Alignment {
+        switch (placement, alignLeading) {
+        case (.above, false): return .top
+        case (.above, true): return .topLeading
+        case (.below, false): return .bottom
+        case (.below, true): return .bottomLeading
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { hovering = $0 && enabled && !text.isEmpty }
+            .overlay(alignment: overlayAlignment) {
+                if hovering, enabled, !text.isEmpty {
+                    Text(text)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(Color.black.opacity(0.86))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                        )
+                        .shadow(color: .black.opacity(0.45), radius: 6, y: 2)
+                        .fixedSize()
+                        // Above: clear the scrub rail (button top sits ~28pt
+                        // below the rail top) so the tooltip floats above
+                        // the whole chrome instead of covering the rail.
+                        .offset(y: placement == .above ? -58 : 32)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.12), value: hovering)
+            .zIndex(hovering ? 50 : 0)
+    }
+}
+
+private extension View {
+    func chromeTooltip(_ text: String,
+                       placement: ChromeTooltipPlacement = .above,
+                       enabled: Bool = true,
+                       alignLeading: Bool = false) -> some View {
+        modifier(ChromeTooltipModifier(text: text, placement: placement, enabled: enabled,
+                                       alignLeading: alignLeading))
     }
 }
 
@@ -352,8 +522,16 @@ enum PlayerVersionMenuContent {
 /// the inline page chrome and the overlay full-screen-stage chrome.
 struct PlayerTopBar: View {
     @Environment(AppState.self) private var app
+    @Environment(\.theme) private var theme
+    @State private var backHovering = false
 
     private var playback: PlaybackCoordinator { app.playback }
+
+    private var backHelp: String {
+        playback.active && playback.failure == nil && !playback.ended
+            ? "Back — minimize to mini player (⌘[)"
+            : "Back (⌘[)"
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -362,7 +540,7 @@ struct PlayerTopBar: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(backHovering ? theme.accent : .white)
                     .frame(width: 32, height: 32)
                     .background(
                         Circle()
@@ -371,9 +549,9 @@ struct PlayerTopBar: View {
                     )
             }
             .buttonStyle(.plain)
-            .help(playback.active && playback.failure == nil && !playback.ended
-                  ? "Back — minimize to mini player (⌘[)"
-                  : "Back (⌘[)")
+            .onHover { backHovering = $0 }
+            .accessibilityLabel("Back")
+            .chromeTooltip(backHelp, placement: .below, alignLeading: true)
 
             VStack(alignment: .leading, spacing: 5) {
                 if !playback.title.isEmpty {
@@ -441,6 +619,9 @@ struct PlayerTopBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
+        // Top-bar background clicks are chrome, not video click-to-pause.
+        .contentShape(Rectangle())
+        .onTapGesture {}
     }
 }
 
@@ -509,12 +690,8 @@ struct PlayerStageChrome: View {
                     isStageFullscreen: isStageFullscreen,
                     onShowInfo: { playback.infoSheetRequested = true },
                     onToggleStageFullscreen: { app.presentation.toggleFullscreenStage() },
-                    onToggleFullScreen: toggleFullScreen,
-                    onMinimize: { app.minimizePlayer() }
+                    onToggleFullScreen: toggleFullScreen
                 )
-                .frame(maxWidth: 980)
-                .padding(.horizontal, 20)
-                .padding(.bottom, isNativeFullScreen ? 20 : 14)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

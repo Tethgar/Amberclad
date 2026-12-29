@@ -58,6 +58,10 @@ final class PlaybackHost: PlaybackEngineHost {
     private var sleepActivity: NSObjectProtocol?
     private var lastRoute: EngineVideoRoute = .none
     private var lastPhase: EnginePhase = .idle
+    /// Source-coupled still extractor used only when the cache-backed scrub
+    /// still is unavailable (positions outside the resident window). Owned
+    /// here, dropped on every load/stop (FrameExtractor idle-cleanup backs it).
+    private var scrubExtractor: FrameExtractor?
 
     init() {
         self.view = AetherPlayerView(frame: NSRect(x: 0, y: 0, width: 640, height: 360))
@@ -436,6 +440,7 @@ final class PlaybackHost: PlaybackEngineHost {
         }
         loadGeneration &+= 1
         let generation = loadGeneration
+        discardScrubExtractor()
         var options = LoadOptions(httpHeaders: plan.headers.forTransport())
         options.preferredAudioLanguages = plan.preferredAudioLanguages
         options.preferredSubtitleLanguages = plan.preferredSubtitleLanguages
@@ -456,6 +461,39 @@ final class PlaybackHost: PlaybackEngineHost {
             if generation != loadGeneration { return nil }
             throw CancellationError()
         }
+    }
+
+    /// Scrub preview still for the active session at an **item-axis** second
+    /// (what `currentTime`/`seek(to:)` use). Nil means "time only".
+    ///
+    /// Contract (AetherEngine): only sessions where `supportsCacheBackedStills`
+    /// is true may serve stills; false (e.g. Dolby Vision P5/P10 without the
+    /// reshaping trait) returns nil rather than attempting a doomed decode.
+    /// The cache-backed `scrubThumbnail` path decodes bytes the session already
+    /// holds and never opens a second connection. If the position is outside
+    /// the resident window, a session-owned `FrameExtractor` decodes the
+    /// nearest keyframe from the source (second demuxer/reopen, using the
+    /// presentation axis map to convert item → source seconds); it never seeks
+    /// playback, is released when the scrub ends, and is dropped on load/stop.
+    func scrubThumbnail(at seconds: Double, maxWidth: Int = 320) async -> CGImage? {
+        guard let engine, engine.supportsCacheBackedStills else { return nil }
+        let generation = loadGeneration
+        if let cached = await engine.scrubThumbnail(atSeconds: seconds, maxWidth: maxWidth) {
+            guard !Task.isCancelled, generation == loadGeneration else { return nil }
+            return cached
+        }
+        guard !Task.isCancelled, generation == loadGeneration else { return nil }
+        // Source extractor runs on source PTS; the scrubber passes item time.
+        guard let sourceSeconds = engine.presentationAxisMap.sourceSeconds(forItemSeconds: seconds) else {
+            return nil
+        }
+        if scrubExtractor == nil {
+            scrubExtractor = engine.makeFrameExtractor()
+        }
+        guard let extractor = scrubExtractor else { return nil }
+        let image = await extractor.thumbnail(at: sourceSeconds, maxWidth: maxWidth)
+        guard !Task.isCancelled, generation == loadGeneration else { return nil }
+        return image
     }
 
     func play() { engine?.play() }
@@ -481,8 +519,25 @@ final class PlaybackHost: PlaybackEngineHost {
 
     func stop(finalTeardown: Bool) {
         loadGeneration &+= 1
+        discardScrubExtractor()
         updateSleepAssertion(playing: false)
         engine?.stop(resetDisplayCriteria: finalTeardown, finalTeardown: finalTeardown)
+    }
+
+    private func discardScrubExtractor() {
+        guard let extractor = scrubExtractor else { return }
+        scrubExtractor = nil
+        Task { await extractor.shutdown() }
+    }
+
+    /// Called when the scrub preview hide/ends: close the host-owned still
+    /// decoder (if any) and the engine's resident scrub decoders so no
+    /// scrub-preview decoder outlives the gesture. Cached stills stay.
+    func releaseScrubPreview() async {
+        let extractor = scrubExtractor
+        scrubExtractor = nil
+        if let extractor { await extractor.shutdown() }
+        if let engine { await engine.releaseScrubPreviewDecoders() }
     }
 
     func startPiP() { pipSession?.start() }

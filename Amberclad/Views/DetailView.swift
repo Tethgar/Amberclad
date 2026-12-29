@@ -232,127 +232,161 @@ struct DetailView: View {
         // Only surface the local-only resume label when this Mac holds a
         // pending short-stop position the server does not know yet.
         let localOnlyResume = effective.isLocalOnlyPosition && inProgress
-        // Shows have no playable media of their own: Play lives on episode
-        // rows / episode pages; mark-watched leaf traversal lands with SyncKit.
+        // User decision 2026-12-28: keep the full text pills while the whole
+        // row fits unwrapped; otherwise collapse them to round icon-only
+        // Liquid Glass pills. The round download control is always icon-only.
         return Group {
-            if item.type != "show" {
-                // User decision 2026-12-28: keep the full text pills while the
-                // whole row fits unwrapped; otherwise collapse them to round
-                // icon-only Liquid Glass pills. The round download control is
-                // always icon-only.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        actionButtons(item: item, watched: watched, inProgress: inProgress,
-                                      localOnlyResume: localOnlyResume, compact: false)
-                    }
-                    .fixedSize(horizontal: true, vertical: false)
-                    HStack(spacing: 8) {
-                        actionButtons(item: item, watched: watched, inProgress: inProgress,
-                                      localOnlyResume: localOnlyResume, compact: true)
-                    }
-                    .fixedSize(horizontal: true, vertical: false)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    actionButtons(item: item, watched: watched, inProgress: inProgress,
+                                  localOnlyResume: localOnlyResume, compact: false)
                 }
+                .fixedSize(horizontal: true, vertical: false)
+                HStack(spacing: 8) {
+                    actionButtons(item: item, watched: watched, inProgress: inProgress,
+                                  localOnlyResume: localOnlyResume, compact: true)
+                }
+                .fixedSize(horizontal: true, vertical: false)
             }
         }
         .padding(.vertical, 4)
+        .task(id: item.ratingKey) {
+            await app.watchlist.loadIfNeeded()
+        }
     }
 
     @ViewBuilder
     private func actionButtons(item: PlexMetadata, watched: Bool, inProgress: Bool,
                                localOnlyResume: Bool, compact: Bool) -> some View {
-        let playTitle = inProgress ? (localOnlyResume ? "Resume from this Mac" : "Resume") : "Play"
-        if compact {
-            Button {
-                app.play(ratingKey: item.ratingKey)
-            } label: {
-                Image(systemName: "play.fill")
-            }
-            .buttonStyle(RoundGlassButtonStyle(theme: theme, accent: true))
-            .help(playTitle)
-            .accessibilityLabel(playTitle)
-        } else {
-            Button {
-                app.play(ratingKey: item.ratingKey)
-            } label: {
-                Label(playTitle, systemImage: "play.fill")
-            }
-            .buttonStyle(AccentGlassCapsuleButtonStyle(theme: theme))
-            .help(playTitle)
-        }
-
-        if inProgress {
+        // Shows have no playable media of their own: Play lives on episode
+        // rows / episode pages; mark-watched leaf traversal lands with SyncKit.
+        if item.type != "show" {
+            let playTitle = inProgress ? (localOnlyResume ? "Resume from this Mac" : "Resume") : "Play"
             if compact {
                 Button {
-                    app.play(ratingKey: item.ratingKey, startFromBeginning: true)
+                    app.play(ratingKey: item.ratingKey)
                 } label: {
-                    Image(systemName: "backward.end.fill")
+                    Image(systemName: "play.fill")
                 }
-                .buttonStyle(RoundGlassButtonStyle(theme: theme))
-                .help("From Beginning")
-                .accessibilityLabel("From Beginning")
+                .buttonStyle(RoundGlassButtonStyle(theme: theme, accent: true))
+                .help(playTitle)
+                .accessibilityLabel(playTitle)
             } else {
                 Button {
-                    app.play(ratingKey: item.ratingKey, startFromBeginning: true)
+                    app.play(ratingKey: item.ratingKey)
                 } label: {
-                    Label("From Beginning", systemImage: "backward.end.fill")
+                    Label(playTitle, systemImage: "play.fill")
+                }
+                .buttonStyle(AccentGlassCapsuleButtonStyle(theme: theme))
+                .help(playTitle)
+            }
+
+            if inProgress {
+                if compact {
+                    Button {
+                        app.play(ratingKey: item.ratingKey, startFromBeginning: true)
+                    } label: {
+                        Image(systemName: "backward.end.fill")
+                    }
+                    .buttonStyle(RoundGlassButtonStyle(theme: theme))
+                    .help("From Beginning")
+                    .accessibilityLabel("From Beginning")
+                } else {
+                    Button {
+                        app.play(ratingKey: item.ratingKey, startFromBeginning: true)
+                    } label: {
+                        Label("From Beginning", systemImage: "backward.end.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .buttonStyle(PillButtonStyle(theme: theme))
+                    .help("From Beginning")
+                }
+            }
+
+            let markTitle = watched ? "Mark Unwatched" : "Mark Watched"
+            let markSymbol = watched ? "arrow.counterclockwise" : "checkmark.circle"
+            if compact {
+                Button {
+                    app.setWatched(ratingKey: item.ratingKey, watched: !watched, item: item) {
+                        Task { await load() }
+                    }
+                } label: {
+                    Image(systemName: markSymbol)
+                }
+                .buttonStyle(RoundGlassButtonStyle(theme: theme))
+                .help(markTitle)
+                .accessibilityLabel(markTitle)
+            } else {
+                Button {
+                    app.setWatched(ratingKey: item.ratingKey, watched: !watched, item: item) {
+                        Task { await load() }
+                    }
+                } label: {
+                    Label(markTitle, systemImage: markSymbol)
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .buttonStyle(PillButtonStyle(theme: theme))
-                .help("From Beginning")
+                .help(markTitle)
+            }
+
+            // Phase 6: offline surfaces — Play Offline when a completed copy
+            // exists.
+            if app.downloads.isDownloaded(ratingKey: item.ratingKey) {
+                if compact {
+                    Button {
+                        DownloadActions.playOffline(app: app, item: item)
+                    } label: {
+                        Image(systemName: "play.circle.fill")
+                    }
+                    .buttonStyle(RoundGlassButtonStyle(theme: theme))
+                    .help("Play the downloaded copy from this Mac")
+                    .accessibilityLabel("Play Offline")
+                } else {
+                    Button {
+                        DownloadActions.playOffline(app: app, item: item)
+                    } label: {
+                        Label("Play Offline", systemImage: "arrow.down.circle.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .buttonStyle(PillButtonStyle(theme: theme))
+                    .help("Play the downloaded copy from this Mac")
+                }
             }
         }
 
-        let markTitle = watched ? "Mark Unwatched" : "Mark Watched"
-        let markSymbol = watched ? "arrow.counterclockwise" : "checkmark.circle"
-        if compact {
-            Button {
-                app.setWatched(ratingKey: item.ratingKey, watched: !watched, item: item) {
-                    Task { await load() }
-                }
-            } label: {
-                Image(systemName: markSymbol)
-            }
-            .buttonStyle(RoundGlassButtonStyle(theme: theme))
-            .help(markTitle)
-            .accessibilityLabel(markTitle)
-        } else {
-            Button {
-                app.setWatched(ratingKey: item.ratingKey, watched: !watched, item: item) {
-                    Task { await load() }
-                }
-            } label: {
-                Label(markTitle, systemImage: markSymbol)
-                    .font(.system(size: 13, weight: .semibold))
-            }
-            .buttonStyle(PillButtonStyle(theme: theme))
-            .help(markTitle)
-        }
-
-        // Phase 6: offline surfaces — Play Offline when a completed copy
-        // exists, plus the round Download control (its flyout holds the
-        // Compatible option, gated by the preference).
-        if app.downloads.isDownloaded(ratingKey: item.ratingKey) {
+        // Account watchlist toggle (movies and shows; Plex watchlist does not
+        // accept episodes/seasons).
+        if item.type == "movie" || item.type == "show",
+           PlexWatchlistClient.discoverKey(for: item) != nil {
+            let inWatchlist = app.watchlist.isInWatchlist(item)
+            let watchlistTitle = inWatchlist ? "Remove from Watchlist" : "Add to Watchlist"
+            let watchlistSymbol = inWatchlist ? "bookmark.fill" : "bookmark"
             if compact {
                 Button {
-                    DownloadActions.playOffline(app: app, item: item)
+                    Task { await app.watchlist.toggle(item: item) }
                 } label: {
-                    Image(systemName: "play.circle.fill")
+                    Image(systemName: watchlistSymbol)
                 }
                 .buttonStyle(RoundGlassButtonStyle(theme: theme))
-                .help("Play the downloaded copy from this Mac")
-                .accessibilityLabel("Play Offline")
+                .help(watchlistTitle)
+                .accessibilityLabel(watchlistTitle)
             } else {
                 Button {
-                    DownloadActions.playOffline(app: app, item: item)
+                    Task { await app.watchlist.toggle(item: item) }
                 } label: {
-                    Label("Play Offline", systemImage: "arrow.down.circle.fill")
+                    Label(watchlistTitle, systemImage: watchlistSymbol)
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .buttonStyle(PillButtonStyle(theme: theme))
-                .help("Play the downloaded copy from this Mac")
+                .help(watchlistTitle)
             }
         }
-        DownloadControls(item: item)
+
+        if item.type != "show" {
+            // Round Download control (its flyout holds the Compatible option,
+            // gated by the preference).
+            DownloadControls(item: item)
+        }
     }
 
     @ViewBuilder

@@ -1,0 +1,60 @@
+{
+  "MediaContainer": {
+    "librarySectionID": "watchlist",
+    "librarySectionTitle": "Watchlist",
+    "identifier": "tv.plex.provider.discover",
+    "offset": 0,
+    "size": 2,
+    "totalSize": 2,
+    "Metadata": [
+      {
+        "ratingKey": "000000000000000000000001",
+        "key": "/library/metadata/000000000000000000000001",
+        "guid": "plex://movie/000000000000000000000001",
+        "type": "movie",
+        "title": "Sample Movie",
+        "year": 2024,
+        "contentRating": "PG-13",
+        "duration": 7200000,
+        "userState": false,
+        "thumb": "https://metadata-static.plex.tv/sample/movie-poster.jpg",
+        "art": "https://metadata-static.plex.tv/sample/movie-art.jpg",
+        "Guid": [
+          {
+            "id": "imdb://tt0000001"
+          },
+          {
+            "id": "tmdb://10001"
+          }
+        ],
+        "Media": [
+          {
+            "id": "movie-1",
+            "Part": [
+              {
+                "id": "part-id-1",
+                "key": "/library/parts/1/file.mkv"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "ratingKey": "000000000000000000000002",
+        "key": "/library/metadata/000000000000000000000002/children",
+        "guid": "plex://show/000000000000000000000002",
+        "type": "show",
+        "title": "Sample Show",
+        "year": 2023,
+        "userState": false,
+        "thumb": "https://metadata-static.plex.tv/sample/show-poster.jpg",
+        "art": "https://metadata-static.plex.tv/sample/show-art.jpg",
+        "Guid": [
+          {
+            "id": "tvdb://20002"
+          }
+        ]
+      }
+    ]
+  }
+}

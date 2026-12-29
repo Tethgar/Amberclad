@@ -97,6 +97,15 @@ final class PlayerPresentationController {
         }
     }
 
+    /// Click anywhere on the video surface (full-screen stage / fallback mini)
+    /// toggles play/pause like a standard player. Inline clicks are handled by
+    /// `PlayerPage`'s fitted video click surface above the hit-test-transparent
+    /// stage container.
+    func togglePlaybackFromSurfaceClick() {
+        guard playback.active, playback.failure == nil, !playback.ended else { return }
+        playback.togglePlayPause()
+    }
+
     /// Re-syncs the model's stage bounds to the hosting window's current
     /// content size. Called after Dynamic Theater restores the window frame
     /// (non-animated, before `onWillLeaveInline` returns) so the morph that

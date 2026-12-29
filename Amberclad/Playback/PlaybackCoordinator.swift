@@ -1047,6 +1047,20 @@ final class PlaybackCoordinator {
     func play() { host.play() }
     func pause() { host.pause() }
 
+    /// Cache-backed scrub preview still at the given session/display second.
+    /// Delegates to AetherEngine's `scrubThumbnail`; `nil` shows the
+    /// time/chapter tooltip without an image.
+    func scrubPreviewImage(at seconds: Double, maxWidth: Int = 320) async -> CGImage? {
+        guard active, duration > 0 else { return nil }
+        return await host.scrubThumbnail(at: seconds, maxWidth: maxWidth)
+    }
+
+    /// Releases scrub-preview decoders when the hovered/dragged preview closes.
+    func endScrubPreview() async {
+        guard active else { return }
+        await host.releaseScrubPreview()
+    }
+
     func seek(to seconds: Double) {
         guard active else { return }
         let limit = duration > 0 ? duration : seconds

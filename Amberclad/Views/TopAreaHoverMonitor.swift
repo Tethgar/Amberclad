@@ -61,6 +61,10 @@ struct TopAreaHoverMonitor: NSViewRepresentable {
     let restBand: CGFloat
     let revealedBand: CGFloat
     let isEnabled: Bool
+    /// When set, only this leading slice of the top band counts as hovered
+    /// (used on the player route so only the top-left traffic-light region
+    /// reveals the hidden window controls).
+    var revealWidth: CGFloat? = nil
     @Binding var hovering: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -78,13 +82,14 @@ struct TopAreaHoverMonitor: NSViewRepresentable {
 
     func updateNSView(_ nsView: MonitorView, context: Context) {
         let wasEnabled = context.coordinator.parent.isEnabled
+        let oldRevealWidth = context.coordinator.parent.revealWidth
         context.coordinator.parent = self
         let coordinator = context.coordinator
         if !isEnabled {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { coordinator.hideImmediately() }
             }
-        } else if !wasEnabled {
+        } else if !wasEnabled || oldRevealWidth != revealWidth {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { coordinator.recheckPointer() }
             }
@@ -226,9 +231,10 @@ struct TopAreaHoverMonitor: NSViewRepresentable {
         private func insideTopBand(_ location: NSPoint, in window: NSWindow) -> Bool {
             let height = window.contentView?.bounds.height ?? window.frame.height
             let width = window.contentView?.bounds.width ?? window.frame.width
+            let revealLimit = parent.revealWidth.map { min(width, $0) } ?? width
             let band = isRevealed ? parent.revealedBand : parent.restBand
             return location.x >= 0
-                && location.x <= width
+                && location.x <= revealLimit
                 && location.y >= height - band
                 && location.y <= height
         }

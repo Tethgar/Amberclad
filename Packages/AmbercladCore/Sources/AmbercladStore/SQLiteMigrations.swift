@@ -6,13 +6,14 @@ import Foundation
 /// - Database with a newer version → `.futureSchema` (writes refused; the
 ///   database is left untouched, never crashed on).
 ///
-/// v2 (Phase 6 downloads) is purely additive: `downloads` +
-/// `download_queue_state`. A v2 database opened by a pre-v2 build yields
-/// `.futureSchema` (sync disabled by design); rollback = restore a v1
-/// backup or `PRAGMA user_version=1; DROP TABLE downloads; DROP TABLE
-/// download_queue_state;`.
+/// v2 (Phase 6 downloads) and v3 (watchlist cache) are purely additive:
+/// `downloads` + `download_queue_state`; `watchlist_cache`. A v3 database
+/// opened by a pre-v3 build yields `.futureSchema` (writes refused by design);
+/// rollback = restore a backup or `PRAGMA user_version=2; DROP TABLE
+/// watchlist_cache;` (or go back to v1 by also dropping the two v2 tables and
+/// setting `user_version=1`).
 enum SQLiteMigrations {
-    static let currentVersion = 2
+    static let currentVersion = 3
 
     static func migrate(_ connection: SQLiteConnection) throws {
         let version: Int
@@ -46,6 +47,12 @@ enum SQLiteMigrations {
                     try connection.execute(statement)
                 }
                 next = 2
+            }
+            if next < 3 {
+                for statement in version3Statements {
+                    try connection.execute(statement)
+                }
+                next = 3
             }
             try connection.setUserVersion(next)
             try connection.execute("COMMIT")
@@ -170,6 +177,28 @@ enum SQLiteMigrations {
           server_id TEXT NOT NULL, user_uuid TEXT NOT NULL,
           queue_id TEXT NOT NULL, updated_at INTEGER NOT NULL,
           PRIMARY KEY (server_id, user_uuid));
+        """,
+    ]
+
+    /// Schema v3 (watchlist tab): additive per-profile account watchlist
+    /// cache. `metadata` is the JSON-encoded provider metadata item; the
+    /// server match columns are refreshed on every online load and remain
+    /// advisory while offline.
+    static let version3Statements: [String] = [
+        """
+        CREATE TABLE IF NOT EXISTS watchlist_cache (
+          user_id TEXT NOT NULL,
+          rating_key TEXT NOT NULL,
+          position INTEGER NOT NULL,
+          metadata BLOB NOT NULL,
+          server_id TEXT,
+          server_rating_key TEXT,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY (user_id, rating_key));
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_watchlist_position
+          ON watchlist_cache(user_id, position);
         """,
     ]
 }

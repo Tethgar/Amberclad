@@ -40,10 +40,10 @@ struct SidebarView: View {
             // Traffic-light clearance for the hidden title bar.
             Color.clear.frame(height: 32)
 
-            // User decision 2026-12-28: top order is Home then the library
-            // sections (Search moved to the top-right floating control); no
-            // divider lines on the sidebar.
+            // Top order: Home, Watchlist, then the library sections (Search
+            // moved to the top-right floating control); no divider lines.
             sidebarRow(route: .home, title: "Home", systemImage: "house")
+            sidebarRow(route: .watchlist, title: "Watchlist", systemImage: "bookmark")
 
             ForEach(app.sections) { section in
                 if let id = section.sectionID {
@@ -402,6 +402,7 @@ private final class SidebarGlassNSView: NSView {
         ])
         wantsLayer = true
         layerUsesCoreImageFilters = true
+        applyFilterIfPossible()
     }
 
     required init?(coder: NSCoder) {
@@ -410,15 +411,41 @@ private final class SidebarGlassNSView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        // The backing layer can be created/replaced around window attachment;
+        // force the color matrix to reapply once layout settles (a lost layer
+        // filter leaves the light rail at the material's 250/250/252 pedestal
+        // instead of pure 255 white).
         appliedDark = nil
-        setDark(isDark)
+        applyFilterIfPossible()
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        applyFilterIfPossible()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        applyFilterIfPossible()
     }
 
     func setDark(_ dark: Bool) {
         isDark = dark
-        guard appliedDark != dark, let layer else { return }
-        appliedDark = dark
-        if dark {
+        applyFilterIfPossible()
+    }
+
+    /// Applies the per-channel matrix only when the backing layer can accept
+    /// it; `appliedDark` is cleared whenever the layer is missing or its
+    /// filters were dropped so the next layout/update re-applies them.
+    private func applyFilterIfPossible() {
+        guard let layer else {
+            appliedDark = nil
+            return
+        }
+        if appliedDark == isDark, let filters = layer.filters, !filters.isEmpty { return }
+        appliedDark = isDark
+        if isDark {
             effect.appearance = NSAppearance(named: .darkAqua)
             layer.filters = [Self.colorMatrix(gain: 1, biasR: -0.011, biasG: -0.011, biasB: -0.010)]
         } else {

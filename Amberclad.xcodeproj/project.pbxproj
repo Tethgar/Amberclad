@@ -23,6 +23,7 @@
 		34C9011F1C2BC21D9F9B7B62 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C92A09873DCF0060BEAA5A5 /* SignInView.swift */; };
 		36C0A68DB3F95C181BA28164 /* AetherEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 54642ED0CB9699F3CE64B7CB /* AetherEngine */; };
 		3BF38369CD1C34F1D7E7AF7C /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F7D89149BB44AB85DD9E94 /* SyncCoordinator.swift */; };
+		3CF70C4DFE40AC33D71BE784 /* WatchlistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6987FA61F552922988177B /* WatchlistView.swift */; };
 		3DEB7CB3A1B87BBE3F121FC7 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0216E4065F4C26ADE2A21E8F /* ActivityView.swift */; };
 		3EB785F684BB48B3F88EE898 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED02B010B11CA39050871151 /* Assets.xcassets */; };
 		4023DA213EFB5C8FDD5A6CF8 /* WindowChromeConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */; };
@@ -47,6 +48,7 @@
 		85BB6A355AA99CDAD5117245 /* DownloadsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829B73124CDD21F2BB0EEDFC /* DownloadsCoordinator.swift */; };
 		89EC119C0932FD6C18C7C283 /* DownloadQueueAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3359A9838EAB5CA2433E6F8 /* DownloadQueueAdapter.swift */; };
 		8B0298D4B2BC646FD4D039D9 /* DynamicTheaterWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E633FE863815FA7E799FA9B /* DynamicTheaterWindowController.swift */; };
+		8D21BD4E1B4DE0062D4F887C /* WatchlistCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20705FB47C7EF164429D8CB2 /* WatchlistCoordinator.swift */; };
 		982669A6479742288A98DFD0 /* PlayerPresentationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF4818CD9D0706B062592EF /* PlayerPresentationController.swift */; };
 		9EF496B950D7E567C18FF457 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F4965045E8FFC4F9C6E272 /* Components.swift */; };
 		A5697278F72430D0F08F24B8 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912BF7616D11FBBDE0BEF011 /* SearchView.swift */; };
@@ -81,6 +83,7 @@
 		18F7D89149BB44AB85DD9E94 /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
 		199327134343FF86DF910463 /* PlayerKeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerKeyboardShortcuts.swift; sourceTree = "<group>"; };
 		20267EDA695D09260474062B /* DisplayEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEnvironment.swift; sourceTree = "<group>"; };
+		20705FB47C7EF164429D8CB2 /* WatchlistCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistCoordinator.swift; sourceTree = "<group>"; };
 		259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowChromeConfigurator.swift; sourceTree = "<group>"; };
 		278309FF6E355F18D1419304 /* AmbercladApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbercladApp.swift; sourceTree = "<group>"; };
 		27D19EA0EBD972334457BF26 /* Amberclad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Amberclad.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -132,6 +135,7 @@
 		E3359A9838EAB5CA2433E6F8 /* DownloadQueueAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadQueueAdapter.swift; sourceTree = "<group>"; };
 		E64968728A25CD5C0C7DEC97 /* ScrubBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubBar.swift; sourceTree = "<group>"; };
 		ED02B010B11CA39050871151 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EE6987FA61F552922988177B /* WatchlistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistView.swift; sourceTree = "<group>"; };
 		F3F4965045E8FFC4F9C6E272 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -181,6 +185,14 @@
 			path = Player;
 			sourceTree = "<group>";
 		};
+		8DC8D4D3700150561CA57C64 /* Watchlist */ = {
+			isa = PBXGroup;
+			children = (
+				20705FB47C7EF164429D8CB2 /* WatchlistCoordinator.swift */,
+			);
+			path = Watchlist;
+			sourceTree = "<group>";
+		};
 		CB250BFD8F6D17D76763F043 /* Downloads */ = {
 			isa = PBXGroup;
 			children = (
@@ -210,6 +222,7 @@
 				8C92A09873DCF0060BEAA5A5 /* SignInView.swift */,
 				6045CE90B02D75D4F60A80CB /* TopAreaHoverMonitor.swift */,
 				831F57A268691E344B9A9C17 /* TopSearchControl.swift */,
+				EE6987FA61F552922988177B /* WatchlistView.swift */,
 				259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */,
 				B792BDF5FF3358CD6177EB0E /* WindowContentViewContainer.swift */,
 			);
@@ -223,6 +236,7 @@
 				E6194D8FCC3B416FF1E3EEA0 /* Playback */,
 				F2F0E0417B4498CCE3A0CDE1 /* Sync */,
 				D929C9E6935101748E792C9D /* Views */,
+				8DC8D4D3700150561CA57C64 /* Watchlist */,
 				B53634D68F65DC60867BA288 /* Amberclad.entitlements */,
 				278309FF6E355F18D1419304 /* AmbercladApp.swift */,
 				89B63ED7B2870F11CE262F51 /* AppDelegate.swift */,
@@ -419,6 +433,8 @@
 				E853930F13790EC1C3B015CA /* TopAreaHoverMonitor.swift in Sources */,
 				D02841CB3E9EB7782BCF9F54 /* TopSearchControl.swift in Sources */,
 				441A10EBDB9202B76798A9E4 /* WatchSyncService.swift in Sources */,
+				8D21BD4E1B4DE0062D4F887C /* WatchlistCoordinator.swift in Sources */,
+				3CF70C4DFE40AC33D71BE784 /* WatchlistView.swift in Sources */,
 				4023DA213EFB5C8FDD5A6CF8 /* WindowChromeConfigurator.swift in Sources */,
 				A7EC1B340FFAEA9C422EB6FE /* WindowContentViewContainer.swift in Sources */,
 			);
@@ -562,14 +578,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Amberclad/Amberclad.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Amberclad/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.4;
+				MARKETING_VERSION = 0.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.amberclad.app;
 				PRODUCT_NAME = Amberclad;
 				SDKROOT = macosx;
@@ -582,14 +598,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Amberclad/Amberclad.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Amberclad/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.4;
+				MARKETING_VERSION = 0.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.amberclad.app;
 				PRODUCT_NAME = Amberclad;
 				SDKROOT = macosx;

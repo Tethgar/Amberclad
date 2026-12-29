@@ -84,6 +84,7 @@ final class AppState {
 
     enum Route: Hashable {
         case home
+        case watchlist
         case library(sectionID: Int)
         case search
         case activity
@@ -160,6 +161,9 @@ final class AppState {
     /// Self-disables on store failure exactly like `sync`; assigned last in
     /// `init` (its engine closures resolve through this session).
     @ObservationIgnored private(set) var downloads: DownloadsCoordinator!
+    /// Plex account watchlist coordinator (Discover host list + mutations +
+    /// per-profile SQLite cache). Created last in init like downloads.
+    @ObservationIgnored private(set) var watchlist: WatchlistCoordinator!
 
     /// Offline session cache (Phase 6/7): a token-free JSON snapshot of the
     /// signed-in state in the app container; `restoreSession` falls back to
@@ -660,6 +664,7 @@ final class AppState {
         // closures reach back into this session through the coordinator's
         // bridge. A store failure disables it gracefully (storeError).
         downloads = DownloadsCoordinator(app: self)
+        watchlist = WatchlistCoordinator(app: self)
         Log.note("app launched")
     }
 
@@ -782,6 +787,7 @@ final class AppState {
         // reconnect path activates it.
         await downloads.prepareOfflineFeed(scope:
             DownloadScope(serverID: active.id, userID: account?.id ?? "account"))
+        await watchlist.loadOfflineCache()
     }
 
     func startSignIn() {
@@ -967,6 +973,7 @@ final class AppState {
         searchResults = []
         searchError = nil
         let target = resolved.servers.first { $0.id == activeServer?.id } ?? resolved.servers[0]
+        watchlist.resetForSessionChange()
         await selectServer(target)
         Log.note("profile switched to '\(user.title)' — \(resolved.servers.count) server(s)")
     }
@@ -995,6 +1002,7 @@ final class AppState {
         activeProfileID = user.id
         activeProfileToken = resolved.profileToken
         defaults.set(user.id, forKey: Self.activeProfileDefaultsKey)
+        watchlist.resetForSessionChange()
         if servers.count == 1, let only = servers.first {
             // Leave the unlock phase before the async server activation so a
             // late "Continue as admin" cannot split the applied profile.
@@ -1103,6 +1111,10 @@ final class AppState {
         syncActivatedScope = nil
         syncActivatedBase = nil
         activeServer = server
+        // Re-match the watchlist against the selected server: reset discards
+        // stale server ratingKeys from a previous server/reconnect, then the
+        // background load at the end of this method re-warms it.
+        watchlist.resetForSessionChange()
         // Drop the previous server's winner so probes and artwork cannot
         // target a stale host — unless the existing base is one of THIS
         // server's candidate connections. An offline launch keeps the cached
@@ -1129,6 +1141,9 @@ final class AppState {
         guard generation == sessionGeneration else { return }
         // Phase 7: refresh the offline cache with the pinned winner.
         persistSessionState()
+        // Watchlist is account-scoped: warm it (and server GUID matching) in
+        // the background once the active server/profile is ready.
+        Task { [weak self] in await self?.watchlist.loadIfNeeded() }
     }
 
     /// Phase 6: activate the downloads engine for the selected scope.
@@ -1181,6 +1196,7 @@ final class AppState {
             await activateDownloadsIfPossible()
             await downloads.reconcileEntitlements()
             await sync.handleAppActivation()
+            await watchlist.refreshIfStale()
             await reloadMirrorOverrides()
             await refreshHomeProfiles(force: false)
         }
@@ -1210,6 +1226,7 @@ final class AppState {
             // Phase 6/9: wake is a reconnect-like event — reconcile completed
             // downloads' entitlements (bounded, never deletes).
             await downloads.reconcileEntitlements()
+            await watchlist.refreshIfStale()
             playback.systemDidWake()
         }
     }
@@ -1365,6 +1382,7 @@ final class AppState {
                         await self.activateSyncIfPossible()
                         await self.activateDownloadsIfPossible()
                         await self.downloads.reconcileEntitlements()
+                        await self.watchlist.refreshIfStale()
                     }
                 }
                 return result
@@ -1426,6 +1444,7 @@ final class AppState {
         // Invalidate any in-flight profile switch/unlock before the async
         // reset runs so it cannot resurrect the old state.
         sessionGeneration &+= 1
+        watchlist?.resetForSessionChange()
         switchingProfileID = nil
         let previous = sessionResetTask
         sessionResetTask = Task { [weak self] in
@@ -1495,6 +1514,7 @@ final class AppState {
                     DownloadScope(serverID: scope.serverID, userID: scope.userID))
                 Log.note("downloads: sign-out wipe \(scope.serverID) — rows \(downloadResult.rows)")
             }
+            await watchlist?.wipeCaches(userIDs: wipeScopes.map(\.userID))
         }
         syncActivatedScope = nil
         syncActivatedBase = nil
@@ -1554,10 +1574,42 @@ final class AppState {
     /// request header, never in a URL (verifier finding M3), and the loader
     /// caches in memory only.
     func artworkData(path: String?) async -> Data? {
-        guard let path, !path.isEmpty,
-              let server = activeServer, let token = server.accessToken, !token.isEmpty,
+        guard let path, !path.isEmpty else { return nil }
+        if let url = URL(string: path), let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            return await PlexImageLoader.shared.remoteArtworkData(url: url)
+        }
+        guard let server = activeServer, let token = server.accessToken, !token.isEmpty,
               let base = activeBaseURL ?? server.primaryBaseURL else { return nil }
         return await PlexImageLoader.shared.data(baseURL: base, path: path, token: token)
+    }
+
+    // MARK: - Watchlist session bridge
+
+    /// Account token for the active Plex Home profile: admin JWT or the
+    /// in-memory switched profile token. Used for Discover watchlist calls.
+    func watchlistAccountToken() async -> String? {
+        if let token = activeProfileToken, !token.isEmpty { return token }
+        return try? await auth.accountToken
+    }
+
+    /// Cache scope for the watchlist: the active Plex Home profile id.
+    var watchlistScopeUserID: String {
+        activeProfileID ?? account?.id ?? "account"
+    }
+
+    /// Library GUID → server ratingKey index for the active server; `nil`
+    /// when the server is unreachable so rows can keep an unknown match state.
+    func watchlistServerGuidIndex() async -> [String: String]? {
+        guard activeServer != nil else { return nil }
+        do {
+            return try await serverRequest { client in
+                try await client.libraryGuidIndex()
+            }
+        } catch {
+            Log.note("watchlist: server GUID index unavailable — \(PlexRedactor.redact(error.localizedDescription))")
+            return nil
+        }
     }
 
     /// Phase 6: resolves one download's source from live metadata — the part

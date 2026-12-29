@@ -189,6 +189,34 @@ public struct PlexServerClient: Sendable {
         return (response.container.metadata ?? [], response.container.totalSize ?? 0)
     }
 
+    /// Loads a GUID → server ratingKey index across every movie/show
+    /// library. Watchlist metadata lives on Plex's Discover host with
+    /// `plex://...` GUID keys, so this index is how watchlist entries map to
+    /// playable server items on the active server.
+    public func libraryGuidIndex(pageSize: Int = 200) async throws -> [String: String] {
+        let size = max(1, pageSize)
+        let allSections = try await sections()
+        var index: [String: String] = [:]
+        for section in allSections {
+            guard let sectionID = section.sectionID,
+                  let type = section.type, type == "movie" || type == "show" else { continue }
+            var start = 0
+            while true {
+                let (items, totalSize) = try await sectionItems(
+                    sectionID: sectionID, start: start, size: size, sectionType: type)
+                for item in items {
+                    if let guid = item.guid, !guid.isEmpty {
+                        index[guid] = item.ratingKey
+                    }
+                }
+                if items.isEmpty { break }
+                start += items.count
+                if totalSize > 0 ? start >= totalSize : items.count < size { break }
+            }
+        }
+        return index
+    }
+
     /// `GET /library/metadata/{ratingKey}` — full item incl. `Media[].Part[]`.
     /// Part keys carry analysis stamps; always re-resolve by ratingKey before
     /// using them (PLAN.md §6.2).

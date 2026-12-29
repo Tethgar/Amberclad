@@ -1057,6 +1057,32 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 > **Addendum 5 (2026-12-28):** Supersedes the `NSGlassEffectView` backdrop in Addendum 4: its edge refraction left a visible gray vignette along the window edge, so blank rail whites never matched the page exactly. The backdrop is now `NSVisualEffectView` (`.hudWindow`, `.withinWindow`, fixed `.active` state) with a per-channel `CIColorMatrix` removing the material's gray floor — blank rail pixels measure exactly `(255,255,255)` in light mode and black in dark mode across the full width, while blurred Home rows remain visible behind the rail and focused/unfocused pixels match exactly.
 >
 > **Addendum 6 (2026-12-28):** Supersedes the trailing soft fade in Addendum 1: all edge fades are removed from Home shelves. Horizontal rows stay full-window but clip cleanly at the window edges with no mask; the sidebar blur remains the only edge treatment.
+>
+> **Addendum 7 (2026-12-29):** Watchlist tab added below Home. Live-verified account-scoped Plex Discover API (`discover.provider.plex.tv` list/add/remove; admin and managed-profile tokens); Discover `ratingKey` derived from the item `guid` path segment and matched to active-server movie/show items via a GUID index; unmatched items show "Not on this server" and remain removable. Per-profile cache lives in SQLite schema v3 (`watchlist_cache`), offline cached rows are read-only. Detail action row and PosterCard context menus toggle Add/Remove Watchlist; Watchlist header has Plex-style sort options (Added At, Title, Release Date, Audience Rating, Critic Rating, Available At, with direction toggle) and a persisted grid-size slider. Wire-shape fixture and notes live in `docs/watchlist/fixtures/`.
+>
+> **Addendum 8 (2026-12-29):** Player bottom chrome restyled from SwiftTube's inspected `PlayerSurface.swift` reference (`PlayerChrome` / `PlayerControlsBar` / `PlayerIconButton` / `PlayerScrubBar`): full-width scrub rail above a 17pt-radius Liquid Glass control capsule, 32×32 icon buttons with 15pt semibold glyphs (17pt play/pause), 30pt menu labels, 8pt/4pt capsule padding, 4pt spacing, and 14pt horizontal/bottom + 26pt top outer insets (no 980pt max width). Scrub rail adopts SwiftTube's 12pt glass rail, 4/6pt track, 8pt tinted glass played capsule with gradient stroke, 11/14pt thumb, 1.5pt chapter ticks, segment capsules for Amberclad markers, and 12pt tooltip; Amberclad's existing button set is unchanged (no SwiftTube-only controls ported).
+>
+> **Addendum 9 (2026-12-29):** Clicking anywhere in the video viewport toggles play/pause (inline 16:9 frame and full-screen stage; chrome/cards consume their own clicks). Window traffic lights hide while the player route is on screen and reveal when the pointer enters the top-left title-bar band (`TopAreaHoverMonitor` remains active on the player route), restoring on non-player routes. Icon-button hover now brightens the glyph instead of drawing a rounded gray hover tile (user-reported gray glow beside play).
+>
+> **Addendum 10 (2026-12-29):** Player scrubber polish: engine-resident range underlines moved inside the 12pt glass scrub rail (nothing renders below the bar); immediate custom tooltip pills added above every bottom-chrome control (clearing the scrub rail) and below the top-bar Back button; hovering/dragging the scrubber now shows a 192×108 video still card with timestamp/chapter strip sourced from AetherEngine `scrubThumbnail` with an owned `FrameExtractor` nearest-keyframe fallback for positions outside the resident window.
+>
+> **Addendum 11 (2026-12-29):** Chrome hover polish: Play/Pause, Back 10s and Forward 10s have no tooltips; the remaining control/menu button tooltips stay. All chrome buttons/menu glyphs and the top-bar Back chevron highlight in the app accent color on hover (active toggles also use accent), with no gray hover tile.
+>
+> **Addendum 12 (2026-12-29):** Scrub previews honor AetherEngine's `supportsCacheBackedStills` contract (DV P5 shows time-only), convert item→source time via `presentationAxisMap` for the keyframe-extractor fallback, and release preview decoders on scrub end; stale stills are hidden while a new bucket loads or across item changes. Top-bar Back tooltip is leading-aligned below the button; text-only scrub tooltip sits clear of the rail with single 10pt horizontal padding.
+>
+> **Addendum 13 (2026-12-29):** Removed the extra engine-resident seekable-range underline from the scrubber entirely; the buffered fill inside the rail is the single buffer line and nothing renders below the scrub bar. Text-only scrub tooltip uses the constant 260pt pill cap and is positioned around its clamped frame width so it follows the pointer (no bar-width frame).
+>
+> **Addendum 14 (2026-12-29):** Scrub preview card follows the pointer continuously: the last decoded still for the current item remains in the 192×136 card while the next 0.5s bucket decodes (and across hover-exit so re-entry starts with a card), instead of collapsing to the text pill between buckets; stills never carry across an item/session change. Supersedes Addendum 12's clause that stale stills are hidden while a new bucket loads for the same item.
+>
+> **Addendum 15 (2026-12-29):** Scrub preview loading is now a coalescing loop (`ScrubPreviewLoader`): one fetch stays in flight while the newest 0.5s target is recorded, and the newest target starts immediately when the fetch returns (55ms debounce removed, no cancel-per-move). Previews keep updating during continuous mouse movement at decode speed instead of only after movement stops.
+>
+> **Addendum 16 (2026-12-29):** Dynamic Theater aspect-ratio lock icon is white when On and accent orange when Off, with a short tooltip reading only "Aspect Ratio Lock: On" or "Aspect Ratio Lock: Off".
+>
+> **Addendum 17 (2026-12-29):** Player chrome hides the Full-screen Stage button while windowed; it appears only in native window full screen or while the stage itself is active (as the exit control).
+>
+> **Addendum 18 (2026-12-29):** Removed the mini-player button from the player chrome in windowed and full-screen modes; mini-player behaviour and the `I` shortcut are unchanged.
+>
+> **Addendum 19 (2026-12-29):** Playback Info moved from its standalone chrome icon into the More menu (first item: Playback Info, then Copy Diagnostics, then Stop & Back); ⌘I shortcut unchanged.
 
 ---
 

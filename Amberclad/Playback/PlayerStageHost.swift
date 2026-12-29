@@ -117,7 +117,17 @@ final class PlayerStageContainerView: NSView {
         guard heroRect.contains(local) else { return nil }
         // Consume the hit (never let a click on the docked video fall through
         // to the page behind it); the SwiftUI mini chrome/tap layer sits above.
-        return super.hitTest(point) ?? self
+        // Returning self (not a child surface) lets `mouseDown` implement
+        // click-the-video-to-toggle-play/pause for the full-screen stage.
+        return self
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard event.clickCount == 1 else {
+            super.mouseDown(with: event)
+            return
+        }
+        controller?.togglePlaybackFromSurfaceClick()
     }
 
     /// Gate from `PlayerSurfaceHitPolicy` (pure, tested in PlaybackKit):
