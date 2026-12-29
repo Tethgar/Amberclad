@@ -3,13 +3,31 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.1</title>
-            <pubDate>Mon, 28 Dec 2026 16:54:46 -0500</pubDate>
-            <sparkle:version>2</sparkle:version>
-            <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+            <title>0.1.2</title>
+            <pubDate>Mon, 28 Dec 2026 21:23:41 -0500</pubDate>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.1/Amberclad-0.1.1.dmg" length="23538176" type="application/octet-stream" sparkle:edSignature="FngtQqY17ObcVXxGXLqYLQtpYETbrFj4sx0LiVj9fQGZiMh2BJHImryEsZZFTb0s0TJUC5dgCKUucCmMVBdJBg=="/>
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.1**
+- Profile switcher with avatars and PIN prompts, with isolated per-profile library, sync, and downloads
+- Home shelf and UI polish, 16:9 episode stills, accent play button, and title-bar chrome
+- Dynamic Theater: immediate shrink on first frame, QuickTime-style aspect lock, gesture protection, and quit/crash recovery
+- Search: always-visible search icon with a glass pill that appears only while the title bar is hovered
+- Activity tab now uses the official Plex pulse-waveform glyph
+- New app, README, and GitHub icon from the supplied artwork (rendered full-bleed without an outline frame)
+
+**Install**
+1. Open `Amberclad-0.1.2.dmg`.
+2. Drag Amberclad to the Applications folder.
+3. Launch Amberclad from Applications and sign in with Plex.
+
+**Notes**
+- Requires macOS 26.4 or later on Apple silicon.
+- This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
+- Existing 0.1.0/0.1.1 installs can also update in-app via Check for Updates once the appcast refreshes.
+]]></description>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.2/Amberclad-0.1.2.dmg" length="24440832" type="application/octet-stream" sparkle:edSignature="rLr4mmHOa3eWGH+nKDeosuV8Dk7xXrL8l0yqTk62GoEK9koz6AWI8/2+kElKnTrqt/URZNqqMDdUWD9oLxylCQ=="/>
         </item>
     </channel>
 </rss>
