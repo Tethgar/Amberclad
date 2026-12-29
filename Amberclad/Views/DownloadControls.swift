@@ -2,10 +2,13 @@ import SwiftUI
 import PlexKit
 import DownloadsKit
 
-/// The download action offered on item surfaces (Phase 6 Step 12/13):
-/// Detail's actions row, episode context menus, and library context menus.
+/// The download action offered on the item detail actions row (Phase 6
+/// Step 12/13): a round Liquid Glass icon button that expands a flyout popover
+/// with the available download options. SwiftUI `Menu` labels drop
+/// background/glass styling on macOS, so the control is a plain button plus a
+/// popover (matching SwifTube's `DownloadMenuButton` pattern).
 ///
-/// One menu button, two states:
+/// Two states:
 /// - Nothing queued/completed → "Download" (original bytes) plus, only when
 ///   the Compatible preference is ON **and** the item is not Dolby Vision
 ///   Profile 5, "Download Compatible (Beta)". The default-OFF enforcement
@@ -21,6 +24,7 @@ struct DownloadControls: View {
     let item: PlexMetadata
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
+    @State private var showingOptions = false
 
     private var hasRows: Bool {
         app.downloads.records.contains { $0.ratingKey == item.ratingKey }
@@ -37,44 +41,76 @@ struct DownloadControls: View {
     }
 
     var body: some View {
-        Menu {
-            if hasRows {
-                if hasPlayable {
-                    Button {
-                        playOffline()
-                    } label: {
-                        Label("Play Offline", systemImage: "play.fill")
-                    }
-                }
-                Button(role: .destructive) {
-                    Task { await remove() }
-                } label: {
-                    Label("Remove Download", systemImage: "trash")
-                }
-            } else {
-                Button {
-                    Task { await download(variant: .original) }
-                } label: {
-                    Label("Download", systemImage: "arrow.down.circle")
-                }
-                if offersCompatible {
-                    Button {
-                        Task { await download(variant: .compatible) }
-                    } label: {
-                        Label("Download Compatible (Beta)", systemImage: "arrow.down.circle")
-                    }
-                }
-            }
+        Button {
+            showingOptions.toggle()
         } label: {
-            Label(hasRows ? "Downloaded" : "Download",
-                  systemImage: hasRows ? "arrow.down.circle.fill" : "arrow.down.circle")
-            .font(.system(size: 12.5, weight: .semibold))
+            Image(systemName: hasRows ? "arrow.down.circle.fill" : "arrow.down.circle")
         }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
+        .buttonStyle(RoundGlassButtonStyle(theme: theme))
         .help(hasRows
               ? "This item is downloaded on this Mac"
               : "Save this item on this Mac for offline playback")
+        .accessibilityLabel(hasRows ? "Downloaded" : "Download")
+        .accessibilityHint("Show download options")
+        .popover(isPresented: $showingOptions, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                if hasRows {
+                    if hasPlayable {
+                        option("Play Offline", symbol: "play.fill", accented: true) {
+                            playOffline()
+                        }
+                    }
+                    option("Remove Download", symbol: "trash", destructive: true) {
+                        Task { await remove() }
+                    }
+                } else {
+                    option("Download", symbol: "arrow.down.circle.fill", accented: true) {
+                        Task { await download(variant: .original) }
+                    }
+                    if offersCompatible {
+                        option("Download Compatible (Beta)", symbol: "arrow.down.circle") {
+                            Task { await download(variant: .compatible) }
+                        }
+                    }
+                }
+            }
+            .padding(6)
+            .frame(minWidth: 220)
+            .environment(app)
+            .environment(\.theme, theme)
+            .tint(theme.accent)
+            .preferredColorScheme(app.resolvedColorScheme)
+        }
+    }
+
+    private func option(_ title: String, symbol: String? = nil,
+                        accented: Bool = false, destructive: Bool = false,
+                        action: @escaping () -> Void) -> some View {
+        Button {
+            showingOptions = false
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .frame(width: 16)
+                        .accessibilityHidden(true)
+                }
+                Text(title)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 13, weight: accented ? .semibold : .medium))
+            .foregroundStyle(destructive
+                ? theme.danger
+                : (accented ? theme.accent : theme.textPrimary))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(HoverButtonStyle(theme: theme, radius: 6, horizontalPadding: 0, verticalPadding: 0,
+                                      hoverFill: destructive
+                                          ? theme.danger.opacity(0.16)
+                                          : theme.accent.opacity(0.18)))
     }
 
     // MARK: - Actions (shared with episode/library context menus)

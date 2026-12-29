@@ -242,6 +242,34 @@ struct AccentGlassCapsuleButtonStyle: ButtonStyle {
     }
 }
 
+/// Round Liquid Glass icon button (user decision 2026-12-28): the icon-only
+/// form of the detail action pills and the download control. Uses the same
+/// 32 pt pill height as `PillButtonStyle` so labeled and round pills align.
+struct RoundGlassButtonStyle: ButtonStyle {
+    var theme: Theme
+    var accent: Bool = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: accent ? .bold : .semibold))
+            .foregroundStyle(accent ? Color.white : theme.textPrimary)
+            .frame(width: 32, height: 32)
+            .glassSurface(
+                in: Circle(),
+                tint: accent ? theme.accent : nil,
+                interactive: true,
+                fallbackFill: accent
+                    ? theme.accent.opacity(configuration.isPressed ? 0.82 : 1)
+                    : (configuration.isPressed ? theme.hover : theme.chip),
+                fallbackStroke: accent ? theme.accent.opacity(0.45) : theme.hairline,
+                fallbackShadow: accent ? theme.accent.opacity(0.28) : nil,
+                fallbackShadowRadius: accent ? 10 : 0,
+                fallbackShadowY: accent ? 4 : 0
+            )
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+    }
+}
+
 /// A white glass button for actions rendered over the dark video viewport.
 struct VideoOverlayButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
