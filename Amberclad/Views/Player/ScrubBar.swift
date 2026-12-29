@@ -388,7 +388,7 @@ struct ScrubBar: View {
             )
             .animation(.easeOut(duration: 0.12), value: hovering)
         }
-        .frame(height: 20)
+        .frame(height: PlayerChromeMetrics.scrubBarHeight)
         .onChange(of: previewTaskKey, initial: true) { _, _ in
             syncPreviewLoader()
         }

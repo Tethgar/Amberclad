@@ -100,9 +100,11 @@ struct PlayerStageOverlay: View {
 
                 // 2c. Skip pill + undo banner (Step 11): video-anchored inside
                 // the hero rect (bottom-trailing pill, bottom-leading banner),
-                // above the persistent surface and subtitles, below the cards
-                // and chrome. Pure UI driven by the coordinator's throttled
-                // `SkipDecision` and once-per-marker `SkipUndoBanner`.
+                // lifted above the bottom chrome's scrub rail so controls never
+                // cover them; above the persistent surface and subtitles,
+                // below the cards and chrome. Pure UI driven by the
+                // coordinator's throttled `SkipDecision` and once-per-marker
+                // `SkipUndoBanner`.
                 if let surface = output.surfaceRect,
                    surface.rect.width > 1, surface.rect.height > 1,
                    // The (opaque, hit-test-transparent) loading cover renders
@@ -113,6 +115,7 @@ struct PlayerStageOverlay: View {
                     || SkipPillPresentation.model(for: playback.skipDecision) != nil {
                     SkipOverlayView(
                         heroRect: surface.rect,
+                        stageSize: proxy.size,
                         phase: output.phase,
                         pipActive: playback.isPiPActive,
                         hasCard: cardPresented,
@@ -356,9 +359,9 @@ private struct NaturalSizeKey: PreferenceKey {
 /// route (moved from `PlayerPage` in Step 7; also docked over the mini rect).
 ///
 /// Step 12 (slimmed Up Next, Q13): when a next episode was resolved for the
-/// ended item (`playback.upNext != nil`), the card gains a primary **Next
-/// Episode** action (same `playNextEpisode()` path as the credits pill and
-/// the `N` key) with Play Again demoted to secondary; the card is otherwise
+/// ended item (`playback.upNext != nil`), the card gains a **Next Episode**
+/// action (same `playNextEpisode()` path as the credits pill and the `N` key)
+/// in the same glass capsule style as Play Again / Back; the card is otherwise
 /// unchanged (movies, last episodes, unresolved Up Next → no dead button).
 private struct PlayerEndedCard: View {
     let playback: PlaybackCoordinator
@@ -394,20 +397,25 @@ private struct PlayerEndedCard: View {
             }
             HStack(spacing: 8) {
                 if next != nil {
-                    Button {
-                        guard takeEndedCardAction() else { return }
-                        playback.playNextEpisode()
-                    } label: {
-                        Label("Next Episode", systemImage: "forward.end.fill")
-                    }
-                    .buttonStyle(AccentButtonStyle(theme: theme, radius: 10))
-                    .disabled(actionTaken)
+                    // User request 2026-12-29: Back swapped into the leading
+                    // slot, Next Episode into the trailing slot; all three use
+                    // the same glass capsule style.
+                    backButton
 
                     Button {
                         guard takeEndedCardAction() else { return }
                         playAgain()
                     } label: {
                         Label("Play Again", systemImage: "arrow.counterclockwise")
+                    }
+                    .buttonStyle(PlayerCardButtonStyle())
+                    .disabled(actionTaken)
+
+                    Button {
+                        guard takeEndedCardAction() else { return }
+                        playback.playNextEpisode()
+                    } label: {
+                        Label("Next Episode", systemImage: "forward.end.fill")
                     }
                     .buttonStyle(PlayerCardButtonStyle())
                     .disabled(actionTaken)
@@ -420,14 +428,9 @@ private struct PlayerEndedCard: View {
                     }
                     .buttonStyle(AccentButtonStyle(theme: theme, radius: 10))
                     .disabled(actionTaken)
-                }
 
-                Button {
-                    backAction()
-                } label: {
-                    Label("Back", systemImage: "chevron.left")
+                    backButton
                 }
-                .buttonStyle(PlayerCardButtonStyle())
             }
         }
         .padding(26)
@@ -440,6 +443,15 @@ private struct PlayerEndedCard: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
         )
+    }
+
+    private var backButton: some View {
+        Button {
+            backAction()
+        } label: {
+            Label("Back", systemImage: "chevron.left")
+        }
+        .buttonStyle(PlayerCardButtonStyle())
     }
 
     /// "Next: S1 · E2 · Title" caption for the resolved next episode; nil when

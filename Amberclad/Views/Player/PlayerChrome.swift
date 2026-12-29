@@ -2,6 +2,28 @@ import AppKit
 import PlaybackKit
 import SwiftUI
 
+/// Shared bottom-chrome geometry. `SkipOverlayView` uses the same metrics to
+/// keep its pill and undo banner clear of the scrub rail in every mode.
+enum PlayerChromeMetrics {
+    static let bottomInset: CGFloat = 14
+    static let rowSpacing: CGFloat = 4
+    static let capsuleVerticalPadding: CGFloat = 4
+    static let controlHeight: CGFloat = 32
+    static let scrubBarHeight: CGFloat = 20
+    /// Gap between the top of the scrub rail and the skip overlay's lower edge.
+    static let skipOverlayGap: CGFloat = 12
+
+    /// Distance from the bottom of the stage to the top of the scrub rail.
+    static var scrubBarTopFromBottom: CGFloat {
+        bottomInset + capsuleVerticalPadding * 2 + controlHeight + rowSpacing + scrubBarHeight
+    }
+
+    /// Minimum distance from the stage bottom for skip pill / undo banner.
+    static var skipOverlayBottomClearance: CGFloat {
+        scrubBarTopFromBottom + skipOverlayGap
+    }
+}
+
 /// Bottom player chrome styled after SwiftTube's `PlayerChrome` /
 /// `PlayerControlsBar` / `PlayerScrubBar` (reference:
 /// `SwifTube/Player/PlayerSurface.swift`): a full-width scrub rail directly
@@ -49,7 +71,7 @@ struct PlayerChrome: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: PlayerChromeMetrics.rowSpacing) {
             ScrubBar(
                 currentTime: playback.currentTime,
                 duration: playback.duration,
@@ -146,7 +168,7 @@ struct PlayerChrome: View {
                 moreMenu
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.vertical, PlayerChromeMetrics.capsuleVerticalPadding)
             .glassSurface(
                 in: RoundedRectangle(cornerRadius: 17, style: .continuous),
                 interactive: false,
@@ -154,12 +176,15 @@ struct PlayerChrome: View {
             )
         }
         .padding(.horizontal, 14)
-        .padding(.bottom, 14)
-        .padding(.top, 26)
+        .padding(.bottom, PlayerChromeMetrics.bottomInset)
         // Clicks in the chrome's padding/capsule background belong to the
         // chrome (never fall through to the video click-to-pause surface).
+        // The 26pt top inset is applied outside this hit shape so it stays
+        // click-through: the skip pill sits 12pt above the scrub rail and
+        // must not lose its lower edge to the chrome's transparent top pad.
         .contentShape(Rectangle())
         .onTapGesture {}
+        .padding(.top, 26)
         // Keep every in-player control white regardless of the app accent or
         // light appearance (SwiftTube parity; borderless menus inherit this).
         .environment(\.colorScheme, .dark)
@@ -367,7 +392,8 @@ private struct PlayerIconButton: View {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(iconColor)
-                .frame(width: 32, height: 32)
+                .frame(width: PlayerChromeMetrics.controlHeight,
+                       height: PlayerChromeMetrics.controlHeight)
                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)

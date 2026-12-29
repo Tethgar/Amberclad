@@ -86,8 +86,11 @@ struct SkipBanner: View {
 
 /// Video-anchored skip layer mounted in `PlayerStageOverlay`: positions the
 /// pill bottom-trailing and the undo banner bottom-leading inside the hero
-/// rect (stage top-left coordinates), inset from the video edges. Both are
-/// drawn above the persistent surface and subtitle overlay, below the
+/// rect (stage top-left coordinates), inset from the video edges. The lower
+/// edge is clamped above the bottom chrome's scrub rail so neither is hidden
+/// behind the control capsule (full window width / full-screen stage), while
+/// tall letterboxed windows still anchor to the hero bottom. Both are drawn
+/// above the persistent surface and subtitle overlay, below the
 /// loading/ended/failure cards and the full-screen stage chrome.
 ///
 /// Visibility follows `SkipOverlayVisibility` (inline / full-screen stage
@@ -96,6 +99,8 @@ struct SkipBanner: View {
 /// glass capsules themselves.
 struct SkipOverlayView: View {
     let heroRect: CGRect
+    /// Full stage size in the same top-left coordinate space as `heroRect`.
+    let stageSize: CGSize
     let phase: PlayerPresentationPhase
     let pipActive: Bool
     let hasCard: Bool
@@ -111,18 +116,25 @@ struct SkipOverlayView: View {
     var body: some View {
         let shows = SkipOverlayVisibility.shows(phase: phase, pipActive: pipActive, hasCard: hasCard)
         let pill = SkipPillPresentation.model(for: decision)
+        // Bottom edge clears the scrub rail (and its control capsule below)
+        // in full-width/full-screen layouts, without leaving the hero rect in
+        // tall letterboxed windows.
+        let chromeClearanceY = stageSize.height - PlayerChromeMetrics.skipOverlayBottomClearance
+        let bottomInset = max(Self.inset, heroRect.maxY - chromeClearanceY)
         ZStack(alignment: .topLeading) {
             if shows, heroRect.width > 1, heroRect.height > 1 {
                 if let pill {
                     SkipPill(model: pill, onSkip: onSkip, onNextEpisode: onNextEpisode)
-                        .padding(Self.inset)
+                        .padding(.horizontal, Self.inset)
+                        .padding(.bottom, bottomInset)
                         .frame(width: heroRect.width, height: heroRect.height, alignment: .bottomTrailing)
                         .position(x: heroRect.midX, y: heroRect.midY)
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomTrailing)))
                 }
                 if let banner {
                     SkipBanner(banner: banner, onUndo: onUndo)
-                        .padding(Self.inset)
+                        .padding(.horizontal, Self.inset)
+                        .padding(.bottom, bottomInset)
                         .frame(width: heroRect.width, height: heroRect.height, alignment: .bottomLeading)
                         .position(x: heroRect.midX, y: heroRect.midY)
                         .transition(.opacity)

@@ -1083,6 +1083,16 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 > **Addendum 18 (2026-12-29):** Removed the mini-player button from the player chrome in windowed and full-screen modes; mini-player behaviour and the `I` shortcut are unchanged.
 >
 > **Addendum 19 (2026-12-29):** Playback Info moved from its standalone chrome icon into the More menu (first item: Playback Info, then Copy Diagnostics, then Stop & Back); ⌘I shortcut unchanged.
+>
+> **Addendum 20 (2026-12-29):** Skip Intro / Skip Credits / Next Episode pill and the skip-undo banner are clamped above the bottom chrome's scrub rail so the player controls never cover them; bottom clearance uses shared `PlayerChromeMetrics` (rail top + 12pt), while tall letterboxed windows still anchor inside the hero rect.
+>
+> **Addendum 21 (2026-12-29):** On the Finished card, Next Episode now uses the same glass capsule style as Play Again and Back (no solid accent rounded rectangle).
+>
+> **Addendum 22 (2026-12-29):** Finished-card buttons with a resolved next episode are ordered Back, Play Again, Next Episode (Next Episode and Back swapped); all three share the same glass capsule style.
+>
+> **Addendum 23 (2026-12-29):** Player chrome's hit shape now ends at the scrub-rail top (the 26pt top pad is outside `.contentShape`/`.onTapGesture`), so the clamped skip pill/undo banner remain clickable through their full height while chrome is visible.
+>
+> **Addendum 24 (2026-12-29):** App icon replaced with the user-supplied 2026-12-29 mark (inverted amber hexagon stack + white chevron on dark squircle), cropped full-bleed and regenerated into all ten macOS sizes; README icon cache-busted to `?v=6`.
 
 ---
 
