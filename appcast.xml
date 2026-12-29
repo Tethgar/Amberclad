@@ -3,20 +3,23 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.4</title>
-            <pubDate>Mon, 28 Dec 2026 23:41:06 -0500</pubDate>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>0.1.4</sparkle:shortVersionString>
+            <title>0.1.5</title>
+            <pubDate>Tue, 29 Dec 2026 13:46:39 -0500</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>0.1.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.3**
-- Sidebar: selected rows now use the Liquid Glass rounded-square treatment; icon-only rows center under the traffic light and show Liquid Glass title capsules on hover.
-- Detail actions: the download control is now a round Liquid Glass icon button that opens a flyout with download options.
-- Detail actions: play, from-beginning, watched, and offline-play pills collapse to round icon-only pills when the full labels do not fit unwrapped.
-- Settings: removed the third-party design credit from the About card.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.4**
+- Watchlist: new account-scoped Watchlist tab below Home with Plex Discover sync, active-server matching, sort options, a grid-size slider, add/remove actions on detail pages and poster menus, and an offline read-only cache.
+- Player chrome: restyled scrub rail and glass control capsule, video preview stills while scrubbing, click-anywhere-on-video to play/pause, hover tooltips and accent highlights, clearer aspect-ratio lock state, Playback Info moved into the More menu, and windowed-only chrome buttons cleaned up.
+- Skip controls: Skip Intro / Skip Credits / Next Episode pills and undo banners now sit above the scrub rail instead of behind the player controls.
+- Finished screen: Next Episode now matches the glass pill style of Play Again and Back, with Back moved to the leading position.
+- Refreshed app icon.
+- Window chrome: traffic lights hide during video playback and reveal when hovering the top-left title bar; sidebar glass color matching is now focus-invariant.
+- Database: schema v3 adds the per-profile watchlist cache.
 
 **Install**
-1. Open `Amberclad-0.1.4.dmg`.
+1. Open `Amberclad-0.1.5.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -25,7 +28,7 @@
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
 ]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.4/Amberclad-0.1.4.dmg" length="24505344" type="application/octet-stream" sparkle:edSignature="MHNILDJ/uCG2m3YZgAErdwiwgu23bl4QuU5gEQ8mCIwbdzauBGrBccz617fXBuDV1l7SEd8or//myP4n2e5BCA=="/>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.5/Amberclad-0.1.5.dmg" length="24580096" type="application/octet-stream" sparkle:edSignature="LNc1dVsJbnUwe9ZTfdtV54Z+yfZR2Loidg6OCtD8wUlqXh3srHHoy31wEUapibtoX4jvSJk/lDlLzydF51rPAA=="/>
         </item>
     </channel>
 </rss>
