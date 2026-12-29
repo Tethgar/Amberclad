@@ -1,3 +1,5 @@
+import AppKit
+import CoreImage
 import SwiftUI
 
 /// Left icon rail (PLAN.md §2.2): 80 pt icons-only default, 204 pt expanded.
@@ -49,6 +51,9 @@ struct SidebarView: View {
         }
         .frame(width: width)
         .frame(maxHeight: .infinity)
+        .background {
+            SidebarGlassBackground(isDark: theme.isDark)
+        }
     }
 
     @ViewBuilder
@@ -206,27 +211,116 @@ struct SidebarView: View {
     }
 }
 
-/// Clear Liquid Glass sheen for the floating sidebar (user decisions
-/// 2026-12-28). Rendered as a direct sibling above the content layer so the
-/// blend applies to Home shelves scrolling behind the rail: `plusLighter` in
-/// light mode matches the clear glass material's additive light transmission
-/// (white backgrounds stay pure white, so the rail is invisible over blank
-/// space), while `overlay` in dark mode lifts content behind the rail without
-/// graying pure black. Both blends are rendered by SwiftUI and therefore
-/// identical while the window is focused or unfocused.
-struct SidebarGlassSheen: View {
+/// Clear Liquid Glass backdrop for the floating sidebar (user decisions
+/// 2026-12-28): real within-window Liquid Glass (`NSGlassEffectView`, the
+/// view behind SwiftUI `glassEffect`) that blurs/refracts Home shelves
+/// scrolling behind it, with blank rail areas matching the window background
+/// exactly and visual values identical while the window is focused or
+/// unfocused.
+///
+/// `NSGlassEffectView` changes material when the window loses key status.
+/// Locking `_subduedState = 1` selects its stable subdued glass rendering for
+/// both states; a color matrix then removes the material's gray floor so an
+/// empty light rail maps to pure white and an empty dark rail to black while
+/// blurred content behind stays visible. The glass view extends past the
+/// rail and is clipped so its own lensing rim never draws a hairline over
+/// blank space. If AppKit's glass view is ever unavailable, the fixed-active
+/// `.hudWindow` effect view is used as a fallback.
+private struct SidebarGlassBackground: NSViewRepresentable {
     let isDark: Bool
 
-    var body: some View {
-        if isDark {
-            Color.white
-                .opacity(0.45)
-                .blendMode(.overlay)
+    func makeNSView(context: Context) -> SidebarGlassNSView {
+        let view = SidebarGlassNSView()
+        view.setDark(isDark)
+        return view
+    }
+
+    func updateNSView(_ nsView: SidebarGlassNSView, context: Context) {
+        nsView.setDark(isDark)
+    }
+}
+
+private final class SidebarGlassNSView: NSView {
+    private let glassView: NSView
+    private var isDark = true
+    private var appliedDark: Bool?
+
+    /// Dark mode subtracts the glass floor's linear-light pedestal so black
+    /// backgrounds read as black. Light mode applies a gain/bias contrast
+    /// matrix that maps the glass's gray floor to pure white, so the rail
+    /// matches blank white space while blurred shelves behind remain visible.
+    private static let darkFloorBias: CGFloat = 0.007
+    private static let lightGain: CGFloat = 1.5
+    private static let lightBias: CGFloat = -0.3
+
+    override init(frame frameRect: NSRect) {
+        let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type
+        if let glassClass {
+            let view = glassClass.init(frame: .zero)
+            // Keep this glass as its own layer/shape rather than blending into
+            // nearby controls, and make it a full-height rectangular pane.
+            if view.responds(to: Selector(("set_disableEmbeddingCount:"))) {
+                view.setValue(1, forKey: "_disableEmbeddingCount")
+            }
+            if view.responds(to: Selector(("setCornerRadius:"))) {
+                view.setValue(0, forKey: "cornerRadius")
+            }
+            // Fixed subdued glass appearance: identical when focused or not.
+            if view.responds(to: Selector(("set_subduedState:"))) {
+                view.setValue(1, forKey: "_subduedState")
+            }
+            glassView = view
         } else {
-            Color.white
-                .opacity(0.10)
-                .blendMode(.plusLighter)
+            let effect = NSVisualEffectView()
+            effect.material = .hudWindow
+            effect.blendingMode = .withinWindow
+            effect.state = .active
+            glassView = effect
         }
+        super.init(frame: frameRect)
+        glassView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(glassView)
+        NSLayoutConstraint.activate([
+            glassView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            // Extend past the rail edge and clip so the glass view's own
+            // rim never paints a hairline over blank space.
+            glassView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 32),
+            glassView.topAnchor.constraint(equalTo: topAnchor, constant: -32),
+            glassView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: 32),
+        ])
+        wantsLayer = true
+        layer?.masksToBounds = true
+        layerUsesCoreImageFilters = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        appliedDark = nil
+        setDark(isDark)
+    }
+
+    func setDark(_ dark: Bool) {
+        isDark = dark
+        guard appliedDark != dark, let layer else { return }
+        appliedDark = dark
+        glassView.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        layer.filters = dark
+            ? [Self.colorMatrix(gain: 1, bias: -Self.darkFloorBias)]
+            : [Self.colorMatrix(gain: Self.lightGain, bias: Self.lightBias)]
+    }
+
+    private static func colorMatrix(gain: CGFloat, bias: CGFloat) -> CIFilter {
+        let filter = CIFilter(name: "CIColorMatrix")!
+        filter.setValue(CIVector(x: gain, y: 0, z: 0, w: 0), forKey: "inputRVector")
+        filter.setValue(CIVector(x: 0, y: gain, z: 0, w: 0), forKey: "inputGVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: gain, w: 0), forKey: "inputBVector")
+        filter.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+        filter.setValue(CIVector(x: bias, y: bias, z: bias, w: 0), forKey: "inputBiasVector")
+        return filter
     }
 }
 

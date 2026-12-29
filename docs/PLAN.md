@@ -1051,6 +1051,8 @@ These are the concrete, reusable values from SwifTube's `Theme.swift`, cards, si
 > **Addendum 2 (2026-12-28):** The shelf leading fade is removed. The left sidebar is now a near-black within-window Liquid Glass panel (`NSVisualEffectView` `.hudWindow`, fixed `.active` state, linear pedestal removal so black backgrounds stay black) floating over the content layer; Home's horizontal category rows scroll underneath it. Sidebar visual values are identical whether the window is focused or unfocused. Non-Home routes keep a leading sidebar-width inset; the floating sidebar width is published as `AppState.sidebarWidth`.
 >
 > **Addendum 3 (2026-12-28):** Supersedes Addendum 2's frosted backdrop material. The floating sidebar now uses a clear Liquid Glass sheen over the content layer: a SwiftUI sibling above `ContentArea` blends `plusLighter` white 10% in light mode (crisp additive transmission, white backgrounds stay pure white so the rail is invisible over blank space) or `overlay` white 45% in dark mode (lifts content behind the rail while pure black stays black), with a transparent input shield blocking click-through in the blank rail. Sidebar visual values remain identical focused or unfocused; Addendum 2's geometry and inset contract still applies.
+>
+> **Addendum 4 (2026-12-28):** Supersedes Addendum 3's additive sheen. The sidebar backdrop is again an actual within-window Liquid Glass material (`NSGlassEffectView`, fixed subdued rendering so focused/unfocused values match) with a color matrix mapping blank rail pixels to pure window background (light gray floor -> pure white, dark floor -> black) while real blurred/refracted content stays visible behind the rail. A transparent input shield still blocks click-through in blank rail areas.
 
 ---
 

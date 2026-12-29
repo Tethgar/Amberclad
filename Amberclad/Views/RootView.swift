@@ -168,20 +168,14 @@ struct RootView: View {
         case .failed(let message):
             ConnectionFailureView(message: message)
         case .ready:
-            // Content fills the window; the clear Liquid Glass sidebar sheen
-            // and rail float above it so Home's horizontal shelves scroll
-            // underneath with the light-transmission blend applied.
+            // Content fills the window; the Liquid Glass sidebar floats above
+            // it so Home's horizontal shelves scroll underneath the glass.
             ZStack(alignment: .topLeading) {
                 ContentArea()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if !app.isPlayerOnTop {
-                    SidebarGlassSheen(isDark: theme.isDark)
-                        .frame(width: app.sidebarWidth)
-                        .frame(maxHeight: .infinity)
-                        .allowsHitTesting(false)
-                        .zIndex(9)
-                    // Keep cards scrolling behind the clear rail from
-                    // receiving clicks or hover in the blank rail area.
+                    // Keep cards scrolling behind the rail from receiving
+                    // clicks or hover in the blank rail area.
                     Color.clear
                         .contentShape(Rectangle())
                         .frame(width: app.sidebarWidth)
@@ -189,7 +183,7 @@ struct RootView: View {
                         .onTapGesture {}
                         .onHover { _ in }
                         .accessibilityHidden(true)
-                        .zIndex(9.5)
+                        .zIndex(9)
                     SidebarView()
                         .zIndex(10)
                 }
