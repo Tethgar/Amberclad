@@ -39,7 +39,8 @@ struct SidebarView: View {
                        badgeHint: app.downloads.activeCount + app.downloads.failedCount == 1
                            ? "download in progress or failed"
                            : "downloads in progress or failed")
-            sidebarRow(route: .activity, title: "Activity", systemImage: "person.2")
+            sidebarRow(route: .activity, title: "Activity", systemImage: "waveform.path.ecg",
+                       activityIcon: true)
             accountButton
                 .padding(.bottom, 14)
                 .padding(.top, 4)
@@ -47,6 +48,18 @@ struct SidebarView: View {
         .frame(width: width)
         .frame(maxHeight: .infinity)
         .background(theme.sidebar)
+    }
+
+    @ViewBuilder
+    private func sidebarGlyph(systemImage: String, activityIcon: Bool, iconsOnly: Bool) -> some View {
+        if activityIcon {
+            PlexActivityIcon()
+                .stroke(style: StrokeStyle(lineWidth: 2.15, lineCap: .round, lineJoin: .round))
+                .frame(width: iconsOnly ? 18 : 16, height: iconsOnly ? 18 : 16)
+        } else {
+            Image(systemName: systemImage)
+                .font(.system(size: iconsOnly ? 16 : 14.5, weight: .medium))
+        }
     }
 
     private func libraryIcon(_ type: String?) -> String {
@@ -59,6 +72,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func sidebarRow(route: AppState.Route, title: String, systemImage: String,
+                            activityIcon: Bool = false,
                             badgeCount: Int = 0,
                             badgeHint: String = "sync rows need attention") -> some View {
         let selected = app.topLevelRoute == route
@@ -66,8 +80,7 @@ struct SidebarView: View {
             app.selectTopLevel(route)
         } label: {
             if app.sidebarIconsOnly {
-                Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .medium))
+                sidebarGlyph(systemImage: systemImage, activityIcon: activityIcon, iconsOnly: true)
                     .foregroundStyle(selected ? theme.accent : theme.textSecondary)
                     .frame(width: 40, height: 36)
                     .background(
@@ -86,8 +99,7 @@ struct SidebarView: View {
                     .contentShape(Rectangle())
             } else {
                 HStack(spacing: 10) {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 14.5, weight: .medium))
+                    sidebarGlyph(systemImage: systemImage, activityIcon: activityIcon, iconsOnly: false)
                         .frame(width: 20)
                     Text(title)
                         .font(.system(size: 13.5, weight: selected ? .semibold : .medium))
@@ -190,6 +202,26 @@ struct SidebarView: View {
             .environment(\.theme, theme)
             .task { await app.refreshHomeProfiles() }
         }
+    }
+}
+
+/// Official Plex Activity glyph: a rounded horizontal–drop–spike–horizontal
+/// pulse line, traced from the user-supplied Plex Activity icon reference.
+private struct PlexActivityIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24
+        let sy = rect.height / 24
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var path = Path()
+        path.move(to: p(2.7, 12.0))
+        path.addLine(to: p(6.0, 12.0))
+        path.addLine(to: p(9.6, 18.8))
+        path.addLine(to: p(15.4, 5.2))
+        path.addLine(to: p(19.8, 12.0))
+        path.addLine(to: p(21.3, 12.0))
+        return path
     }
 }
 

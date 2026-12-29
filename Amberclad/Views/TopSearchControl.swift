@@ -7,6 +7,9 @@ import PlexKit
 /// magnifying glass that expands left into a 26 pt capsule field (max 360 pt)
 /// with a results panel below.
 struct TopSearchControl: View {
+    /// Glass pill visibility (title bar hover / active search). The search
+    /// icon itself is always visible, matching the back chevron.
+    var showsPill: Bool = false
     var onActivityChange: ((Bool) -> Void)? = nil
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
@@ -16,6 +19,9 @@ struct TopSearchControl: View {
     @FocusState private var focused: Bool
 
     static let buttonSize: CGFloat = 26
+    /// Distance the glass pill slides down from the top on reveal: matches
+    /// the hover strip's 8 pt top padding + 26 pt pill height.
+    private static let pillRevealSlide: CGFloat = 34
     /// Extra hover-reveal band while the results panel is open so the pointer
     /// can travel from the field down onto suggestions without hiding.
     static let compactDropdownRevealHeight: CGFloat = 460
@@ -67,15 +73,24 @@ struct TopSearchControl: View {
         .padding(.trailing, 0)
         .frame(height: Self.buttonSize)
         .frame(maxWidth: expanded ? expandedWidth : Self.buttonSize)
-        .glassSurface(
-            in: Capsule(style: .continuous),
-            interactive: false,
-            fallbackFill: theme.field,
-            fallbackStroke: theme.hairline,
-            fallbackShadow: theme.shadow,
-            fallbackShadowRadius: 12,
-            fallbackShadowY: 4
-        )
+        .background {
+            if showsPill {
+                Color.clear
+                    .glassSurface(
+                        in: Capsule(style: .continuous),
+                        interactive: false,
+                        fallbackFill: theme.field,
+                        fallbackStroke: theme.hairline,
+                        fallbackShadow: theme.shadow,
+                        fallbackShadowRadius: 12,
+                        fallbackShadowY: 4
+                    )
+                    .clipShape(Capsule(style: .continuous))
+                    .transition(.offset(y: -Self.pillRevealSlide).combined(with: .opacity))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .clipShape(Capsule(style: .continuous))
     }
 

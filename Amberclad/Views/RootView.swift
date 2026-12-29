@@ -60,43 +60,48 @@ struct RootView: View {
         .overlay(alignment: .bottom) {
             toastOverlay(theme: theme)
         }
-        // Port of SwifTube's title-bar overlay: one full-width top strip holding
-        // the back pill (left, beside the traffic lights) and search (right),
-        // revealed by the top-band hover monitor and sliding down from the top
-        // of the window with the same transition as SwifTube's tab strip.
+        // Hover-revealed glass bubble for the always-visible back chevron.
+        // Slides down from the top of the window with SwifTube's transition.
         .overlay(alignment: .topLeading) {
-            if app.phase == .ready, !app.isPlayerOnTop, titleBarPillsRevealed {
-                HStack(alignment: .top, spacing: 0) {
-                    if app.canGoBack {
-                        // Passive glass bubble that slides in around the
-                        // always-visible back chevron.
-                        Color.clear
-                            .frame(width: 26, height: 26)
-                            .glassSurface(
-                                in: Circle(),
-                                interactive: false,
-                                fallbackFill: theme.field,
-                                fallbackStroke: theme.hairline,
-                                fallbackShadow: theme.shadow,
-                                fallbackShadowRadius: 12,
-                                fallbackShadowY: 4
-                            )
-                            .clipShape(Circle())
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                            .padding(.leading, WindowChromeConfigurator.titleBarBackLeading)
-                    }
-                    Spacer(minLength: 0)
-                    TopSearchControl(onActivityChange: { isTopSearchActive = $0 })
-                        .environment(\.theme, theme)
-                        .tint(theme.accent)
-                        .padding(.trailing, 8)
-                }
+            if app.phase == .ready, !app.isPlayerOnTop,
+               app.canGoBack, titleBarPillsRevealed {
+                Color.clear
+                    .frame(width: 26, height: 26)
+                    .glassSurface(
+                        in: Circle(),
+                        interactive: false,
+                        fallbackFill: theme.field,
+                        fallbackStroke: theme.hairline,
+                        fallbackShadow: theme.shadow,
+                        fallbackShadowRadius: 12,
+                        fallbackShadowY: 4
+                    )
+                    .clipShape(Circle())
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .padding(.leading, WindowChromeConfigurator.titleBarBackLeading)
+                    .padding(.top, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .ignoresSafeArea(edges: .top)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(20)
+            }
+        }
+        // Search stays mounted so its icon outline is always visible; only
+        // its glass pill reveals with the title bar (expanded search keeps
+        // the title bar engaged while typing/navigating results).
+        .overlay(alignment: .topTrailing) {
+            if app.phase == .ready, !app.isPlayerOnTop {
+                TopSearchControl(
+                    showsPill: titleBarPillsRevealed,
+                    onActivityChange: { isTopSearchActive = $0 }
+                )
+                .environment(\.theme, theme)
+                .tint(theme.accent)
+                .padding(.trailing, 8)
                 .padding(.top, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .ignoresSafeArea(edges: .top)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .zIndex(20)
+                .zIndex(21)
             }
         }
         // The back chevron itself stays visible at all times; only the glass
