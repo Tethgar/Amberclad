@@ -6,7 +6,6 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.theme) private var theme
     @State private var backHovering = false
     @State private var isTopAreaHovering = false
     @State private var isTopSearchActive = false
@@ -18,7 +17,7 @@ struct RootView: View {
         let titleBarPillsRevealed = isTopAreaHovering || isTopSearchActive
         ZStack {
             theme.background.ignoresSafeArea()
-            content
+            content(theme: theme)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Phase 5 (Option B): the one persistent engine surface lives in a
             // window-level stage above page content, below the player's
@@ -149,7 +148,7 @@ struct RootView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(theme: Theme) -> some View {
         switch app.phase {
         case .signedOut, .awaitingAuthorization:
             SignInView()
@@ -169,12 +168,28 @@ struct RootView: View {
         case .failed(let message):
             ConnectionFailureView(message: message)
         case .ready:
-            // Content fills the window; the Liquid Glass sidebar floats above
-            // it so Home's horizontal shelves scroll behind the glass.
+            // Content fills the window; the clear Liquid Glass sidebar sheen
+            // and rail float above it so Home's horizontal shelves scroll
+            // underneath with the light-transmission blend applied.
             ZStack(alignment: .topLeading) {
                 ContentArea()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if !app.isPlayerOnTop {
+                    SidebarGlassSheen(isDark: theme.isDark)
+                        .frame(width: app.sidebarWidth)
+                        .frame(maxHeight: .infinity)
+                        .allowsHitTesting(false)
+                        .zIndex(9)
+                    // Keep cards scrolling behind the clear rail from
+                    // receiving clicks or hover in the blank rail area.
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .frame(width: app.sidebarWidth)
+                        .frame(maxHeight: .infinity)
+                        .onTapGesture {}
+                        .onHover { _ in }
+                        .accessibilityHidden(true)
+                        .zIndex(9.5)
                     SidebarView()
                         .zIndex(10)
                 }
