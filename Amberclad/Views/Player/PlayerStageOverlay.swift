@@ -32,14 +32,16 @@ struct PlayerStageOverlay: View {
         let chromeVisible = app.chromeActivity.isChromeVisible(
             playback: playback, preferences: preferences
         )
-        // Dynamic Theater (Step 16, default off): armed only while the surface
-        // is steadily inline on the player route with the preference on. PiP
-        // is NOT an input (OQ2 user decision: the window stays shrunk during
-        // PiP, SwifTube parity).
+        // Dynamic Theater (Step 16, default off): armed only once playback
+        // has started (first frame ready), while the surface is steadily
+        // inline on the player route with the preference on. PiP is NOT an
+        // input (OQ2 user decision: the window stays shrunk during PiP,
+        // SwifTube parity). Shrinking is immediate once armed (no dwell/pointer).
         let dynamicTheaterArmed = DynamicTheaterGate.isArmed(
             preferenceEnabled: preferences.dynamicTheaterEnabled,
             phase: output.phase,
-            playerRouteOnTop: app.isPlayerOnTop
+            playerRouteOnTop: app.isPlayerOnTop,
+            playbackStarted: playback.firstFrameReady
         )
         let cardPresented = playback.failure != nil || playback.ended
         // Live subtitle overlay (Step 10): pure UI above the persistent video

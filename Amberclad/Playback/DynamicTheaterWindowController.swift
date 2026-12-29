@@ -6,15 +6,17 @@ import QuartzCore
 /// Drives the Step 16 Dynamic Theater window edge (P1 optional, default off).
 ///
 /// Owns the pure `DynamicTheaterWindowModel` on the main actor and executes
-/// its actions against the single app window: shrinks the window's bottom edge
-/// to the inline video viewport's bottom edge (1 pt crop) after a 2 s pointer
-/// dwell over the video or outside the window. A collapsed window ignores the
-/// pointer — the bottom-edge expansion gate was removed (user decision
-/// 2026-12-27) — and re-expands only through the restore paths (preference
-/// off, leaving inline, full screen, sheet attach, close/terminate) or the
-/// video-visibility guard. The flag is gated by `DynamicTheaterGate`
-/// (preference on + steady `.inline` + player route on top; PiP is NOT an
-/// input — the window stays shrunk during PiP, user decision OQ2).
+/// its actions against the single app window: immediately shrinks the window's
+/// bottom edge to the inline video viewport's bottom edge (1 pt crop, or exact
+/// video height while Aspect Ratio Lock is on) once playback has started and
+/// the player route is steadily inline (user decision 2026-12-28: no dwell
+/// timer and no pointer/cursor check). A collapsed window ignores the pointer
+/// (user decision 2026-12-27) and re-expands only through the restore paths
+/// (preference off, leaving inline / starting a mini-player gesture, full
+/// screen, sheet attach, close/terminate) or the video-visibility guard. The
+/// flag is gated by `DynamicTheaterGate` (preference on + first frame ready +
+/// steady `.inline` + player route on top; PiP is NOT an input — the window
+/// stays shrunk during PiP, user decision OQ2).
 ///
 /// Side-effect boundary: only the `NSWindow` frame, the pinned inline page
 /// height (`pinnedInlineHeight`, read by `PlayerPage`), and the recovery
@@ -60,18 +62,27 @@ final class DynamicTheaterWindowController {
     @ObservationIgnored nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var windowObserversInstalled = false
     @ObservationIgnored private var didAttemptLaunchRecovery = false
+    @ObservationIgnored private var launchRecoveryRanWhileKey = false
 
     /// Window constraints saved while shrunk (SwiftUI's `.frame(minHeight:)` +
     /// `.windowResizability(.contentMinSize)` may land on either property).
     @ObservationIgnored private var savedMinSize: NSSize?
     @ObservationIgnored private var savedContentMinSize: NSSize?
     @ObservationIgnored private var loweredTargetHeight: CGFloat?
+    @ObservationIgnored private var loweredTargetWidth: CGFloat?
     /// Frame autosave name removed while shrunk, reattached on expand.
     @ObservationIgnored private var savedAutosaveName: String?
     @ObservationIgnored private var lastNotifiedPhase: DynamicTheaterWindowPhase = .expanded
     @ObservationIgnored private var lastWindowFrame: CGRect = .zero
     @ObservationIgnored private var lastVideoScreenRect: CGRect?
-    @ObservationIgnored private var lastCoveredCheck: (pointer: CGPoint, windowNumber: Int, time: TimeInterval, covered: Bool)?
+    /// Active window aspect ratio while the QuickTime-style resize lock is
+    /// engaged (nil when unlocked); applied only while settled shrunk.
+    @ObservationIgnored private var lockedAspectRatio: CGFloat?
+    @ObservationIgnored private var aspectConstraintApplied = false
+    /// Suppresses the video-visibility restore guard for a short grace
+    /// window after a user live resize ends while SwiftUI's measured video
+    /// rect catches up with the new window geometry.
+    @ObservationIgnored private var liveResizeGraceDeadline: TimeInterval = 0
 
     deinit {
         timer?.invalidate()
@@ -108,11 +119,19 @@ final class DynamicTheaterWindowController {
         window = candidate
         lastWindowFrame = candidate.frame
         installWindowObservers(for: candidate)
-        runLaunchRecoveryOnce(on: candidate)
+        // Match SwifTube's RootView.onAppear: attempt launch recovery once the
+        // hosting window exists (deferred out of the current view update).
+        DispatchQueue.main.async { [weak self, weak candidate] in
+            guard let self, let candidate else { return }
+            self.attemptLaunchRecovery(on: candidate, fromKeyEvent: false)
+        }
         // Arming can arrive before the window attaches (deferred gate update);
         // start the timer now if the controller is already armed.
         refreshTimer()
     }
+
+    /// Current armed state for the monitor bridge's de-duplication check.
+    var isCurrentlyArmed: Bool { isArmed }
 
     /// Arms/disarms Dynamic Theater. Called by the monitor from the pure gate.
     /// Disarming while shrunk restores the window non-animated; disarming
@@ -122,25 +141,41 @@ final class DynamicTheaterWindowController {
         isArmed = armed
         let actions = model.setArmed(armed, now: CACurrentMediaTime(), windowFrame: window?.frame)
         execute(actions)
+        maintainAspectLock()
         refreshTimer()
     }
 
     /// Called from `PlayerPresentationController.onWillLeaveInline` before the
     /// presentation model handles any intent that leaves the steady inline
-    /// phase (minimize / full-screen stage / hide / pull gesture). Restores a
-    /// collapsed window non-animated, unpins the page, and re-syncs the
-    /// presentation stage bounds to the restored window content so the morph
-    /// that follows captures its mini/fullscreen target rect from the
-    /// expanded window. A no-op while expanded (flag-off inertness).
+    /// phase (minimize / full-screen stage / hide / pull-to-minimize gesture).
+    /// Always disarms immediately so an immediate-shrink tick cannot resize
+    /// the window mid-gesture or mid-transition, restores a collapsed window
+    /// non-animated, unpins the page, and re-syncs the presentation stage
+    /// bounds to the restored window content so the morph that follows
+    /// captures its mini/fullscreen target rect from the expanded window.
     func prepareForLeavingInline() {
-        guard model.phase != .expanded || model.isSuspended else { return }
         isArmed = false
         let actions = model.setArmed(false, now: CACurrentMediaTime(), windowFrame: window?.frame)
         execute(actions)
+        maintainAspectLock()
         refreshTimer()
         if !actions.isEmpty {
             app?.presentation.syncStageBoundsToWindowContent()
         }
+        // If the presentation model ignored the leave-inline intent (e.g. an
+        // unmeasured morph guard) and stayed steady inline, fall back to armed
+        // on the next runloop turn so the controller never latches disarmed.
+        // Normal gestures have already moved out of `.inline` by then.
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.rearmIfStillEligible() }
+        }
+    }
+
+    private func rearmIfStillEligible() {
+        guard !isArmed, let app, app.playerPreferences.dynamicTheaterEnabled,
+              app.isPlayerOnTop, app.presentation.output.phase == .inline,
+              let playback = app.playback, playback.firstFrameReady else { return }
+        setArmed(true)
     }
 
     /// Compact one-line state for the Playback Info / Copy Diagnostics
@@ -157,6 +192,13 @@ final class DynamicTheaterWindowController {
         }
         parts.append("window=\(Self.rectText(lastWindowFrame))")
         parts.append("video=\(lastVideoScreenRect.map(Self.rectText) ?? "—")")
+        let lockOn = app?.playerPreferences.aspectRatioLockEnabled == true
+        parts.append("aspectLock=\(lockOn ? "on" : "off")")
+        if let lockedAspectRatio {
+            parts.append(String(format: "aspect=%.3f", Double(lockedAspectRatio)))
+        } else {
+            parts.append("aspect=—")
+        }
         return parts.joined(separator: " ")
     }
 
@@ -193,27 +235,22 @@ final class DynamicTheaterWindowController {
         let video = videoScreenRect(in: window)
         lastWindowFrame = frame
         lastVideoScreenRect = video
-        let pointer = NSEvent.mouseLocation
-        let covered: Bool
-        if let video {
-            covered = pointerCoveredByForeignWindow(pointer, window: window, videoRect: video, now: now)
-        } else {
-            covered = false
-        }
+        let lockEnabled = app?.playerPreferences.aspectRatioLockEnabled ?? false
         let input = DynamicTheaterTickInput(
             now: now,
             windowFrame: frame,
             videoScreenRect: video,
-            pointer: pointer,
             reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
             isArmed: isArmed,
             isWindowVisible: window.isVisible,
             isWindowMiniaturized: window.isMiniaturized,
             isWindowFullScreen: window.styleMask.contains(.fullScreen),
             hasAttachedSheet: window.attachedSheet != nil,
-            pointerCoveredByForeignWindow: covered
+            aspectRatioLockEnabled: lockEnabled,
+            isWindowLiveResize: window.inLiveResize || now < liveResizeGraceDeadline
         )
         execute(model.tick(input))
+        maintainAspectLock()
         refreshTimer()
     }
 
@@ -235,57 +272,6 @@ final class DynamicTheaterWindowController {
         let rectInScreen = window.convertToScreen(rectInWindow)
         guard rectInScreen.width > 1, rectInScreen.height > 1 else { return nil }
         return rectInScreen
-    }
-
-    /// Pointer-over-foreign-window check, cached 0.25 s like SwifTube. Only
-    /// evaluated when the pointer is over the page bands or the bottom
-    /// boundary (the only places coverage matters). `CGWindowListCopyWindowInfo`
-    /// returning an empty list (e.g. sandbox limits) degrades to "not covered".
-    private func pointerCoveredByForeignWindow(_ pointer: CGPoint, window: NSWindow,
-                                               videoRect: CGRect, now: TimeInterval) -> Bool {
-        let expanded = model.expandedFrame ?? window.frame
-        let overPage = DynamicTheaterGeometry.isPointerOverPage(
-            pointer, expandedWindowFrame: expanded, videoScreenRect: videoRect
-        )
-        let nearBoundary = DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            pointer, expandedWindowFrame: expanded, videoScreenRect: videoRect
-        )
-        guard overPage || nearBoundary else { return false }
-        if let cached = lastCoveredCheck,
-           cached.windowNumber == window.windowNumber,
-           abs(cached.pointer.x - pointer.x) < 1,
-           abs(cached.pointer.y - pointer.y) < 1,
-           now - cached.time < 0.25 {
-            return cached.covered
-        }
-        let covered = Self.topWindowIsForeign(pointer: pointer, window: window)
-        lastCoveredCheck = (pointer, window.windowNumber, now, covered)
-        return covered
-    }
-
-    private static func topWindowIsForeign(pointer: CGPoint, window: NSWindow) -> Bool {
-        let topWindowNumber = NSWindow.windowNumber(at: pointer, belowWindowWithWindowNumber: 0)
-        let ownedWindowNumbers = Set(NSApp.windows.map(\.windowNumber))
-        guard topWindowNumber > 0,
-              topWindowNumber != window.windowNumber,
-              !ownedWindowNumbers.contains(topWindowNumber) else { return false }
-        let list = CGWindowListCopyWindowInfo(
-            [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
-        ) as? [[String: Any]] ?? []
-        let onScreenWindows: [DynamicTheaterGeometry.OnScreenWindow] = list.compactMap { info in
-            guard let number = info[kCGWindowNumber as String] as? Int,
-                  let pid = info[kCGWindowOwnerPID as String] as? Int else { return nil }
-            return DynamicTheaterGeometry.OnScreenWindow(
-                windowNumber: number, ownerPID: Int32(pid)
-            )
-        }
-        return DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: topWindowNumber,
-            mainWindowNumber: window.windowNumber,
-            ownedWindowNumbers: ownedWindowNumbers,
-            ownPID: ProcessInfo.processInfo.processIdentifier,
-            onScreenWindows: onScreenWindows
-        )
     }
 
     // MARK: - Action execution
@@ -325,7 +311,9 @@ final class DynamicTheaterWindowController {
                 reapplyLoweredMinSizeIfNeeded()
                 window.setFrame(frame, display: true, animate: animated)
                 lastWindowFrame = window.frame
+                WindowContentViewContainer.fitIfNeeded(on: window)
             case .restoreMinSize:
+                clearAspectLock(on: window)
                 restoreMinSize()
             case .reattachFrameAutosave(let save):
                 reattachFrameAutosave(save: save)
@@ -337,8 +325,112 @@ final class DynamicTheaterWindowController {
                     + " window=\(Self.rectText(lastWindowFrame))"
                     + " video=\(lastVideoScreenRect.map(Self.rectText) ?? "—")"
                     + " armed=\(isArmed)")
+                if next == .shrunk {
+                    maintainAspectLock()
+                }
+                if next == .shrunk || next == .expanded {
+                    WindowContentViewContainer.fitIfNeeded(on: window)
+                }
             }
         }
+    }
+
+    // MARK: - QuickTime-style aspect-ratio lock
+
+    /// Keeps the AppKit window aspect constraint in sync with the current
+    /// shrink phase and the player-chrome toggle. Active only while settled
+    /// shrunk with Dynamic Theater armed; cleared before every restore frame.
+    private func maintainAspectLock() {
+        guard let window else { return }
+        let lockEnabled = app?.playerPreferences.aspectRatioLockEnabled ?? false
+        let active = DynamicTheaterAspectLock.isActive(
+            phase: phase, gateArmed: isArmed, lockEnabled: lockEnabled
+        )
+        if active {
+            let ratio = lockedAspectRatio ?? currentVideoAspect(in: window)
+            guard let ratio else { return }
+            if lockedAspectRatio == nil {
+                lockedAspectRatio = ratio
+                applyAspectConstraint(ratio, to: window)
+                normalizeFrameIfNeeded(ratio, on: window)
+                logAspectLock(active: true, ratio: ratio)
+            } else {
+                reassertAspectConstraint(ratio, on: window)
+            }
+        } else if lockedAspectRatio != nil {
+            clearAspectLock(on: window)
+        }
+    }
+
+    private func currentVideoAspect(in window: NSWindow) -> CGFloat? {
+        if let current = videoScreenRect(in: window),
+           let ratio = DynamicTheaterAspectLock.aspectRatio(videoScreenRect: current) {
+            return ratio
+        }
+        if let last = lastVideoScreenRect,
+           let ratio = DynamicTheaterAspectLock.aspectRatio(videoScreenRect: last) {
+            return ratio
+        }
+        return nil
+    }
+
+    private func applyAspectConstraint(_ ratio: CGFloat, to window: NSWindow) {
+        window.contentAspectRatio = .zero
+        window.aspectRatio = NSSize(width: ratio, height: 1)
+        aspectConstraintApplied = true
+    }
+
+    private func reassertAspectConstraint(_ ratio: CGFloat, on window: NSWindow) {
+        let desired = NSSize(width: ratio, height: 1)
+        let current = window.aspectRatio
+        // SwiftUI can reassert its own resizability after a layout pass;
+        // reinstall the ratio if it was cleared or changed externally.
+        if !aspectConstraintApplied
+            || abs(current.width - desired.width) > 0.001
+            || abs(current.height - desired.height) > 0.001 {
+            applyAspectConstraint(ratio, to: window)
+        }
+    }
+
+    private func normalizeFrameIfNeeded(_ ratio: CGFloat, on window: NSWindow) {
+        let current = window.frame
+        guard current.width > 1, current.height > 1 else { return }
+        let normalized = DynamicTheaterAspectLock.normalizedFrame(
+            current,
+            aspectRatio: ratio,
+            minimumHeight: DynamicTheaterTiming.minimumShrinkHeight
+        )
+        guard abs(normalized.width - current.width) > 0.5
+                || abs(normalized.height - current.height) > 0.5
+                || abs(normalized.minY - current.minY) > 0.5 else { return }
+        reapplyLoweredMinSizeIfNeeded()
+        window.setFrame(normalized, display: true)
+        lastWindowFrame = window.frame
+        WindowContentViewContainer.fitIfNeeded(on: window)
+    }
+
+    private func clearAspectLock(on window: NSWindow?) {
+        let wasLocked = lockedAspectRatio != nil
+        lockedAspectRatio = nil
+        if aspectConstraintApplied {
+            aspectConstraintApplied = false
+            if let window {
+                window.aspectRatio = .zero
+                window.resizeIncrements = NSSize(width: 1, height: 1)
+            }
+        }
+        reapplyLoweredMinSizeIfNeeded()
+        if wasLocked {
+            logAspectLock(active: false, ratio: nil)
+        }
+    }
+
+    private func logAspectLock(active: Bool, ratio: CGFloat?) {
+        let ratioText = ratio.map { String(format: "%.3f", Double($0)) } ?? "—"
+        Log.note("dynamicTheater: aspectLock=\(active ? "on" : "off")"
+            + " ratio=\(ratioText)"
+            + " phase=\(Self.phaseLabel(phase))"
+            + " window=\(Self.rectText(window?.frame ?? lastWindowFrame))")
     }
 
     /// Freezes `PlayerPage`'s inline layout at the current stage height so
@@ -358,23 +450,41 @@ final class DynamicTheaterWindowController {
         content.layoutSubtreeIfNeeded()
     }
 
-    /// Lowers whichever height constraint would clamp the shrink target:
+    /// Lowest width allowed while shrunk: matches the app's root window
+    /// minimum width so QuickTime-style scaling cannot collapse the window
+    /// below the app's normal minimum width.
+    private static var minimumShrunkWindowWidth: CGFloat {
+        WindowChromeConfigurator.minimumWindowWidth
+    }
+
+    /// Lowers whichever size constraints would clamp the shrunk window:
     /// `minSize` and/or `contentMinSize` (SwiftUI's
     /// `.windowResizability(.contentMinSize)` can set either), saving the
-    /// originals for `restoreMinSize`.
+    /// originals for `restoreMinSize`. The width floor stays at the app's
+    /// minimum width; the height floor opens to the Dynamic Theater minimum
+    /// so the shrunk window can be scaled down while aspect-locked.
     private func lowerMinSizeIfNeeded(targetHeight: CGFloat) {
         guard let window else { return }
-        let clamped = max(1, targetHeight)
-        if clamped < window.minSize.height {
+        let targetMinHeight = min(max(1, targetHeight), DynamicTheaterTiming.minimumShrinkHeight)
+        let targetMinWidth = max(
+            window.minSize.width,
+            window.contentMinSize.width,
+            Self.minimumShrunkWindowWidth
+        )
+        if targetMinHeight < window.minSize.height || window.minSize.width < targetMinWidth {
             if savedMinSize == nil { savedMinSize = window.minSize }
-            window.minSize = NSSize(width: window.minSize.width, height: clamped)
+            window.minSize = NSSize(width: max(window.minSize.width, targetMinWidth),
+                                    height: targetMinHeight)
         }
-        if clamped < window.contentMinSize.height {
+        if targetMinHeight < window.contentMinSize.height
+            || window.contentMinSize.width < targetMinWidth {
             if savedContentMinSize == nil { savedContentMinSize = window.contentMinSize }
-            window.contentMinSize = NSSize(width: window.contentMinSize.width, height: clamped)
+            window.contentMinSize = NSSize(width: max(window.contentMinSize.width, targetMinWidth),
+                                           height: targetMinHeight)
         }
         if savedMinSize != nil || savedContentMinSize != nil {
-            loweredTargetHeight = clamped
+            loweredTargetHeight = targetMinHeight
+            loweredTargetWidth = targetMinWidth
         }
     }
 
@@ -383,17 +493,28 @@ final class DynamicTheaterWindowController {
     /// window is meant to stay collapsed, lower the constraint again before
     /// each frame write / tick so AppKit cannot clamp the target.
     private func reapplyLoweredMinSizeIfNeeded() {
-        guard let window, let target = loweredTargetHeight else { return }
-        if window.minSize.height > target {
-            window.minSize = NSSize(width: window.minSize.width, height: target)
+        guard let window, let targetHeight = loweredTargetHeight else { return }
+        let targetWidth = loweredTargetWidth ?? Self.minimumShrunkWindowWidth
+        // AppKit's aspect-ratio live resize enforces the minimum height and
+        // derives width from the ratio, so keep the height floor at least the
+        // height corresponding to the minimum width while locked.
+        let ratioMinHeight = lockedAspectRatio.map { targetWidth / $0 } ?? 0
+        let effectiveHeight = max(targetHeight, ratioMinHeight)
+        if abs(window.minSize.height - effectiveHeight) > 0.5
+            || window.minSize.width < targetWidth {
+            window.minSize = NSSize(width: max(window.minSize.width, targetWidth),
+                                    height: effectiveHeight)
         }
-        if window.contentMinSize.height > target {
-            window.contentMinSize = NSSize(width: window.contentMinSize.width, height: target)
+        if abs(window.contentMinSize.height - effectiveHeight) > 0.5
+            || window.contentMinSize.width < targetWidth {
+            window.contentMinSize = NSSize(width: max(window.contentMinSize.width, targetWidth),
+                                           height: effectiveHeight)
         }
     }
 
     private func restoreMinSize() {
         loweredTargetHeight = nil
+        loweredTargetWidth = nil
         guard let window else {
             savedMinSize = nil
             savedContentMinSize = nil
@@ -422,6 +543,7 @@ final class DynamicTheaterWindowController {
         window.setFrameAutosaveName(name)
         if save { window.saveFrame(usingName: name) }
         window.contentView?.layoutSubtreeIfNeeded()
+        WindowContentViewContainer.fitIfNeeded(on: window)
         savedAutosaveName = nil
     }
 
@@ -436,6 +558,8 @@ final class DynamicTheaterWindowController {
             NSWindow.didExitFullScreenNotification,
             NSWindow.willCloseNotification,
             NSWindow.willMiniaturizeNotification,
+            NSWindow.didEndLiveResizeNotification,
+            NSWindow.didBecomeKeyNotification,
         ]
         for name in names {
             let token = center.addObserver(
@@ -462,7 +586,15 @@ final class DynamicTheaterWindowController {
             stopTimer()
         case NSWindow.willMiniaturizeNotification:
             execute(model.windowWillMiniaturize(now: now, windowFrame: window.frame))
+            maintainAspectLock()
             refreshTimer()
+        case NSWindow.didEndLiveResizeNotification:
+            liveResizeGraceDeadline = now + 0.25
+        case NSWindow.didBecomeKeyNotification:
+            // SwifTube parity: retry the launch recovery on first key if the
+            // earlier availability attempt ran before the window was key and
+            // the marker is still pending.
+            attemptLaunchRecovery(on: window, fromKeyEvent: true)
         default:
             break
         }
@@ -479,13 +611,20 @@ final class DynamicTheaterWindowController {
 
     // MARK: - Launch recovery
 
-    /// Applies the pre-shrink recovery marker once when the monitor attaches
-    /// to the window (equivalent to SwifTube's onAppear/first-key launch
-    /// repair). No marker -> no writes at all (flag-off inertness).
-    private func runLaunchRecoveryOnce(on window: NSWindow) {
-        guard !didAttemptLaunchRecovery else { return }
-        didAttemptLaunchRecovery = true
+    /// Applies the pre-shrink recovery marker once the window becomes
+    /// available (deferred; SwifTube's `onAppear` path). A first-key
+    /// notification retries once if that first attempt ran before the window
+    /// was key and the marker is still pending (SwifTube's `didBecomeKey`
+    /// path). No marker -> no writes at all (flag-off inertness).
+    private func attemptLaunchRecovery(on window: NSWindow, fromKeyEvent: Bool) {
         let key = DynamicTheaterWindowRecovery.pendingExpandedFrameKey
+        if didAttemptLaunchRecovery {
+            guard fromKeyEvent, window.isKeyWindow, !launchRecoveryRanWhileKey,
+                  defaults.object(forKey: key) != nil else { return }
+        } else {
+            didAttemptLaunchRecovery = true
+        }
+        if window.isKeyWindow { launchRecoveryRanWhileKey = true }
         guard defaults.object(forKey: key) != nil else { return }
         let saved = DynamicTheaterWindowRecovery.decode(defaults.dictionary(forKey: key))
         let screens = NSScreen.screens.map(\.visibleFrame)
@@ -506,8 +645,10 @@ final class DynamicTheaterWindowController {
         case .clearInvalid:
             defaults.removeObject(forKey: key)
         case .apply(let frame, let needsMove):
-            if needsMove {
-                window.setFrame(frame, display: true, animate: false)
+            let target = WindowChromeConfigurator.frameClampedToMinimum(frame)
+            if needsMove || target != frame {
+                window.setFrame(target, display: true, animate: false)
+                WindowContentViewContainer.fitIfNeeded(on: window)
                 lastWindowFrame = window.frame
             }
             let autosaveName = window.frameAutosaveName.isEmpty
@@ -515,6 +656,7 @@ final class DynamicTheaterWindowController {
                 : window.frameAutosaveName
             window.saveFrame(usingName: autosaveName)
             defaults.removeObject(forKey: key)
+            Log.note("dynamicTheater: launchRecovery applied frame=\(Self.rectText(window.frame))")
         }
     }
 

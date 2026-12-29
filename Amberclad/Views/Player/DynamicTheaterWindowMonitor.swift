@@ -49,9 +49,10 @@ struct DynamicTheaterWindowMonitor: NSViewRepresentable {
         /// restore (which unpins the inline page and can move the window) never
         /// mutates observed state synchronously inside a SwiftUI view update.
         func scheduleArmedUpdate(_ enabled: Bool) {
-            guard lastScheduledEnabled != enabled else { return }
-            lastScheduledEnabled = enabled
             let controller = controller
+            let actual = controller?.isCurrentlyArmed
+            guard lastScheduledEnabled != enabled || actual != enabled else { return }
+            lastScheduledEnabled = enabled
             DispatchQueue.main.async { [weak controller] in
                 MainActor.assumeIsolated {
                     controller?.setArmed(enabled)

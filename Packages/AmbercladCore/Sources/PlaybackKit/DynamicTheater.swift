@@ -8,20 +8,18 @@ import Foundation
 // (Copyright (c) 2026 Avaneesh Inamdar, MIT License), plus the tick/phase
 // state machine that SwifTube keeps inside its app-only
 // `DynamicTheaterWindowMonitor.Coordinator` (`InputMonitors.swift`), reduced
-// to UI-free values so every dwell/settle/move/recovery decision is unit
-// tested here.
+// to UI-free values so every immediate-shrink/settle/move/recovery decision
+// is unit tested here.
 //
 // Adaptation notes (Amberclad window-level stage, Phase 5 Option B):
 // - A shrink is a window frame change only. The engine surface
 //   (`AetherPlayerView`) is never touched, re-bound or reloaded.
-// - "Over page" = pointer inside the pre-shrink window AND outside the video
-//   viewport (top bar band, bottom chrome/band, side bands). SwifTube's page
-//   area lies below the video only; Amberclad's player route has no detail
-//   area below the video (Q13) and the inline hero is top-anchored with a
-//   black band below (user decision 2026-12-27).
+// - Shrinking is immediate once Dynamic Theater is armed (inline playback
+//   started, player route on top, preference on) and the video viewport is
+//   fully visible; there is no dwell timer or pointer/cursor gate (user
+//   decision 2026-12-28).
 // - PiP is NOT a gate input (user decision OQ2, SwifTube parity): the window
-//   stays shrunk while the video plays in the PiP window (there is no
-//   pointer-driven re-expansion anymore — see the gate-removal note below).
+//   stays shrunk while the video plays in the PiP window.
 // - Reduce Motion cuts window frame animations (`DynamicTheaterTiming.animatesFrames`):
 //   shrink/expand use `animate: false` and settle synchronously. SwifTube
 //   always animates.
@@ -43,43 +41,26 @@ public enum DynamicTheaterWindowPhase: Sendable, Equatable {
     public var usesCollapsedCornerBacking: Bool { self == .shrunk }
 }
 
-/// Pure screen-space geometry (AppKit bottom-left origin, as `NSEvent.mouseLocation`
-/// and `NSWindow.frame` use).
+/// Pure screen-space geometry (AppKit bottom-left origin, as
+/// `NSEvent.mouseLocation` and `NSWindow.frame` use).
 public enum DynamicTheaterGeometry {
     /// Extra distance the collapsed window bottom extends into the video so
     /// the window border crops the bottom pixel instead of sitting exactly on
     /// the video edge (avoids an antialiasing/alignment seam).
     public static let bottomPixelCrop: CGFloat = 1
 
-    /// Vertical distance from the collapsed window/video bottom edge that
-    /// defines the anti-thrash shrink dead zone while expanded (a pointer
-    /// resting there never starts the shrink dwell) and gates the
-    /// foreign-window coverage check. It is no longer an expansion trigger:
-    /// the bottom-edge expansion gate was removed (user decision 2026-12-27).
-    public static let bottomBoundaryExpansionTolerance: CGFloat = 24
-
     /// Frame-alignment tolerance for visibility and settle checks.
     public static let visibilityTolerance: CGFloat = 1.5
-
-    /// One on-screen window entry (from `CGWindowListCopyWindowInfo`).
-    public struct OnScreenWindow: Sendable, Equatable {
-        public let windowNumber: Int
-        public let ownerPID: Int32
-
-        public init(windowNumber: Int, ownerPID: Int32) {
-            self.windowNumber = windowNumber
-            self.ownerPID = ownerPID
-        }
-    }
 
     /// Same width, horizontal position and top edge as the expanded frame,
     /// with the bottom moved just past the video viewport's bottom edge by
     /// one pixel. The video's own layout is untouched; only the window border
     /// crops that bottom pixel.
     public static func shrunkWindowFrame(from expandedFrame: CGRect,
-                                         videoScreenRect: CGRect) -> CGRect {
+                                         videoScreenRect: CGRect,
+                                         bottomCrop: CGFloat = bottomPixelCrop) -> CGRect {
         guard videoScreenRect.width > 1, videoScreenRect.height > 1 else { return expandedFrame }
-        let croppedBottom = videoScreenRect.minY + bottomPixelCrop
+        let croppedBottom = videoScreenRect.minY + bottomCrop
         let targetHeight = min(expandedFrame.height,
                                max(1, expandedFrame.maxY - croppedBottom))
         return CGRect(
@@ -88,39 +69,6 @@ public enum DynamicTheaterGeometry {
             width: expandedFrame.width,
             height: targetHeight
         )
-    }
-
-    /// Amberclad adaptation (user decision OQ3): the pointer counts as over
-    /// the page anywhere inside the pre-shrink window that is NOT over the
-    /// video viewport — top bar band, bottom chrome/band and side bands.
-    /// That keeps an expanded window open while the pointer is on chrome;
-    /// pointer over the video or outside the window allows shrinking.
-    public static func isPointerOverPage(_ point: CGPoint,
-                                         expandedWindowFrame: CGRect,
-                                         videoScreenRect: CGRect) -> Bool {
-        guard expandedWindowFrame.contains(point) else { return false }
-        guard videoScreenRect.width > 1, videoScreenRect.height > 1 else {
-            return true
-        }
-        return !videoScreenRect.contains(point)
-    }
-
-    /// The 24 pt band around the video viewport bottom, which is also the
-    /// collapsed window's bottom boundary. Used for the expanded-state
-    /// shrink dead zone (anti-thrash) and the foreign-window coverage gate;
-    /// the collapsed window no longer expands from pointer proximity
-    /// (user decision 2026-12-27). The pre-shrunken frame is used for
-    /// horizontal containment because the page area below the shrunk window
-    /// is outside its current frame.
-    public static func isPointerNearBottomBoundary(
-        _ point: CGPoint,
-        expandedWindowFrame: CGRect,
-        videoScreenRect: CGRect,
-        tolerance: CGFloat = bottomBoundaryExpansionTolerance
-    ) -> Bool {
-        guard videoScreenRect.width > 1, videoScreenRect.height > 1 else { return false }
-        guard expandedWindowFrame.contains(point) else { return false }
-        return abs(point.y - videoScreenRect.minY) <= max(0, tolerance)
     }
 
     /// Dynamic Theater must not shrink when layout has already cropped part
@@ -136,38 +84,10 @@ public enum DynamicTheaterGeometry {
             && videoScreenRect.minY >= windowFrame.minY - tolerance - bottomPixelCrop
             && videoScreenRect.maxY <= windowFrame.maxY + tolerance
     }
-
-    /// A shrunk window sits above the page region, so the pointer there hits
-    /// the desktop or whatever window is behind/covering it. Treat the page
-    /// as hoverable unless the topmost window at the pointer is a foreign
-    /// application window: desktop/background elements are excluded from the
-    /// on-screen list, and a foreign window covering the over-page bands or
-    /// the bottom boundary suppresses the expanded-state shrink dead zone
-    /// (the covered pointer falls through to the shrink dwell). While the
-    /// window is collapsed the flag is irrelevant — there is no pointer-driven
-    /// expansion left (gate removed, user decision 2026-12-27).
-    public static func isPointerCoveredByForeignWindow(topWindowNumber: Int,
-                                                        mainWindowNumber: Int,
-                                                        ownedWindowNumbers: Set<Int>,
-                                                        ownPID: Int32,
-                                                        onScreenWindows: [OnScreenWindow]) -> Bool {
-        guard topWindowNumber > 0 else { return false }
-        if topWindowNumber == mainWindowNumber || ownedWindowNumbers.contains(topWindowNumber) {
-            return false
-        }
-        guard let hit = onScreenWindows.first(where: { $0.windowNumber == topWindowNumber }) else {
-            return false
-        }
-        return hit.ownerPID != ownPID
-    }
 }
 
 /// Timing constants and Reduce Motion policy.
 public enum DynamicTheaterTiming {
-    /// Keep the expanded window in place for two seconds after the pointer
-    /// leaves the page/video before shrinking again.
-    public static let shrinkDelay: TimeInterval = 2.0
-
     /// Snapshot the window at the shrink target if an AppKit frame animation
     /// has not settled within this deadline (interrupted animation).
     public static let frameSettleDeadline: TimeInterval = 1.0
@@ -184,17 +104,61 @@ public enum DynamicTheaterTiming {
     }
 }
 
+/// Pure aspect-ratio lock policy and geometry for the shrunk Dynamic Theater
+/// window (QuickTime-style window scaling). Locked resizing constrains the
+/// window frame to the measured video viewport's aspect ratio; the AppKit
+/// constraint itself is applied by `DynamicTheaterWindowController`.
+public enum DynamicTheaterAspectLock {
+    /// Guard against corrupt/degenerate video rects producing an unusable ratio.
+    public static let validAspectRange: ClosedRange<CGFloat> = 0.1...10.0
+
+    /// The aspect ratio (width / height) of a measured video viewport; nil
+    /// for degenerate or non-finite geometry.
+    public static func aspectRatio(videoScreenRect: CGRect) -> CGFloat? {
+        guard videoScreenRect.width > 1, videoScreenRect.height > 1 else { return nil }
+        let ratio = videoScreenRect.width / videoScreenRect.height
+        guard ratio.isFinite, validAspectRange.contains(ratio) else { return nil }
+        return ratio
+    }
+
+    /// The lock is active only once Dynamic Theater has settled shrunk while
+    /// armed and the user's aspect-lock toggle is on.
+    public static func isActive(phase: DynamicTheaterWindowPhase,
+                                gateArmed: Bool,
+                                lockEnabled: Bool) -> Bool {
+        gateArmed && lockEnabled && phase == .shrunk
+    }
+
+    /// Normalizes a window frame to `aspectRatio`, preserving the top edge and
+    /// horizontal origin. If the normalized height would drop below
+    /// `minimumHeight`, the width grows to keep the ratio.
+    public static func normalizedFrame(_ frame: CGRect,
+                                       aspectRatio: CGFloat,
+                                       minimumHeight: CGFloat = 1) -> CGRect {
+        guard aspectRatio.isFinite, aspectRatio > 0 else { return frame }
+        let minHeight = max(1, minimumHeight)
+        let minWidth = minHeight * aspectRatio
+        let width = max(frame.width, minWidth)
+        let height = max(1, width / aspectRatio)
+        return CGRect(x: frame.minX,
+                      y: frame.maxY - height,
+                      width: width,
+                      height: height)
+    }
+}
+
 /// Pure gate for whether Dynamic Theater may run at all.
 public enum DynamicTheaterGate {
-    /// Armed only while the player is steadily inline on the player route
-    /// with the preference enabled.
+    /// Armed only while playback has actually started, the player is steadily
+    /// inline on the player route, and the preference is enabled.
     ///
     /// OQ2 user decision: PiP is NOT a gate input — the window stays shrunk
     /// while the video plays in the PiP window (SwifTube parity).
     public static func isArmed(preferenceEnabled: Bool,
                                phase: PlayerPresentationPhase,
-                               playerRouteOnTop: Bool) -> Bool {
-        preferenceEnabled && playerRouteOnTop && phase == .inline
+                               playerRouteOnTop: Bool,
+                               playbackStarted: Bool) -> Bool {
+        preferenceEnabled && playerRouteOnTop && phase == .inline && playbackStarted
     }
 }
 
@@ -343,42 +307,47 @@ public enum DynamicTheaterWindowRecovery {
     }
 }
 
-/// One 30 Hz observation of the window/pointer/environment.
+/// One 30 Hz observation of the window/environment and measured video rect.
 public struct DynamicTheaterTickInput: Sendable, Equatable {
     public var now: TimeInterval
     public var windowFrame: CGRect
     public var videoScreenRect: CGRect?
-    public var pointer: CGPoint
     public var reduceMotion: Bool
     public var isArmed: Bool
     public var isWindowVisible: Bool
     public var isWindowMiniaturized: Bool
     public var isWindowFullScreen: Bool
     public var hasAttachedSheet: Bool
-    public var pointerCoveredByForeignWindow: Bool
+    /// True while the user's aspect-lock toggle is on (shrinks to the exact
+    /// video height instead of leaving the 1 pt bottom crop).
+    public var aspectRatioLockEnabled: Bool
+    /// True during a user window resize (and a short settle grace): surface
+    /// measurements can lag the new window geometry mid-drag, so the
+    /// video-visibility restore guard is deferred until the resize settles.
+    public var isWindowLiveResize: Bool
 
     public init(now: TimeInterval,
                 windowFrame: CGRect,
                 videoScreenRect: CGRect? = nil,
-                pointer: CGPoint = .zero,
                 reduceMotion: Bool = false,
                 isArmed: Bool = true,
                 isWindowVisible: Bool = true,
                 isWindowMiniaturized: Bool = false,
                 isWindowFullScreen: Bool = false,
                 hasAttachedSheet: Bool = false,
-                pointerCoveredByForeignWindow: Bool = false) {
+                aspectRatioLockEnabled: Bool = false,
+                isWindowLiveResize: Bool = false) {
         self.now = now
         self.windowFrame = windowFrame
         self.videoScreenRect = videoScreenRect
-        self.pointer = pointer
         self.reduceMotion = reduceMotion
         self.isArmed = isArmed
         self.isWindowVisible = isWindowVisible
         self.isWindowMiniaturized = isWindowMiniaturized
         self.isWindowFullScreen = isWindowFullScreen
         self.hasAttachedSheet = hasAttachedSheet
-        self.pointerCoveredByForeignWindow = pointerCoveredByForeignWindow
+        self.aspectRatioLockEnabled = aspectRatioLockEnabled
+        self.isWindowLiveResize = isWindowLiveResize
     }
 }
 
@@ -398,26 +367,20 @@ public enum DynamicTheaterAction: Sendable, Equatable {
     case notifyPhase(DynamicTheaterWindowPhase)
 }
 
-/// Pure state machine for the Dynamic Theater window edge: shrink dwell,
-/// settle detection/deadline snap, move tracking while shrunk, suspend/restore
-/// on full screen / sheet / miniaturize / close / terminate, and the Reduce
-/// Motion cut.
+/// Pure state machine for the Dynamic Theater window edge: immediate shrink
+/// once armed with a fully visible video, settle detection/deadline snap,
+/// move/resize tracking while shrunk, suspend/restore on full screen / sheet /
+/// miniaturize / close / terminate, and the Reduce Motion cut.
 ///
 /// Transition order mirrors SwifTube's `DynamicTheaterWindowMonitor.Coordinator`
 /// tick/expand/shrink/restore paths, with Amberclad's Reduce Motion cut and
-/// over-page rule.
+/// immediate-shrink rule (user decision 2026-12-28: no dwell timer or pointer
+/// gate on shrinking).
 ///
 /// No pointer-driven expansion (user decision 2026-12-27): the collapsed
 /// window's bottom-edge cursor gate was removed — a shrunk window re-expands
 /// only through the restore paths (preference off, leaving inline, full
 /// screen, sheet attach, close/terminate) or the video-visibility guard.
-///
-/// Anti-thrash note: the 24 pt band around the video's bottom edge remains a
-/// deliberate shrink dead zone — a pointer resting there while the window is
-/// expanded cancels/never starts the shrink dwell (it counts as "over
-/// page"/"near boundary"). A shrink needs the pointer over the video outside
-/// that band, or outside the window. (The band previously also blocked
-/// oscillation with the now-removed bottom-edge expansion gate.)
 public struct DynamicTheaterWindowModel: Sendable, Equatable {
     public private(set) var phase: DynamicTheaterWindowPhase = .expanded
     /// Pre-shrink window frame remembered across the shrunk state.
@@ -429,7 +392,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
     public private(set) var pendingFullScreenRestoreFrame: CGRect?
 
     private var isShrunk = false
-    private var shrinkEligibleSince: TimeInterval?
     private var awaitingShrinkSettle = false
     private var awaitingExpandSettle = false
     private var frameSettleDeadline: TimeInterval = 0
@@ -463,7 +425,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
               !input.isWindowFullScreen,
               !input.hasAttachedSheet,
               now >= suppressUntil else {
-            shrinkEligibleSince = nil
             // Pass the frame so a user drag of the collapsed window since the
             // last tick (<= 33 ms) is folded into the restore target/marker.
             return restore(now: now, windowFrame: input.windowFrame, keepRecoveryMarker: false)
@@ -509,6 +470,9 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             if settled {
                 awaitingExpandSettle = false
                 actions += finishExpand(to: input.windowFrame)
+                // Finish this tick at .expanded; an immediate re-shrink (if
+                // still armed with a visible video) starts on the next tick.
+                return actions
             } else if now >= frameSettleDeadline {
                 // If AppKit's expand animation was interrupted, re-assert the
                 // saved size instead of accepting a half-expanded window as
@@ -537,14 +501,19 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             expandedFrame = input.windowFrame
         }
         if isShrunk {
-            actions += trackWindowMove(windowFrame: input.windowFrame)
+            actions += trackWindowChange(windowFrame: input.windowFrame)
         }
 
-        let expanded = expandedFrame ?? input.windowFrame
+        // While the user is live-resizing the shrunk window, SwiftUI's
+        // measured video rect can lag the new window frame for a frame or
+        // two; defer the restore guard until the resize settles.
+        if isShrunk, input.isWindowLiveResize {
+            return actions
+        }
+
         guard DynamicTheaterGeometry.isVideoFullyVisible(
             videoScreenRect: video, in: input.windowFrame
         ) else {
-            shrinkEligibleSince = nil
             if isShrunk {
                 actions += expand(animated: animates, now: now)
             } else {
@@ -553,17 +522,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             return actions
         }
 
-        let overPageGeometry = DynamicTheaterGeometry.isPointerOverPage(
-            input.pointer, expandedWindowFrame: expanded, videoScreenRect: video
-        )
-        let nearBoundaryGeometry = DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            input.pointer, expandedWindowFrame: expanded, videoScreenRect: video
-        )
-        let covered = (overPageGeometry || nearBoundaryGeometry)
-            && input.pointerCoveredByForeignWindow
-        let overPage = overPageGeometry && !covered
-        let nearBoundary = nearBoundaryGeometry && !covered
-
         if isShrunk {
             // User decision 2026-12-27: the bottom-edge cursor gate is
             // removed — a collapsed window does not re-expand on pointer
@@ -571,28 +529,19 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             // (preference off, leaving inline, full screen, sheet attach,
             // close/terminate) or the video-visibility guard above.
             return actions
-        } else if overPage || nearBoundary {
-            // Anti-thrash (deliberate, both branches): a pointer resting in
-            // the 24 pt band around the video's bottom edge — inside the
-            // video, or inside the bottom page band below the video's bottom
-            // edge (including the strip below the collapsed window) — never
-            // starts the shrink dwell while expanded. A shrink needs the
-            // pointer over the video (outside the bottom 24 pt band) or
-            // outside the window entirely. (The band previously also blocked
-            // oscillation with the now-removed bottom-edge expansion gate.)
-            shrinkEligibleSince = nil
-            expandedFrame = input.windowFrame
-        } else {
-            if shrinkEligibleSince == nil { shrinkEligibleSince = now }
-            guard let started = shrinkEligibleSince,
-                  now - started >= DynamicTheaterTiming.shrinkDelay else { return actions }
-            let target = DynamicTheaterGeometry.shrunkWindowFrame(
-                from: input.windowFrame, videoScreenRect: video
-            )
-            guard target.height >= DynamicTheaterTiming.minimumShrinkHeight,
-                  target.height < input.windowFrame.height - 1 else { return actions }
-            actions += shrink(to: target, animated: animates, now: now)
         }
+
+        // Immediate shrink (user decision 2026-12-28): once armed with a
+        // fully visible video, collapse on the first eligible tick — no dwell
+        // timer and no pointer/cursor checks.
+        let target = DynamicTheaterGeometry.shrunkWindowFrame(
+            from: input.windowFrame,
+            videoScreenRect: video,
+            bottomCrop: input.aspectRatioLockEnabled ? 0 : DynamicTheaterGeometry.bottomPixelCrop
+        )
+        guard target.height >= DynamicTheaterTiming.minimumShrinkHeight,
+              target.height < input.windowFrame.height - 1 else { return actions }
+        actions += shrink(to: target, animated: animates, now: now)
         return actions
     }
 
@@ -606,7 +555,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
     public mutating func setArmed(_ armed: Bool, now: TimeInterval,
                                   windowFrame: CGRect? = nil) -> [DynamicTheaterAction] {
         guard !armed else {
-            shrinkEligibleSince = nil
             return []
         }
         return restore(now: now, windowFrame: windowFrame, keepRecoveryMarker: false)
@@ -622,7 +570,7 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
         var actions: [DynamicTheaterAction] = []
         if isSuspended {
             if isShrunk, !awaitingShrinkSettle {
-                actions += trackWindowMove(windowFrame: windowFrame)
+                actions += trackWindowChange(windowFrame: windowFrame)
             }
             if let expanded = expandedFrame {
                 pendingFullScreenRestoreFrame = expanded
@@ -685,7 +633,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
         actions.append(.pinInlineHeight)
         isShrunk = true
         shrunkTargetFrame = target
-        shrinkEligibleSince = nil
         awaitingShrinkSettle = animated
         awaitingExpandSettle = false
         frameSettleDeadline = now + DynamicTheaterTiming.frameSettleDeadline
@@ -713,7 +660,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             lastObservedWindowFrame = nil
             awaitingShrinkSettle = false
             awaitingExpandSettle = false
-            shrinkEligibleSince = nil
             if isAutosaveDetached {
                 isAutosaveDetached = false
                 actions.append(.reattachFrameAutosave(save: true))
@@ -727,7 +673,6 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
         isShrunk = false
         shrunkTargetFrame = nil
         lastObservedWindowFrame = nil
-        shrinkEligibleSince = nil
         awaitingShrinkSettle = false
         actions.append(.restoreMinSize)
         if animated {
@@ -767,10 +712,9 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
     /// is what keeps a disarmed/flag-off controller completely inert.
     private mutating func restore(now: TimeInterval, windowFrame: CGRect?,
                                   keepRecoveryMarker: Bool) -> [DynamicTheaterAction] {
-        shrinkEligibleSince = nil
         var actions: [DynamicTheaterAction] = []
         if let windowFrame, isShrunk, !awaitingShrinkSettle {
-            actions += trackWindowMove(windowFrame: windowFrame)
+            actions += trackWindowChange(windowFrame: windowFrame)
         }
         guard isSuspended else { return actions }
         let target = expandedFrame
@@ -797,22 +741,60 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
         return actions
     }
 
-    /// Tracks user moves of the window while settled shrunk. Only top-edge
-    /// (and horizontal) deltas count: Dynamic Theater's own shrink/expand
-    /// animations move the bottom edge while keeping the top anchored.
-    private mutating func trackWindowMove(windowFrame: CGRect) -> [DynamicTheaterAction] {
+    /// Tracks user moves and resizes of the window while settled shrunk.
+    /// Moves fold horizontal/top-edge offsets into the restored expanded
+    /// frame; resizes fold the new width (preserving the fixed or centered
+    /// horizontal edge) while keeping the expanded page height. Vertical
+    /// size changes from aspect-locked edge drags never alter the expanded
+    /// page height. Dynamic Theater's own shrink/expand animations move the
+    /// bottom edge while keeping the top anchored and are not tracked here.
+    private mutating func trackWindowChange(windowFrame: CGRect) -> [DynamicTheaterAction] {
         let current = windowFrame
         defer { lastObservedWindowFrame = current }
         guard let last = lastObservedWindowFrame,
               let expanded = expandedFrame,
-              let target = shrunkTargetFrame else { return [] }
+              shrunkTargetFrame != nil else { return [] }
         let dx = current.minX - last.minX
         let dy = current.maxY - last.maxY
-        guard abs(dx) > 0.01 || abs(dy) > 0.01 else { return [] }
-        let movedExpanded = expanded.offsetBy(dx: dx, dy: dy)
-        expandedFrame = movedExpanded
-        shrunkTargetFrame = target.offsetBy(dx: dx, dy: dy)
-        return [.rememberExpandedFrame(movedExpanded)]
+        let widthDelta = current.width - last.width
+        let heightDelta = current.height - last.height
+        guard abs(dx) > 0.01 || abs(dy) > 0.01 || abs(widthDelta) > 0.01 else { return [] }
+        // A pure move (no size change) offsets the expanded target in both
+        // axes. Aspect-locked edge resizes also move the top edge vertically
+        // (AppKit centers the perpendicular axis), which is not a user move:
+        // only the width/horizontal edge is folded into the expanded target.
+        guard abs(widthDelta) > 0.01 || abs(heightDelta) <= 0.01 else {
+            shrunkTargetFrame = current
+            return []
+        }
+        var updatedExpanded = expanded
+        if abs(widthDelta) <= 0.01 && abs(heightDelta) <= 0.01 {
+            updatedExpanded = expanded.offsetBy(dx: dx, dy: dy)
+        } else if abs(widthDelta) > 0.01 {
+            let newWidth = max(1, expanded.width + widthDelta)
+            let leftDelta = current.minX - last.minX
+            let rightDelta = current.maxX - last.maxX
+            let expandedX: CGFloat
+            if abs(leftDelta) <= 0.01 && abs(rightDelta) > 0.01 {
+                // Right edge dragged: keep the left edge.
+                expandedX = expanded.minX
+            } else if abs(rightDelta) <= 0.01 && abs(leftDelta) > 0.01 {
+                // Left edge dragged: keep the right edge.
+                expandedX = expanded.maxX - newWidth
+            } else if abs(leftDelta + rightDelta) <= 0.02 {
+                // Symmetric horizontal change (e.g. bottom/top edge drag):
+                // preserve the horizontal center.
+                expandedX = expanded.midX - newWidth / 2
+            } else {
+                expandedX = expanded.minX + dx
+            }
+            updatedExpanded.origin.x = expandedX
+            updatedExpanded.size.width = newWidth
+        }
+        expandedFrame = updatedExpanded
+        shrunkTargetFrame = current
+        if updatedExpanded == expanded { return [] }
+        return [.rememberExpandedFrame(updatedExpanded)]
     }
 
     private func appendClearRecoveryMarker(_ actions: inout [DynamicTheaterAction]) {

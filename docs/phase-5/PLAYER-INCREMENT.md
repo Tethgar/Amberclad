@@ -1,6 +1,6 @@
 # Phase 5 — Presentation & player polish increment
 
-**Date:** 2026-12-26 (Step 16 addendum 2026-12-27; post-Step-16 behavior changes §9,
+**Date:** 2026-12-26 (Step 16 addendum 2026-12-27; post-Step-16 behavior changes §9–§11,
 2026-12-27). **Scope:** Wave A (Steps 1–5, pure
 PlaybackKit presentation core), Wave B (Steps 6–9, app wiring), Wave C (Steps 10–14,
 user-visible player features), Wave D (Step 15 gate — landed here), and the P1 optional
@@ -597,3 +597,71 @@ both landed together as one uncommitted change set pending the P30–P33 hardwar
     `fallbackInlineRect` still compute a vertically centered inline rect — reachable only on
     the no-anchor fallback path, deliberately out of this change's scope; revisit if that
     fallback ever becomes reachable in normal inline playback.
+
+## 10. Addendum — Dynamic Theater aspect-ratio lock, resize protection, quit recovery (2026-12-28)
+
+- **QuickTime-style aspect lock:** while Dynamic Theater is settled shrunk and the new
+  `PlayerPreferences.aspectRatioLockEnabled` toggle (default on, persisted, chrome
+  `aspectratio` button next to Playback Info) is on, `NSWindow.aspectRatio` constrains user
+  frame resizes to the measured video viewport aspect. Corner drags pin the opposite corner;
+  edge drags center the perpendicular axis — live-matched against QuickTime Player on
+  16:9 content. Unlocked resizes are free and letterbox the video; re-locking normalizes the
+  frame top-anchored. Leaving shrunk/disarming/full-screen clears the constraint.
+- **Minimum + layout protection:** the shrunk window keeps the app minimum width 540 pt
+  (aspect-lock height floor derives from it); height opens down to the 80 pt Dynamic Theater
+  floor while unlocked. `PlayerPage` lays out naturally while settled shrunk (instead of the
+  pinned pre-shrink height) with a 1 pt bottom-crop tolerance, and `PlayerPageChrome` moved
+  to a RootView overlay so chrome intrinsic width never widens the stage. SwifTube's
+  `NonFlippedWindowContentView`/`WindowContentViewContainer` is ported to keep the SwiftUI
+  host pinned to the window content bounds; the baseline 540×360 `minSize` is seeded once per
+  window after installation because reparenting clears SwiftUI's derived minimum, and
+  `RootView`'s launch restore runs in an unstructured `Task` so reparenting does not cancel
+  it mid-restore.
+- **Resize tracking + quit recovery (SwifTube parity):** shrunk-window resizes fold the new
+  width (and fixed/centered horizontal edge) into the expanded restore target while keeping
+  the expanded page height; vertical recentering from aspect-locked edge drags does not move
+  it. The recovery marker is written before shrink and on moves/resizes; termination/window
+  close restores the expanded frame while keeping the marker; launch recovery runs once on
+  window availability (deferred) and retries once on first key only if that first attempt ran
+  before the window was key and the marker is still pending (SwifTube `onAppear` +
+  `didBecomeKey`), clamps to the visible screen and minimum size, and clears the marker.
+  Verified live: normal quit while shrunk and `kill -9` while shrunk both relaunch at the
+  pre-shrink expanded height with the resized width.
+- **Tests/docs:** `DynamicTheaterTests` 52 → **59** (7 added; reduced to 50 by §11),
+  `PlayerPreferences` tests updated (suite total 692/0 at this addendum, reduced to 683/0
+  by §11; PlaybackKit 264 → 255). Live-verified 16:9 lock grow/shrink (min 540×304),
+  unlocked letterbox + re-lock normalization, toggle persistence, and quit/force-quit
+  recovery; `docs/phase-5/SMOKE.md` adds P34.
+- **Verification:** Debug build succeeded with zero Swift compiler warnings; core suite 692/0;
+  `AMBERCLAD_PRESENTATION_GATE=1` live run ended with exact final line
+  `PRESENTATION GATE PASS cycles=50 pip=5` (loads=1, samples=211, listenerClosed=true);
+  independent verifier PASS with minor findings fixed (test counts 59, first-key recovery
+  retry made real, dead block/comment/spec/SMOKE-order cleanups).
+
+## 11. Addendum — immediate Dynamic Theater shrink + gesture protection (2026-12-28)
+
+- **Immediate shrink (user decision 2026-12-28):** the 2 s shrink dwell and all
+  pointer/cursor checks are removed. `DynamicTheaterGate.isArmed` now also requires
+  `playbackStarted` (`PlaybackCoordinator.firstFrameReady`), so the window stays expanded
+  while the player page loads and collapses on the first armed tick once the video starts;
+  the collapse uses the existing shrink animation / Reduce Motion cut. Expand settle now
+  ends the tick at `.expanded` (immediate re-shrink, if still armed with a visible video,
+  starts on the next tick).
+- **Gesture protection:** `prepareForLeavingInline` now always disarms the controller even
+  when the window is expanded (previously expanded was a no-op), and restores any collapsed
+  window before `onWillLeaveInline` returns. The gate stays disarmed during the
+  pull-to-minimize/slide-down gesture (`tracking`/`settling`/`mini` presentation phases) and
+  through the mini-player animation; it re-arms only after the surface settles back to
+  steady inline, so Dynamic Theater cannot resize the window mid-gesture or mid-animation.
+- **Dead code removed:** `DynamicTheaterTiming.shrinkDelay`, `DynamicTheaterGeometry`
+  pointer helpers (`isPointerOverPage`, `isPointerNearBottomBoundary`,
+  `isPointerCoveredByForeignWindow`, `OnScreenWindow`, `bottomBoundaryExpansionTolerance`),
+  `DynamicTheaterTickInput.pointer`/`pointerCoveredByForeignWindow`, the controller's
+  foreign-window/coverage tracking, and the model's `shrinkEligibleSince`/dwell branches.
+  `DynamicTheaterTests` 59 → **50** (nine pointer/dwell tests removed; immediate-shrink,
+  gate-before-playback and settled-expand assertions updated). Suite total **683/0**
+  (PlaybackKit 255). Settings Dynamic Theater copy and README updated. Verifier PASS
+  (minors fixed: monitor re-arm checks controller state + async re-arm fallback in
+  `prepareForLeavingInline`; SMOKE intro/pointer wording; comment cleanup); Debug build zero
+  Swift warnings; fresh `AMBERCLAD_PRESENTATION_GATE=1` run ended with exact
+  `PRESENTATION GATE PASS cycles=50 pip=5`.

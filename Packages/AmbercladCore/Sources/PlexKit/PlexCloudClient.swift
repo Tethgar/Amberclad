@@ -85,7 +85,8 @@ public struct PlexCloudClient: Sendable {
             home: object["home"] as? Bool,
             homeAdmin: object["homeAdmin"] as? Bool,
             guest: object["guest"] as? Bool,
-            plexPass: plexPass
+            plexPass: plexPass,
+            thumb: object["thumb"] as? String
         )
     }
 
@@ -126,6 +127,92 @@ public struct PlexCloudClient: Sendable {
             ))
         }
         return result.filter { $0.isServer }
+    }
+
+    /// `POST https://plex.tv/api/home/users/{id}/switch` — exchanges the
+    /// signed-in account token for a Plex Home profile's account token.
+    /// The PIN (when the profile is protected) travels in the `pin` query
+    /// parameter per the de-facto API used by Plex clients; the returned
+    /// token stays in memory (callers exchange it for per-server tokens via
+    /// `/api/v2/resources`). Never log the URL or the returned token.
+    public func switchHomeUser(id: String, accountToken: String, pin: String? = nil) async throws -> String {
+        let encoded = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        guard var components = URLComponents(string: "https://plex.tv/api/home/users/\(encoded)/switch") else {
+            throw PlexAPIError.invalidResponse("home user switch URL")
+        }
+        if let pin, !pin.isEmpty {
+            components.queryItems = [URLQueryItem(name: "pin", value: pin)]
+        }
+        guard let url = components.url else {
+            throw PlexAPIError.invalidResponse("home user switch URL")
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 25
+        for (key, value) in identity.headers(token: accountToken) {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw PlexAPIError.transport(PlexRedactor.redact(String(describing: error)))
+        }
+        guard let http = response as? HTTPURLResponse else {
+            throw PlexAPIError.invalidResponse("home user switch")
+        }
+        // protected profiles answer 403 with error code 1041 ("Invalid PIN");
+        // 401 means the account token itself was rejected.
+        if http.statusCode == 401 || http.statusCode == 403 {
+            if Self.switchErrorCode(in: data) == 1041 {
+                throw (pin?.isEmpty ?? true) ? PlexHomeSwitchError.pinRequired : PlexHomeSwitchError.pinRejected
+            }
+            if http.statusCode == 401 { throw PlexHomeSwitchError.tokenRejected }
+            throw PlexAPIError.httpError(status: http.statusCode, body: data)
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw PlexAPIError.httpError(status: http.statusCode, body: data)
+        }
+        guard let token = Self.extractSwitchToken(from: data), !token.isEmpty else {
+            // Withhold the body: a 2xx switch response contains the user token.
+            throw PlexAPIError.decoding("home user switch response missing token")
+        }
+        return token
+    }
+
+    /// plex.tv error envelope: `{"errors":[{"code":1041,"message":"Invalid PIN"}]}`.
+    static func switchErrorCode(in data: Data) -> Int? {
+        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        if let errors = object["errors"] as? [[String: Any]],
+           let code = errors.first?["code"] as? Int {
+            return code
+        }
+        return object["code"] as? Int
+    }
+
+    /// Extracts the switched user token from a JSON (`authToken` /
+    /// `authenticationToken`) or XML (`authenticationToken` attribute) body.
+    static func extractSwitchToken(from data: Data) -> String? {
+        if let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            for key in ["authToken", "authenticationToken", "token"] {
+                if let value = object[key] as? String, !value.isEmpty { return value }
+            }
+        }
+        guard let text = String(data: data, encoding: .utf8) else { return nil }
+        let patterns = [
+            #"(?i)\b(?:authenticationToken|authToken)="([^"]+)""#,
+            #"(?i)<(?:authenticationToken|authToken)>\s*([^<\s]+)\s*</"#,
+        ]
+        for pattern in patterns {
+            guard let re = try? NSRegularExpression(pattern: pattern) else { continue }
+            for match in re.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let range = Range(match.range(at: 1), in: text) else { continue }
+                let value = String(text[range])
+                if !value.isEmpty { return value }
+            }
+        }
+        return nil
     }
 
     /// `GET https://plex.tv/api/home/users` — answers with **XML** even with
@@ -183,9 +270,12 @@ final class PlexHomeUsersXMLParser: NSObject, XMLParserDelegate {
             id: attributeDict["id"] ?? UUID().uuidString,
             title: attributeDict["title"] ?? attributeDict["username"] ?? "User",
             guest: bool("guest"),
-            homeAdmin: bool("homeAdmin"),
+            homeAdmin: bool("homeAdmin") || bool("admin"),
             email: attributeDict["email"],
-            username: attributeDict["username"]
+            username: attributeDict["username"],
+            hasPassword: bool("hasPassword") || bool("protected"),
+            restricted: bool("restricted"),
+            thumb: attributeDict["thumb"]
         ))
     }
 }

@@ -16,13 +16,16 @@ public struct ServerTokenVault: Sendable {
     private let read: @Sendable (String) throws -> Data?
     private let write: @Sendable (String, Data) throws -> Void
     private let delete: @Sendable (String) throws -> Void
+    private let listAccounts: @Sendable () throws -> [String]
 
     public init(read: @escaping @Sendable (String) throws -> Data?,
                 write: @escaping @Sendable (String, Data) throws -> Void,
-                delete: @escaping @Sendable (String) throws -> Void) {
+                delete: @escaping @Sendable (String) throws -> Void,
+                listAccounts: @escaping @Sendable () throws -> [String] = { [] }) {
         self.read = read
         self.write = write
         self.delete = delete
+        self.listAccounts = listAccounts
     }
 
     /// The production vault over the app's Keychain service (same one
@@ -31,7 +34,8 @@ public struct ServerTokenVault: Sendable {
         ServerTokenVault(
             read: { account in try PlexAuth.keychainCopy(account: account) },
             write: { account, data in try PlexAuth.keychainSet(account: account, data: data) },
-            delete: { account in try PlexAuth.keychainDelete(account: account) })
+            delete: { account in try PlexAuth.keychainDelete(account: account) },
+            listAccounts: { PlexAuth.keychainAccountNames() })
     }
 
     /// The Keychain account name for one server.
@@ -59,5 +63,13 @@ public struct ServerTokenVault: Sendable {
     /// Removes the stored token for `serverID` (sign-out wipe).
     public func removeToken(forServer serverID: String) throws {
         try delete(accountName(forServer: serverID))
+    }
+
+    /// Removes every per-server token in the vault (sign-out wipe across all
+    /// Plex Home profiles). Only accounts under `serverToken.` are touched.
+    public func removeAllTokens() throws {
+        for account in try listAccounts() where account.hasPrefix(Self.accountPrefix) {
+            try delete(account)
+        }
     }
 }

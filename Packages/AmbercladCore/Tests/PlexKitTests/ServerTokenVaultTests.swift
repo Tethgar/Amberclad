@@ -28,6 +28,11 @@ final class ServerTokenVaultTests: XCTestCase {
                     self.lock.lock()
                     self.items.removeValue(forKey: account)
                     self.lock.unlock()
+                },
+                listAccounts: {
+                    self.lock.lock()
+                    defer { self.lock.unlock() }
+                    return Array(self.items.keys)
                 })
         }
 
@@ -36,6 +41,12 @@ final class ServerTokenVaultTests: XCTestCase {
             lock.lock()
             defer { lock.unlock() }
             return items.keys.sorted()
+        }
+
+        func seedRaw(account: String, value: String) {
+            lock.lock()
+            defer { lock.unlock() }
+            items[account] = Data(value.utf8)
         }
 
         func count() -> Int {
@@ -63,6 +74,15 @@ final class ServerTokenVaultTests: XCTestCase {
         XCTAssertNil(try vault.token(forServer: "server-a"))
         XCTAssertEqual(try vault.token(forServer: "server-b"), "token-b",
                        "removing one server's token leaves the other intact")
+    }
+
+    func testRemoveAllTokensClearsEveryServerToken() throws {
+        try vault.setToken("token-a", forServer: "server-a")
+        try vault.setToken("token-b", forServer: "server-b")
+        backend.seedRaw(account: "accountJWT", value: "not-a-server-token")
+        try vault.removeAllTokens()
+        XCTAssertEqual(backend.storedKeys(), ["accountJWT"],
+                       "sign-out clears every serverToken.* entry but leaves non-vault Keychain items")
     }
 
     func testMissingServerReturnsNil() throws {

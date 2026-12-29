@@ -38,13 +38,21 @@ struct PlayerPage: View {
     var body: some View {
         GeometryReader { proxy in
             // Step 16 (Dynamic Theater): while the window's bottom edge is
-            // shrinking, shrunk or expanding, lay the page out against the
-            // frozen pre-shrink stage height, top-pinned, so the top-anchored
-            // hero keeps the exact expanded window position and size (the
-            // window's own bottom edge does the clipping). Unpinned, the
-            // natural top-anchored layout applies and equals the pinned one.
-            let layoutHeight = app.dynamicTheater.pinnedInlineHeight ?? proxy.size.height
-            let fitted = fittedPlayerSize(in: CGSize(width: proxy.size.width, height: layoutHeight))
+            // animating (shrinking / expanding), lay the page out against the
+            // frozen pre-shrink stage height so the top-anchored hero keeps
+            // the exact expanded position and size (the window's own bottom
+            // edge does the clipping). Once settled shrunk, lay out against
+            // the actual window size so aspect-locked or free user resizing
+            // scales the video with the window (with the same 1 pt crop
+            // tolerance the shrunk window uses when unlocked).
+            let phase = app.dynamicTheater.phase
+            let animatingWindow = phase == .shrinking || phase == .expanding
+            let pinnedHeight = animatingWindow ? app.dynamicTheater.pinnedInlineHeight : nil
+            let layoutHeight = pinnedHeight ?? proxy.size.height
+            let fitted = fittedPlayerSize(
+                in: CGSize(width: proxy.size.width, height: layoutHeight),
+                allowBottomCrop: phase == .shrunk
+            )
             ZStack {
                 Color.black
                 PlayerAnchorView(controller: app.presentation)
@@ -73,11 +81,18 @@ struct PlayerPage: View {
     /// width when the window is wide enough, else height-limited and
     /// centered horizontally. The fit is laid out **top-anchored** (video at
     /// the window top, black fill below); pure black surrounds it.
-    private func fittedPlayerSize(in size: CGSize) -> CGSize {
+    private func fittedPlayerSize(in size: CGSize, allowBottomCrop: Bool = false) -> CGSize {
         let pageWidth = max(size.width, 1)
         let pageHeight = max(size.height, 1)
         let contentWidth = max(pageWidth - Self.horizontalInset * 2, 1)
-        let fittedWidth = max(min(contentWidth, pageHeight * 16.0 / 9.0), 1)
+        let fullWidthHeight = contentWidth * 9.0 / 16.0
+        // The collapsed window intentionally crops the video bottom by 1 pt
+        // when unlocked; treat that as a full-width fit so settling into
+        // `.shrunk` does not narrow the video by ~2 px.
+        let idealWidth = allowBottomCrop && pageHeight >= fullWidthHeight - DynamicTheaterGeometry.bottomPixelCrop
+            ? contentWidth
+            : min(contentWidth, pageHeight * 16.0 / 9.0)
+        let fittedWidth = max(idealWidth, 1)
         return CGSize(width: fittedWidth, height: fittedWidth * 9.0 / 16.0)
     }
 

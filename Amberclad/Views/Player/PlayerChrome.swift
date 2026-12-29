@@ -98,6 +98,10 @@ struct PlayerChrome: View {
                     onShowInfo()
                 }
 
+                if app.playerPreferences.dynamicTheaterEnabled {
+                    aspectLockButton
+                }
+
                 iconButton(isStageFullscreen ? "rectangle.compress.vertical" : "rectangle.expand.vertical",
                            help: isStageFullscreen ? "Exit Full-screen Stage (Esc)" : "Full-screen Stage (⇧⌘F)",
                            active: isStageFullscreen) {
@@ -259,6 +263,30 @@ struct PlayerChrome: View {
             .foregroundStyle(.white.opacity(0.9))
             .frame(width: 28, height: 28)
             .contentShape(Circle())
+    }
+
+    /// QuickTime-style aspect-ratio lock for the Dynamic Theater shrunk window
+    /// (default on; persisted in `PlayerPreferences`). The constraint applies
+    /// only while the window is shrunk; in full-screen modes it is disabled.
+    private var aspectLockButton: some View {
+        let locked = app.playerPreferences.aspectRatioLockEnabled
+        let fullScreen = isStageFullscreen || isFullScreen
+        return iconButton(
+            "aspectratio",
+            help: fullScreen
+                ? "Aspect Ratio Lock is available inline while Dynamic Theater is shrunk"
+                : (locked
+                   ? "Aspect Ratio Lock: On — resizing the shrunk window keeps the video's shape"
+                   : "Aspect Ratio Lock: Off — resizing the shrunk window is free"),
+            active: locked,
+            disabled: fullScreen
+        ) {
+            var preferences = app.playerPreferences
+            preferences.aspectRatioLockEnabled.toggle()
+            app.playerPreferences = preferences
+        }
+        .accessibilityLabel("Aspect Ratio Lock")
+        .accessibilityValue(locked ? "On" : "Off")
     }
 
     private func iconButton(_ systemName: String, help: String, active: Bool = false,

@@ -25,6 +25,7 @@
 		3BF38369CD1C34F1D7E7AF7C /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F7D89149BB44AB85DD9E94 /* SyncCoordinator.swift */; };
 		3DEB7CB3A1B87BBE3F121FC7 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0216E4065F4C26ADE2A21E8F /* ActivityView.swift */; };
 		3EB785F684BB48B3F88EE898 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED02B010B11CA39050871151 /* Assets.xcassets */; };
+		4023DA213EFB5C8FDD5A6CF8 /* WindowChromeConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */; };
 		441A10EBDB9202B76798A9E4 /* WatchSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9EAE70689ECC74E9EF9C31 /* WatchSyncService.swift */; };
 		441B642E8F7C7B9B8F48F586 /* DownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14DAC402A9835488B42454EC /* DownloadsView.swift */; };
 		47ACA368F2A42861DC859987 /* DownloadLocationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DE51B482045DABFE82E5CD2 /* DownloadLocationStore.swift */; };
@@ -32,6 +33,7 @@
 		4F42DF1AF0A1A8E534F1911F /* MiniPlayerChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7DD5DB83AE08566ECA5EFA /* MiniPlayerChrome.swift */; };
 		5730BBE272EB02CC8DF3588A /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A25CAF72ED4DC2BC377AA2 /* LibraryView.swift */; };
 		5C8DE3FE7C1730BB43F77B3B /* PlayerKeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 199327134343FF86DF910463 /* PlayerKeyboardShortcuts.swift */; };
+		5D7BC7DC60371DB4D46151FF /* ProfileSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BB99BA8239473F5DD5313A /* ProfileSwitcherView.swift */; };
 		5DA85800714E39F70CF01F6D /* DisplayEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20267EDA695D09260474062B /* DisplayEnvironment.swift */; };
 		674C33B5D1E38A76A75E0B4A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B63ED7B2870F11CE262F51 /* AppDelegate.swift */; };
 		6CDE7A6D49C670E597A6CFFF /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C4C1DFE0A8665E95DDEBA6 /* AppUpdater.swift */; };
@@ -49,6 +51,7 @@
 		9EF496B950D7E567C18FF457 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F4965045E8FFC4F9C6E272 /* Components.swift */; };
 		A5697278F72430D0F08F24B8 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912BF7616D11FBBDE0BEF011 /* SearchView.swift */; };
 		A59E4EEF9E548CE128498519 /* PlayerChromeActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = C632CA1928EFE1174138E888 /* PlayerChromeActivity.swift */; };
+		A7EC1B340FFAEA9C422EB6FE /* WindowContentViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B792BDF5FF3358CD6177EB0E /* WindowContentViewContainer.swift */; };
 		AE4F4DDC9C0B6621EEA823EE /* PlaybackCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF660A4A89A3FDF487FE8F1 /* PlaybackCoordinator.swift */; };
 		B63534DF3D8DDF7D2911A4CE /* PlayerGestureMonitors.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07222E7CD670D35D295AA05 /* PlayerGestureMonitors.swift */; };
 		B74063E02E8C1036421FA671 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75DE044ED9084E65AF647070 /* HomeView.swift */; };
@@ -56,10 +59,12 @@
 		B8F83CEB57BAFEE4B4BB2E86 /* SkipPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FDDCF9F355B278270FB9D6 /* SkipPill.swift */; };
 		B94BE07289A0C3056A431C57 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C699D7124D8B3BBCB4D43E /* AppState.swift */; };
 		CE8E4B6A1673CDEE656DABB7 /* PlexKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4687AD3E584BB0740B8B9F42 /* PlexKit */; };
+		D02841CB3E9EB7782BCF9F54 /* TopSearchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831F57A268691E344B9A9C17 /* TopSearchControl.swift */; };
 		D9D1CD29FC2CE34A09D7C595 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B860C27220414F15D4EBA9A1 /* Sparkle */; };
 		E51A45D24D1C0BFCC4CB66FC /* DynamicTheaterWindowMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05FFFE81FFBDA95E3833AFDB /* DynamicTheaterWindowMonitor.swift */; };
 		E618E17DD150305698E8F66C /* AmbercladApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278309FF6E355F18D1419304 /* AmbercladApp.swift */; };
 		E770F8B4C31C2F98CB3B64C6 /* SyncStatusModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACFCE2FDF45E5C931E4794B /* SyncStatusModel.swift */; };
+		E853930F13790EC1C3B015CA /* TopAreaHoverMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6045CE90B02D75D4F60A80CB /* TopAreaHoverMonitor.swift */; };
 		F5AB65D222B3137BCBCA20FC /* AmbercladStore in Frameworks */ = {isa = PBXBuildFile; productRef = 22E230EF15BC05CC31704BC7 /* AmbercladStore */; };
 		F90472394161B1914B0924B8 /* PlayerChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66CD73BD8C92E2094BCB7F44 /* PlayerChrome.swift */; };
 		F92E29042205CB322AAF46F6 /* PlayerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A822CD0ADA5F909C6A5134 /* PlayerPage.swift */; };
@@ -76,6 +81,7 @@
 		18F7D89149BB44AB85DD9E94 /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
 		199327134343FF86DF910463 /* PlayerKeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerKeyboardShortcuts.swift; sourceTree = "<group>"; };
 		20267EDA695D09260474062B /* DisplayEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEnvironment.swift; sourceTree = "<group>"; };
+		259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowChromeConfigurator.swift; sourceTree = "<group>"; };
 		278309FF6E355F18D1419304 /* AmbercladApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbercladApp.swift; sourceTree = "<group>"; };
 		27D19EA0EBD972334457BF26 /* Amberclad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Amberclad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31A25CAF72ED4DC2BC377AA2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
@@ -84,6 +90,7 @@
 		50E808492F19FCEC1402EC47 /* PlaybackHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHost.swift; sourceTree = "<group>"; };
 		50EB42C8A3B1E103558641A8 /* AmbercladCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AmbercladCore; path = Packages/AmbercladCore; sourceTree = SOURCE_ROOT; };
 		57DD45F09086FDF6229AD118 /* DownloadControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadControls.swift; sourceTree = "<group>"; };
+		6045CE90B02D75D4F60A80CB /* TopAreaHoverMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopAreaHoverMonitor.swift; sourceTree = "<group>"; };
 		616E3E2423A8388453351D48 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		66CD73BD8C92E2094BCB7F44 /* PlayerChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerChrome.swift; sourceTree = "<group>"; };
 		689FF31B534A4487D9CBC7F1 /* NowPlayingMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingMetadata.swift; sourceTree = "<group>"; };
@@ -96,6 +103,7 @@
 		78A8A3BB9867D1E845690FF7 /* PlaybackInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackInfoSheet.swift; sourceTree = "<group>"; };
 		7DF660A4A89A3FDF487FE8F1 /* PlaybackCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackCoordinator.swift; sourceTree = "<group>"; };
 		829B73124CDD21F2BB0EEDFC /* DownloadsCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsCoordinator.swift; sourceTree = "<group>"; };
+		831F57A268691E344B9A9C17 /* TopSearchControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopSearchControl.swift; sourceTree = "<group>"; };
 		89B63ED7B2870F11CE262F51 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8BCEFCEA67787167F8755DF5 /* PlayerStageHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStageHost.swift; sourceTree = "<group>"; };
 		8C92A09873DCF0060BEAA5A5 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
@@ -110,12 +118,14 @@
 		A5A822CD0ADA5F909C6A5134 /* PlayerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerPage.swift; sourceTree = "<group>"; };
 		A8C09C97E3426D55EF44D1EA /* SubtitleOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleOverlayView.swift; sourceTree = "<group>"; };
 		B53634D68F65DC60867BA288 /* Amberclad.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Amberclad.entitlements; sourceTree = "<group>"; };
+		B792BDF5FF3358CD6177EB0E /* WindowContentViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowContentViewContainer.swift; sourceTree = "<group>"; };
 		BF95836827864E5A031FD202 /* PlaybackFailureCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackFailureCard.swift; sourceTree = "<group>"; };
 		C00373195D4A0374124F60D5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		C07222E7CD670D35D295AA05 /* PlayerGestureMonitors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerGestureMonitors.swift; sourceTree = "<group>"; };
 		C632CA1928EFE1174138E888 /* PlayerChromeActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerChromeActivity.swift; sourceTree = "<group>"; };
 		C7FDDCF9F355B278270FB9D6 /* SkipPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkipPill.swift; sourceTree = "<group>"; };
 		CB7DD5DB83AE08566ECA5EFA /* MiniPlayerChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerChrome.swift; sourceTree = "<group>"; };
+		D1BB99BA8239473F5DD5313A /* ProfileSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSwitcherView.swift; sourceTree = "<group>"; };
 		D5F72E26806BA1430BF5CA13 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		E0C4C1DFE0A8665E95DDEBA6 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		E3138B7D674DCF5A0E577A82 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -192,11 +202,16 @@
 				14DAC402A9835488B42454EC /* DownloadsView.swift */,
 				75DE044ED9084E65AF647070 /* HomeView.swift */,
 				31A25CAF72ED4DC2BC377AA2 /* LibraryView.swift */,
+				D1BB99BA8239473F5DD5313A /* ProfileSwitcherView.swift */,
 				616E3E2423A8388453351D48 /* RootView.swift */,
 				912BF7616D11FBBDE0BEF011 /* SearchView.swift */,
 				C00373195D4A0374124F60D5 /* SettingsView.swift */,
 				17874521DB941D058A1E60EC /* SidebarView.swift */,
 				8C92A09873DCF0060BEAA5A5 /* SignInView.swift */,
+				6045CE90B02D75D4F60A80CB /* TopAreaHoverMonitor.swift */,
+				831F57A268691E344B9A9C17 /* TopSearchControl.swift */,
+				259F7854A16F6FB8ADB85B3A /* WindowChromeConfigurator.swift */,
+				B792BDF5FF3358CD6177EB0E /* WindowContentViewContainer.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -389,6 +404,7 @@
 				84656CB1178824CF94D877B8 /* PlexImageLoader.swift in Sources */,
 				22BFB43ECB90E6824EBCE235 /* PlexSyncTransport.swift in Sources */,
 				15709183AB3A4947163B042C /* PresentationGate.swift in Sources */,
+				5D7BC7DC60371DB4D46151FF /* ProfileSwitcherView.swift in Sources */,
 				796FB613225A953CC12FDE6C /* RootView.swift in Sources */,
 				7983C356D290CE25AD5FC5DA /* ScrubBar.swift in Sources */,
 				A5697278F72430D0F08F24B8 /* SearchView.swift in Sources */,
@@ -400,7 +416,11 @@
 				3BF38369CD1C34F1D7E7AF7C /* SyncCoordinator.swift in Sources */,
 				E770F8B4C31C2F98CB3B64C6 /* SyncStatusModel.swift in Sources */,
 				4C18A36E42874A50142E359C /* Theme.swift in Sources */,
+				E853930F13790EC1C3B015CA /* TopAreaHoverMonitor.swift in Sources */,
+				D02841CB3E9EB7782BCF9F54 /* TopSearchControl.swift in Sources */,
 				441A10EBDB9202B76798A9E4 /* WatchSyncService.swift in Sources */,
+				4023DA213EFB5C8FDD5A6CF8 /* WindowChromeConfigurator.swift in Sources */,
+				A7EC1B340FFAEA9C422EB6FE /* WindowContentViewContainer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

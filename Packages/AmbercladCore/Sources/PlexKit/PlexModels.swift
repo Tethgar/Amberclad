@@ -77,9 +77,12 @@ public struct PlexAccount: Sendable, Hashable {
     /// neither field — capability-gated features must treat unknown as not
     /// confirmed.
     public var plexPass: Bool?
+    /// Absolute plex.tv avatar URL (`https://plex.tv/users/…/avatar?c=…`).
+    public var thumb: String?
 
     public init(id: String, title: String?, friendlyName: String?, email: String?,
-                home: Bool?, homeAdmin: Bool?, guest: Bool?, plexPass: Bool? = nil) {
+                home: Bool?, homeAdmin: Bool?, guest: Bool?, plexPass: Bool? = nil,
+                thumb: String? = nil) {
         self.id = id
         self.title = title
         self.friendlyName = friendlyName
@@ -88,6 +91,7 @@ public struct PlexAccount: Sendable, Hashable {
         self.homeAdmin = homeAdmin
         self.guest = guest
         self.plexPass = plexPass
+        self.thumb = thumb
     }
 }
 
@@ -101,15 +105,28 @@ public struct PlexHomeUser: Sendable, Identifiable, Hashable {
     public var homeAdmin: Bool
     public var email: String?
     public var username: String?
+    /// Plex Home profiles may require a PIN; the server answers `hasPassword`
+    /// (also exposed as `protected` by some endpoints).
+    public var hasPassword: Bool
+    /// Restricted profile (library/rating restrictions enforced by Plex).
+    public var restricted: Bool
+    /// Absolute plex.tv avatar URL (`https://plex.tv/users/…/avatar?c=…`);
+    /// the `c` query value changes when the picture is updated.
+    public var thumb: String?
 
     public init(id: String, title: String, guest: Bool, homeAdmin: Bool,
-                email: String?, username: String?) {
+                email: String?, username: String?,
+                hasPassword: Bool = false, restricted: Bool = false,
+                thumb: String? = nil) {
         self.id = id
         self.title = title
         self.guest = guest
         self.homeAdmin = homeAdmin
         self.email = email
         self.username = username
+        self.hasPassword = hasPassword
+        self.restricted = restricted
+        self.thumb = thumb
     }
 }
 
@@ -382,6 +399,8 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
     public var childCount: Int?
     public var studio: String?
     public var thumb: String?
+    public var parentThumb: String?
+    public var grandparentThumb: String?
     public var art: String?
     public var key: String?
     public var genre: [PlexTag]?
@@ -402,6 +421,7 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
         case contentRating, userRating, audienceRating, rating, duration
         case viewOffset, viewCount, lastViewedAt, addedAt
         case parentRatingKey, grandparentRatingKey, grandparentTitle, parentTitle
+        case parentThumb, grandparentThumb
         case parentIndex, index, leafCount, viewedLeafCount, childCount
         case studio, thumb, art, key
         case genre = "Genre"
@@ -431,6 +451,75 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
         if let grandparentTitle { parts.append(grandparentTitle) }
         if let code = episodeCode { parts.append(code) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Series-level item for shelves that present episodes or seasons as
+    /// their show's poster card (Home's Recently Added in TV Shows): the
+    /// card, its click and its context menu then all target the series, not
+    /// one child item. Only the series identity (ratingKey, type, title,
+    /// poster) survives; child metadata is cleared so the copy cannot be
+    /// mistaken for an episode/season.
+    public var seriesCardItem: PlexMetadata {
+        switch type {
+        case "episode":
+            guard let showKey = grandparentRatingKey else { return self }
+            return seriesCard(key: showKey,
+                              title: grandparentTitle ?? title,
+                              poster: grandparentThumb ?? parentThumb ?? thumb)
+        case "season":
+            guard let showKey = parentRatingKey else { return self }
+            return seriesCard(key: showKey,
+                              title: parentTitle ?? title,
+                              poster: parentThumb ?? thumb)
+        default:
+            return self
+        }
+    }
+
+    private func seriesCard(key: String, title: String?, poster: String?) -> PlexMetadata {
+        var show = self
+        show.ratingKey = key
+        show.type = "show"
+        show.title = title
+        show.thumb = poster
+        show.summary = nil
+        show.tagline = nil
+        show.year = nil
+        show.originallyAvailableAt = nil
+        show.contentRating = nil
+        show.userRating = nil
+        show.audienceRating = nil
+        show.rating = nil
+        show.duration = nil
+        show.viewOffset = nil
+        show.viewCount = nil
+        show.lastViewedAt = nil
+        show.addedAt = nil
+        show.parentRatingKey = nil
+        show.grandparentRatingKey = nil
+        show.grandparentTitle = nil
+        show.parentTitle = nil
+        show.parentThumb = nil
+        show.grandparentThumb = nil
+        show.parentIndex = nil
+        show.index = nil
+        show.leafCount = nil
+        show.viewedLeafCount = nil
+        show.childCount = nil
+        show.studio = nil
+        show.art = nil
+        show.key = nil
+        show.genre = nil
+        show.country = nil
+        show.director = nil
+        show.writer = nil
+        show.role = nil
+        show.media = nil
+        show.marker = nil
+        show.chapter = nil
+        show.librarySectionID = nil
+        show.librarySectionTitle = nil
+        return show
     }
 }
 

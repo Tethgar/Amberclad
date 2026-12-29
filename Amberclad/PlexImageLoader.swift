@@ -51,4 +51,37 @@ actor PlexImageLoader {
         cache.setObject(data as NSData, forKey: cacheKey)
         return data
     }
+
+    /// Memory-cache lookup for an avatar URL (no network/Keychain read).
+    func cachedAvatarData(url: URL) -> Data? {
+        cache.object(forKey: "avatar|\(url.absoluteString)" as NSString) as? Data
+    }
+
+    /// Fetches an absolute plex.tv profile-avatar URL. The URL's `c=` query
+    /// value changes when the picture changes, so the cache key naturally
+    /// picks up new artwork. Token (when supplied) rides in the header only;
+    /// public avatars fall back to an unauthenticated retry.
+    func avatarData(url: URL, token: String?) async -> Data? {
+        let cacheKey = "avatar|\(url.absoluteString)" as NSString
+        if let cached = cache.object(forKey: cacheKey) {
+            return cached as Data
+        }
+        func fetch(withToken: Bool) async -> (Int, Data)? {
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+            if withToken, let token, !token.isEmpty {
+                request.setValue(token, forHTTPHeaderField: "X-Plex-Token")
+            }
+            guard let (data, response) = try? await session.data(for: request),
+                  let http = response as? HTTPURLResponse else { return nil }
+            return (http.statusCode, data)
+        }
+        guard var result = await fetch(withToken: true) else { return nil }
+        if (result.0 == 401 || result.0 == 403), token?.isEmpty == false {
+            if let retry = await fetch(withToken: false) { result = retry }
+        }
+        guard (200..<300).contains(result.0), !result.1.isEmpty else { return nil }
+        cache.setObject(result.1 as NSData, forKey: cacheKey)
+        return result.1
+    }
 }

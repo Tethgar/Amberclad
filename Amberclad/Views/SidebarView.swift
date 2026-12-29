@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Left icon rail (PLAN.md §2.2): 80 pt icons-only default, 204 pt expanded,
-/// Browse section on top, account + Settings at the bottom.
+/// Left icon rail (PLAN.md §2.2): 80 pt icons-only default, 204 pt expanded.
+/// Top: Home, library sections. Bottom: Downloads, Activity, profile avatar
+/// (Settings + profile switching live in the avatar popover; Search is the
+/// top-right floating glass control).
 struct SidebarView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
+    @State private var showProfileSwitcher = false
 
     private var width: CGFloat { app.sidebarIconsOnly ? 80 : 204 }
 
@@ -13,38 +16,30 @@ struct SidebarView: View {
             // Traffic-light clearance for the hidden title bar.
             Color.clear.frame(height: 32)
 
+            // User decision 2026-12-28: top order is Home then the library
+            // sections (Search moved to the top-right floating control); no
+            // divider lines on the sidebar.
             sidebarRow(route: .home, title: "Home", systemImage: "house")
-            sidebarRow(route: .search, title: "Search", systemImage: "magnifyingglass")
-            sidebarRow(route: .activity, title: "Activity", systemImage: "person.2")
-            sidebarRow(route: .downloads, title: "Downloads", systemImage: "arrow.down.circle",
-                       badgeCount: app.downloads.activeCount + app.downloads.failedCount,
-                       badgeHint: app.downloads.activeCount + app.downloads.failedCount == 1
-                           ? "download in progress or failed"
-                           : "downloads in progress or failed")
 
-            if !app.sections.isEmpty {
-                Rectangle()
-                    .fill(theme.hairline)
-                    .frame(height: 1)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-
-                ForEach(app.sections) { section in
-                    if let id = section.sectionID {
-                        sidebarRow(route: .library(sectionID: id),
-                                   title: section.title ?? "Library",
-                                   systemImage: libraryIcon(section.type))
-                    }
+            ForEach(app.sections) { section in
+                if let id = section.sectionID {
+                    sidebarRow(route: .library(sectionID: id),
+                               title: section.title ?? "Library",
+                               systemImage: libraryIcon(section.type))
                 }
             }
 
             Spacer(minLength: 0)
 
-            sidebarRow(route: .settings, title: "Settings", systemImage: "gearshape",
-                       badgeCount: app.syncStatusModel.issueCount,
-                       badgeHint: app.syncStatusModel.issueCount == 1
-                           ? "sync row needs attention"
-                           : "sync rows need attention")
+            // Bottom stack: Downloads, Activity, then the profile avatar.
+            // The Settings cog is hidden (user decision 2026-12-28): Settings
+            // is reachable from the profile switcher flyout.
+            sidebarRow(route: .downloads, title: "Downloads", systemImage: "arrow.down.circle",
+                       badgeCount: app.downloads.activeCount + app.downloads.failedCount,
+                       badgeHint: app.downloads.activeCount + app.downloads.failedCount == 1
+                           ? "download in progress or failed"
+                           : "downloads in progress or failed")
+            sidebarRow(route: .activity, title: "Activity", systemImage: "person.2")
             accountButton
                 .padding(.bottom, 14)
                 .padding(.top, 4)
@@ -52,11 +47,6 @@ struct SidebarView: View {
         .frame(width: width)
         .frame(maxHeight: .infinity)
         .background(theme.sidebar)
-        .overlay(alignment: .trailing) {
-            Rectangle()
-                .fill(theme.hairline)
-                .frame(width: 1)
-        }
     }
 
     private func libraryIcon(_ type: String?) -> String {
@@ -135,21 +125,71 @@ struct SidebarView: View {
 
     private var accountButton: some View {
         let title = app.account?.title ?? app.account?.friendlyName ?? "Account"
-        let initials = String(title.prefix(1)).uppercased()
+        let hasOtherProfiles = app.homeUsers.contains { $0.id != (app.activeProfileID ?? app.account?.id) }
+        let syncIssues = app.syncStatusModel.issueCount
         return Button {
-            app.selectTopLevel(.settings)
+            showProfileSwitcher.toggle()
         } label: {
-            ZStack {
-                Circle()
-                    .fill(theme.logoGradient)
-                    .frame(width: 30, height: 30)
-                Text(initials)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-            }
+            ProfileAvatar(title: title, urlString: app.activeAvatarURL, size: 30)
+                .overlay(alignment: .topTrailing) {
+                    if syncIssues > 0 {
+                        // The Settings row (and its sync-issue badge) lives in
+                        // the popover now; keep the persistent failure
+                        // indicator visible on the avatar trigger.
+                        Circle()
+                            .fill(theme.danger)
+                            .frame(width: 9, height: 9)
+                            .overlay(Circle().strokeBorder(theme.sidebar, lineWidth: 1.5))
+                            .offset(x: 3, y: -3)
+                    }
+                }
+                .overlay(
+                    Circle()
+                        .strokeBorder(theme.hairline, lineWidth: showProfileSwitcher ? 1.5 : 0)
+                        .frame(width: 34, height: 34)
+                )
         }
         .buttonStyle(.plain)
-        .help("\(title)\nSigned in to Plex")
+        .help(hasOtherProfiles
+              ? "\(title)\nSwitch Plex Home profile, Settings"
+              : "\(title)\nPlex Home profile, Settings")
+        .accessibilityLabel("Account and Settings")
+        .accessibilityHint(syncIssues > 0
+            ? "Switch Plex profile or open Settings. \(syncIssues) sync \(syncIssues == 1 ? "row needs" : "rows need") attention."
+            : "Switch Plex profile or open Settings.")
+        .popover(isPresented: $showProfileSwitcher, arrowEdge: .trailing) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Switch Profile")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(theme.textPrimary)
+                    Spacer()
+                    if app.homeUsers.count > 1 {
+                        Text("\(app.homeUsers.count) profiles")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(theme.textTertiary)
+                    }
+                }
+                ProfileSwitcherList(onSwitched: { showProfileSwitcher = false })
+                Divider()
+                    .overlay(theme.hairline)
+                Button {
+                    showProfileSwitcher = false
+                    app.selectTopLevel(.settings)
+                } label: {
+                    Label("Settings…", systemImage: "gearshape")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(theme.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(12)
+            .frame(width: 270)
+            .environment(\.theme, theme)
+            .task { await app.refreshHomeProfiles() }
+        }
     }
 }
 

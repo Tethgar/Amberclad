@@ -238,12 +238,13 @@ final class SkipPolicyTests: XCTestCase {
         XCTAssertEqual(defaults.subtitleBackground, 0.6)
         XCTAssertEqual(defaults.autoHideChromeDelay, 3.0)
         XCTAssertFalse(defaults.dynamicTheaterEnabled, "Dynamic Theater is opt-in and off by default")
+        XCTAssertTrue(defaults.aspectRatioLockEnabled, "Aspect lock defaults on for Dynamic Theater")
         XCTAssertEqual(PlayerPreferences(), defaults)
 
         let custom = PlayerPreferences(
             skipIntro: .auto, skipCredits: .askAndNext, subtitleScale: 1.4,
             subtitleBackground: 0.85, autoHideChromeDelay: 5,
-            dynamicTheaterEnabled: true
+            dynamicTheaterEnabled: true, aspectRatioLockEnabled: false
         )
         let data = try JSONEncoder().encode(custom)
         let decoded = try JSONDecoder().decode(PlayerPreferences.self, from: data)
@@ -261,6 +262,7 @@ final class SkipPolicyTests: XCTestCase {
         XCTAssertEqual(decoded.subtitleBackground, 0.6)
         XCTAssertEqual(decoded.autoHideChromeDelay, 3.0)
         XCTAssertFalse(decoded.dynamicTheaterEnabled)
+        XCTAssertTrue(decoded.aspectRatioLockEnabled)
 
         // Q13: legacy persisted JSON carrying the removed theater dimming
         // keys still decodes (unknown keys ignored).
@@ -275,7 +277,7 @@ final class SkipPolicyTests: XCTestCase {
         {"skipIntro": "always", "skipCredits": 7, "subtitleScale": "huge",
          "subtitleBackground": null, "autoHideChromeDelay": true,
          "theaterDimmingEnabled": "yes", "theaterDimmingStrength": [1],
-         "dynamicTheaterEnabled": 1}
+         "dynamicTheaterEnabled": 1, "aspectRatioLockEnabled": "yes"}
         """.utf8)
         XCTAssertEqual(PlayerPreferences.decode(from: corrupt), .defaults)
 

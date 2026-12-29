@@ -319,6 +319,28 @@ public actor PlexAuth {
         }
     }
 
+    /// All generic-password account names stored under this app's keychain
+    /// service (used to remove every per-server token on sign-out, including
+    /// tokens cached for other Plex Home profiles). Reads attributes only —
+    /// secret data is never requested or returned.
+    static func keychainAccountNames() -> [String] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll,
+        ]
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess, let items = result as? [[String: Any]] else {
+            if status != errSecItemNotFound && status != errSecSuccess {
+                PlexDiagnostics.note("keychain account listing failed: \(status)")
+            }
+            return []
+        }
+        return items.compactMap { $0[kSecAttrAccount as String] as? String }
+    }
+
     static func keychainDelete(account: String) throws {
         let status = SecItemDelete(keychainQuery(account: account) as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {

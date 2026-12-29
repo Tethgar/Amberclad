@@ -35,6 +35,7 @@ struct SettingsView: View {
             .padding(.bottom, 40)
             .frame(maxWidth: .infinity, alignment: .center)
         }
+        .task { await app.refreshHomeProfiles() }
         .alert("Clear finished downloads?", isPresented: $clearConfirming) {
             Button("Cancel", role: .cancel) {}
             Button("Clear", role: .destructive) {
@@ -51,12 +52,7 @@ struct SettingsView: View {
         settingsCard(title: "Account") {
             HStack(spacing: 14) {
                 let title = app.account?.title ?? app.account?.friendlyName ?? "?"
-                ZStack {
-                    Circle().fill(theme.logoGradient).frame(width: 40, height: 40)
-                    Text(String(title.prefix(1)).uppercased())
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(.white)
-                }
+                ProfileAvatar(title: title, urlString: app.activeAvatarURL, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.system(size: 14, weight: .semibold))
@@ -92,14 +88,13 @@ struct SettingsView: View {
             }
 
             if !app.homeUsers.isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "person.2")
-                        .font(.system(size: 12))
+                Divider()
+                    .overlay(theme.hairline)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Plex Home profiles")
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(theme.textTertiary)
-                    Text("Plex Home: \(app.homeUsers.map(\.title).joined(separator: ", "))")
-                        .font(.system(size: 12))
-                        .foregroundStyle(theme.textTertiary)
-                        .lineLimit(2)
+                    ProfileSwitcherList()
                 }
             }
 
@@ -222,7 +217,7 @@ struct SettingsView: View {
                     Text("Dynamic Theater")
                         .font(.system(size: 13.5))
                         .foregroundStyle(theme.textPrimary)
-                    Text("Shrinks the window's bottom edge to the video while you watch inline. The collapsed window ignores the pointer; it re-expands when playback leaves inline (minimize, full screen, the info sheet), when the toggle is turned off, or at the next launch. Windowed inline playback only; the collapsed size is never saved.")
+                    Text("Shrinks the window's bottom edge to the video as soon as inline playback starts. The collapsed window ignores the pointer; it re-expands when playback leaves inline (minimize, full screen, the info sheet), when the toggle is turned off, or at the next launch. Windowed inline playback only; the collapsed size is never saved. While shrunk, resizing the window preserves the video aspect ratio (toggle Aspect Ratio Lock in the player chrome).")
                         .font(.system(size: 11.5))
                         .foregroundStyle(theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

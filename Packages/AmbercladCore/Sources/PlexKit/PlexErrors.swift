@@ -34,13 +34,49 @@ public enum PlexAPIError: Error, LocalizedError, Equatable {
     }
 }
 
+/// Plex Home switching failures that the UI handles differently from generic
+/// Plex errors: a PIN prompt, the active account token being rejected, or a
+/// profile with no shared servers.
+public enum PlexHomeSwitchError: Error, LocalizedError, Equatable {
+    /// A protected profile needs a PIN (plex.tv error 1041 with no PIN sent).
+    case pinRequired
+    /// The supplied PIN was rejected (plex.tv error 1041 with a PIN sent).
+    case pinRejected
+    case tokenRejected
+    /// The switched managed profile's own token was rejected while listing
+    /// its servers; the admin session is still valid.
+    case profileTokenRejected
+    case noServers
+    case inProgress
+
+    public var errorDescription: String? {
+        switch self {
+        case .pinRequired:
+            return "This profile needs a PIN."
+        case .pinRejected:
+            return "That PIN is not correct."
+        case .tokenRejected:
+            return "Your Plex session was rejected. Sign in again."
+        case .profileTokenRejected:
+            return "Plex could not start a session for this profile. Try again."
+        case .noServers:
+            return "This profile can't see any Plex Media Servers."
+        case .inProgress:
+            return "A profile switch is already in progress."
+        }
+    }
+}
+
 public enum PlexRedactor {
     private static let tokenPatterns: [NSRegularExpression] = {
         let patterns = [
-            // query/header forms: X-Plex-Token=abc, token=abc
-            #"(?i)(X-Plex-Token|token|authToken|deviceJWT)=([^&\s"' ]+)"#,
-            // JSON forms: "token":"abc", "X-Plex-Token":"abc"
-            #"(?i)"(X-Plex-Token|token|authToken|deviceJWT)"\s*:\s*"[^"]+""#,
+            // query/header forms: X-Plex-Token=abc, token=abc, pin=1234
+            #"(?i)(X-Plex-Token|authenticationToken|authToken|token|deviceJWT|pin)=([^&\s"' ]+)"#,
+            // JSON forms: "token":"abc", "X-Plex-Token":"abc",
+            // "authenticationToken":"abc"
+            #"(?i)"(X-Plex-Token|authenticationToken|authToken|token|deviceJWT|pin)"\s*:\s*"[^"]+""#,
+            // XML attribute forms: authenticationToken="abc", X-Plex-Token="abc"
+            #"(?i)(X-Plex-Token|authenticationToken|authToken|token)="([^"]+)""#,
         ]
         return patterns.compactMap { try? NSRegularExpression(pattern: $0) }
     }()

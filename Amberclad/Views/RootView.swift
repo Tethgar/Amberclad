@@ -7,9 +7,15 @@ struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.theme) private var theme
+    @State private var backHovering = false
+    @State private var isTopAreaHovering = false
+    @State private var isTopSearchActive = false
 
     var body: some View {
         let theme = app.theme(for: colorScheme)
+        let restBand: CGFloat = 36
+        let revealedBand = restBand + (isTopSearchActive ? TopSearchControl.compactDropdownRevealHeight : 0)
+        let titleBarPillsRevealed = isTopAreaHovering || isTopSearchActive
         ZStack {
             theme.background.ignoresSafeArea()
             content
@@ -19,16 +25,25 @@ struct RootView: View {
             // page-chrome layer and toasts. The stage is always mounted so its
             // NSView identity (and the attached AetherPlayerView) never change.
             PlayerStageOverlay()
-            // Page chrome stays above the stage so the video surface renders
-            // beneath the top bar and controls capsule (never covered by it).
-            // Always mounted; it renders nothing unless the player route is on
-            // top (keeps sibling identities stable).
+        }
+        // Page chrome stays above the stage so the video surface renders
+        // beneath the top bar and controls capsule (never covered by it).
+        // Always mounted; it renders nothing unless the player route is on
+        // top (keeps sibling identities stable). As an overlay (not a ZStack
+        // sibling) its controls' intrinsic width never widens the page/stage
+        // layout when the window is scaled near the minimum width.
+        .overlay {
             PlayerPageChrome()
         }
         .environment(\.theme, theme)
         .preferredColorScheme(app.resolvedColorScheme)
         .tint(theme.accent)
-        .task { await app.restoreSession() }
+        // Unstructured so reparenting the SwiftUI hosting view into the
+        // window-content container (Dynamic Theater protection) never cancels
+        // the launch restore mid-flight.
+        .onAppear {
+            Task { @MainActor in await app.restoreSession() }
+        }
         // Activation/sleep/wake lifecycle is single-sourced in AppDelegate
         // (Step 9); RootView no longer observes didBecomeActive itself.
         .task(id: app.phase == .ready) {
@@ -45,7 +60,83 @@ struct RootView: View {
         .overlay(alignment: .bottom) {
             toastOverlay(theme: theme)
         }
+        // Port of SwifTube's title-bar overlay: one full-width top strip holding
+        // the back pill (left, beside the traffic lights) and search (right),
+        // revealed by the top-band hover monitor and sliding down from the top
+        // of the window with the same transition as SwifTube's tab strip.
+        .overlay(alignment: .topLeading) {
+            if app.phase == .ready, !app.isPlayerOnTop, titleBarPillsRevealed {
+                HStack(alignment: .top, spacing: 0) {
+                    if app.canGoBack {
+                        // Passive glass bubble that slides in around the
+                        // always-visible back chevron.
+                        Color.clear
+                            .frame(width: 26, height: 26)
+                            .glassSurface(
+                                in: Circle(),
+                                interactive: false,
+                                fallbackFill: theme.field,
+                                fallbackStroke: theme.hairline,
+                                fallbackShadow: theme.shadow,
+                                fallbackShadowRadius: 12,
+                                fallbackShadowY: 4
+                            )
+                            .clipShape(Circle())
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                            .padding(.leading, WindowChromeConfigurator.titleBarBackLeading)
+                    }
+                    Spacer(minLength: 0)
+                    TopSearchControl(onActivityChange: { isTopSearchActive = $0 })
+                        .environment(\.theme, theme)
+                        .tint(theme.accent)
+                        .padding(.trailing, 8)
+                }
+                .padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .ignoresSafeArea(edges: .top)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(20)
+            }
+        }
+        // The back chevron itself stays visible at all times; only the glass
+        // bubble around it reveals with the title bar.
+        .overlay(alignment: .topLeading) {
+            if app.phase == .ready, !app.isPlayerOnTop, app.canGoBack {
+                Button {
+                    backHovering = false
+                    app.pop()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(backHovering ? theme.accent : theme.textPrimary)
+                        .frame(width: 26, height: 26)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .onHover { backHovering = $0 }
+                .help("Back (⌘[)")
+                .accessibilityLabel("Back")
+                .padding(.leading, WindowChromeConfigurator.titleBarBackLeading)
+                .padding(.top, 8)
+                .ignoresSafeArea(edges: .top)
+                .zIndex(21)
+            }
+        }
+        .background(
+            TopAreaHoverMonitor(
+                restBand: restBand,
+                revealedBand: revealedBand,
+                isEnabled: app.phase == .ready && !app.isPlayerOnTop,
+                hovering: $isTopAreaHovering
+            )
+        )
+        .background(WindowChromeConfigurator())
         .background(navigationShortcuts)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            isTopAreaHovering = false
+            backHovering = false
+        }
         // Hoisted player shortcuts (Step 13): transport + mini toggle work
         // while inline, in the full-screen stage, AND while docked as mini
         // (the player route is popped there).
@@ -68,6 +159,8 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .choosingServer:
             ServerPickerView()
+        case .unlockingProfile(let user):
+            ProfileUnlockView(user: user)
         case .failed(let message):
             ConnectionFailureView(message: message)
         case .ready:
@@ -146,23 +239,6 @@ struct ContentArea: View {
             case .player(let launch):
                 PlayerPage(launch: launch)
                     .id(launch)
-            }
-
-            if app.canGoBack && !app.isPlayerOnTop {
-                Button {
-                    app.pop()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(theme.textPrimary)
-                        .frame(width: 30, height: 30)
-                        .glassSurface(in: Circle(), tint: theme.neutralGlassTint,
-                                      fallbackFill: theme.elevated, fallbackStroke: theme.hairline)
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 16)
-                .padding(.top, 12)
-                .help("Back (⌘[)")
             }
         }
         .animation(.easeOut(duration: 0.18), value: app.routeStack.count)

@@ -13,34 +13,32 @@ final class DynamicTheaterTests: XCTestCase {
     private var shrunk: CGRect {
         DynamicTheaterGeometry.shrunkWindowFrame(from: expanded, videoScreenRect: video)
     }
-    private let overVideo = CGPoint(x: 500, y: 400)
-    private let outsideWindow = CGPoint(x: 50, y: 50)
 
     private func makeInput(
         now: TimeInterval,
         windowFrame: CGRect? = nil,
         videoRect: CGRect? = nil,
-        pointer: CGPoint? = nil,
         reduceMotion: Bool = false,
         isArmed: Bool = true,
         isWindowVisible: Bool = true,
         isWindowMiniaturized: Bool = false,
         isWindowFullScreen: Bool = false,
         hasAttachedSheet: Bool = false,
-        coveredByForeign: Bool = false
+        aspectRatioLockEnabled: Bool = false,
+        isWindowLiveResize: Bool = false
     ) -> DynamicTheaterTickInput {
         DynamicTheaterTickInput(
             now: now,
             windowFrame: windowFrame ?? expanded,
             videoScreenRect: videoRect ?? video,
-            pointer: pointer ?? overVideo,
             reduceMotion: reduceMotion,
             isArmed: isArmed,
             isWindowVisible: isWindowVisible,
             isWindowMiniaturized: isWindowMiniaturized,
             isWindowFullScreen: isWindowFullScreen,
             hasAttachedSheet: hasAttachedSheet,
-            pointerCoveredByForeignWindow: coveredByForeign
+            aspectRatioLockEnabled: aspectRatioLockEnabled,
+            isWindowLiveResize: isWindowLiveResize
         )
     }
 
@@ -48,10 +46,9 @@ final class DynamicTheaterTests: XCTestCase {
     /// in the steady `.shrunk` state with `expandedFrame` remembered.
     private func makeShrunkModel() -> DynamicTheaterWindowModel {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        let start = model.tick(makeInput(now: 2.0))
+        let start = model.tick(makeInput(now: 0))
         XCTAssertEqual(start.last, .notifyPhase(.shrinking))
-        let settle = model.tick(makeInput(now: 2.1, windowFrame: shrunk))
+        let settle = model.tick(makeInput(now: 0.05, windowFrame: shrunk))
         XCTAssertEqual(settle, [.notifyPhase(.shrunk)])
         XCTAssertEqual(model.phase, .shrunk)
         return model
@@ -87,69 +84,6 @@ final class DynamicTheaterTests: XCTestCase {
             videoScreenRect: CGRect(x: 10, y: 400, width: 300, height: 100)
         )
         XCTAssertEqual(degenerate, CGRect(x: 10, y: 209, width: 300, height: 1))
-    }
-
-    func testPointerOverPageCoversBandsButNotTheVideo() {
-        // Full-width 16:9 video flush with the top: only a bottom band exists.
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: 120), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // Pointer over the video or outside the pre-shrink window allows shrink.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerOverPage(
-            overVideo, expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerOverPage(
-            outsideWindow, expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // Narrower video: top band and side bands are page too.
-        let banded = CGRect(x: 200, y: 200, width: 600, height: 300)
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: 650), expandedWindowFrame: expanded, videoScreenRect: banded
-        ))
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 150, y: 350), expandedWindowFrame: expanded, videoScreenRect: banded
-        ))
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 1050, y: 350), expandedWindowFrame: expanded, videoScreenRect: banded
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: 350), expandedWindowFrame: expanded, videoScreenRect: banded
-        ))
-        // Missing video geometry: anything inside the expanded window is page.
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: 120), expandedWindowFrame: expanded, videoScreenRect: .zero
-        ))
-    }
-
-    func testPointerNearBottomBoundaryToleranceAndContainment() {
-        let boundary = video.minY
-        XCTAssertEqual(DynamicTheaterGeometry.bottomBoundaryExpansionTolerance, 24)
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary - 24), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary + 24), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary - 24.1), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary + 24.1), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // Horizontal containment uses the pre-shrink window.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 50, y: boundary), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: expanded.minX, y: boundary), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // Degenerate video never triggers expansion.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerNearBottomBoundary(
-            CGPoint(x: 500, y: boundary), expandedWindowFrame: expanded, videoScreenRect: .zero
-        ))
     }
 
     func testVideoFullyVisibleToleranceCropAndScroll() {
@@ -193,68 +127,11 @@ final class DynamicTheaterTests: XCTestCase {
         ))
     }
 
-    func testPointerCoveredByForeignWindowTable() {
-        let onScreen: [DynamicTheaterGeometry.OnScreenWindow] = [
-            .init(windowNumber: 42, ownerPID: 100),
-            .init(windowNumber: 77, ownerPID: 100),
-            .init(windowNumber: 99, ownerPID: 200),
-        ]
-        // The main window itself never counts as covering.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 42, mainWindowNumber: 42, ownedWindowNumbers: [42],
-            ownPID: 100, onScreenWindows: onScreen
-        ))
-        // Owned windows (PiP, panels) never block.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 77, mainWindowNumber: 42, ownedWindowNumbers: [42, 77],
-            ownPID: 100, onScreenWindows: onScreen
-        ))
-        // Another app's window over the pointer blocks expansion.
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 99, mainWindowNumber: 42, ownedWindowNumbers: [42],
-            ownPID: 100, onScreenWindows: onScreen
-        ))
-        // Desktop: nothing under the pointer -> not covered.
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 0, mainWindowNumber: 42, ownedWindowNumbers: [42],
-            ownPID: 100, onScreenWindows: onScreen
-        ))
-        // Desktop elements excluded from the list (or a sandbox-restricted
-        // empty list) degrade to "not covered".
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 500, mainWindowNumber: 42, ownedWindowNumbers: [42],
-            ownPID: 100, onScreenWindows: onScreen
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerCoveredByForeignWindow(
-            topWindowNumber: 500, mainWindowNumber: 42, ownedWindowNumbers: [42],
-            ownPID: 100, onScreenWindows: []
-        ))
-    }
-
     func testWindowPhaseCollapsedCornerBackingParity() {
         XCTAssertTrue(DynamicTheaterWindowPhase.shrunk.usesCollapsedCornerBacking)
         XCTAssertFalse(DynamicTheaterWindowPhase.shrinking.usesCollapsedCornerBacking)
         XCTAssertFalse(DynamicTheaterWindowPhase.expanding.usesCollapsedCornerBacking)
         XCTAssertFalse(DynamicTheaterWindowPhase.expanded.usesCollapsedCornerBacking)
-    }
-
-    func testPointerOverPageEdgeSemantics() {
-        let boundary = video.minY
-        // Exactly on the video bottom edge belongs to the video (allows shrink).
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: boundary), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // Just below it is page.
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: boundary - 0.1), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        // The window's bottom edge point is contained, the top edge is not.
-        XCTAssertTrue(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: expanded.minY), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
-        XCTAssertFalse(DynamicTheaterGeometry.isPointerOverPage(
-            CGPoint(x: 500, y: expanded.maxY), expandedWindowFrame: expanded, videoScreenRect: video
-        ))
     }
 
     func testShrunkFrameHeightIsAlwaysVideoHeightPlusCrop() {
@@ -284,7 +161,6 @@ final class DynamicTheaterTests: XCTestCase {
     // MARK: - Timing, gate (6)
 
     func testTimingConstants() {
-        XCTAssertEqual(DynamicTheaterTiming.shrinkDelay, 2.0)
         XCTAssertEqual(DynamicTheaterTiming.frameSettleDeadline, 1.0)
         XCTAssertEqual(DynamicTheaterTiming.minimumShrinkHeight, 80)
     }
@@ -295,17 +171,21 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertFalse(DynamicTheaterTiming.animatesFrames(reduceMotion: true))
     }
 
-    func testGateRequiresEnabledInlineAndPlayerRouteOnTop() {
+    func testGateRequiresEnabledInlineRouteAndStartedPlayback() {
         XCTAssertTrue(DynamicTheaterGate.isArmed(
-            preferenceEnabled: true, phase: .inline, playerRouteOnTop: true
+            preferenceEnabled: true, phase: .inline, playerRouteOnTop: true, playbackStarted: true
         ))
         // Preference defaults off -> disarmed.
         XCTAssertFalse(DynamicTheaterGate.isArmed(
-            preferenceEnabled: false, phase: .inline, playerRouteOnTop: true
+            preferenceEnabled: false, phase: .inline, playerRouteOnTop: true, playbackStarted: true
         ))
         // Route not on top (e.g. docked mini over another page) -> disarmed.
         XCTAssertFalse(DynamicTheaterGate.isArmed(
-            preferenceEnabled: true, phase: .inline, playerRouteOnTop: false
+            preferenceEnabled: true, phase: .inline, playerRouteOnTop: false, playbackStarted: true
+        ))
+        // Loading before the first frame -> disarmed until video starts.
+        XCTAssertFalse(DynamicTheaterGate.isArmed(
+            preferenceEnabled: true, phase: .inline, playerRouteOnTop: true, playbackStarted: false
         ))
     }
 
@@ -318,26 +198,25 @@ final class DynamicTheaterTests: XCTestCase {
         ]
         for phase in phases {
             XCTAssertFalse(
-                DynamicTheaterGate.isArmed(preferenceEnabled: true, phase: phase, playerRouteOnTop: true),
+                DynamicTheaterGate.isArmed(preferenceEnabled: true, phase: phase,
+                                           playerRouteOnTop: true, playbackStarted: true),
                 "expected disarmed for \(phase)"
             )
         }
     }
 
     func testGateStaysArmedDuringPiPBecausePiPIsNotAnInput() {
-        // OQ2 user decision: the gate ignores PiP entirely — its inputs are
-        // only preference, presentation phase and route. There is no PiP
+        // OQ2 user decision: the gate ignores PiP entirely. There is no PiP
         // parameter to flip; a PiP-active inline session is still inline.
         let pipActive = true
         XCTAssertTrue(DynamicTheaterGate.isArmed(
-            preferenceEnabled: true, phase: .inline, playerRouteOnTop: true
+            preferenceEnabled: true, phase: .inline, playerRouteOnTop: true, playbackStarted: true
         ), "PiP (\(pipActive)) must not disarm Dynamic Theater")
         // And the model itself has no PiP input: a tick with the same inline
-        // geometry shrinks identically whether or not a PiP window exists.
+        // geometry shrinks immediately whether or not a PiP window exists.
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
         XCTAssertEqual(
-            model.tick(makeInput(now: 2.0)).last,
+            model.tick(makeInput(now: 0)).last,
             .notifyPhase(.shrinking)
         )
     }
@@ -533,16 +412,14 @@ final class DynamicTheaterTests: XCTestCase {
         )
     }
 
-    // MARK: - Model: shrink (4)
+    // MARK: - Model: shrink (3)
 
-    func testModelShrinksAfterTwoSecondDwellAndSettles() {
+    func testModelShrinksImmediatelyAndSettles() {
         var model = DynamicTheaterWindowModel()
         XCTAssertEqual(model.phase, .expanded)
-        // First tick over the video records the dwell start only.
-        XCTAssertEqual(model.tick(makeInput(now: 0)), [])
-        XCTAssertEqual(model.phase, .expanded)
-        XCTAssertEqual(model.tick(makeInput(now: 1.99)), [])
-        let started = model.tick(makeInput(now: 2.0))
+        // First armed tick with a fully visible video shrinks immediately:
+        // no dwell timer and no pointer/cursor condition.
+        let started = model.tick(makeInput(now: 0))
         XCTAssertEqual(started, [
             .rememberExpandedFrame(expanded),
             .detachFrameAutosave,
@@ -557,51 +434,14 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertTrue(model.isSuspended)
         // Mid-animation tick: not settled yet, no actions.
         let mid = CGRect(x: 100, y: 200, width: 1000, height: 500)
-        XCTAssertEqual(model.tick(makeInput(now: 2.05, windowFrame: mid)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 0.05, windowFrame: mid)), [])
         XCTAssertEqual(model.phase, .shrinking)
         // Reaching the target settles to .shrunk.
-        let settled = model.tick(makeInput(now: 2.1, windowFrame: shrunk))
+        let settled = model.tick(makeInput(now: 0.1, windowFrame: shrunk))
         XCTAssertEqual(settled, [.notifyPhase(.shrunk)])
         XCTAssertEqual(model.phase, .shrunk)
         // Another tick at the target emits nothing further.
-        XCTAssertEqual(model.tick(makeInput(now: 2.15, windowFrame: shrunk)), [])
-    }
-
-    func testShrinkDwellStartsOutsideTheWindowToo() {
-        var model = DynamicTheaterWindowModel()
-        XCTAssertEqual(model.tick(makeInput(now: 0, pointer: outsideWindow)), [])
-        XCTAssertEqual(model.tick(makeInput(now: 1.5, pointer: outsideWindow)), [])
-        let started = model.tick(makeInput(now: 2.0, pointer: outsideWindow))
-        XCTAssertEqual(started.last, .notifyPhase(.shrinking))
-        XCTAssertEqual(model.phase, .shrinking)
-    }
-
-    func testDwellResetsForEveryPageBand() {
-        // Bottom band (below the video).
-        var bottom = DynamicTheaterWindowModel()
-        _ = bottom.tick(makeInput(now: 0))
-        _ = bottom.tick(makeInput(now: 1.0))
-        XCTAssertEqual(bottom.tick(makeInput(now: 1.1, pointer: CGPoint(x: 500, y: 120))), [])
-        XCTAssertEqual(bottom.tick(makeInput(now: 2.5)), [])
-        XCTAssertEqual(bottom.tick(makeInput(now: 4.4)), [])
-        XCTAssertEqual(bottom.tick(makeInput(now: 4.5)).last, .notifyPhase(.shrinking))
-
-        // Top band and side band (narrower video inside the window).
-        let banded = CGRect(x: 200, y: 200, width: 600, height: 300)
-        for pointer in [CGPoint(x: 500, y: 650), CGPoint(x: 150, y: 350)] {
-            var model = DynamicTheaterWindowModel()
-            XCTAssertEqual(model.tick(makeInput(now: 0, videoRect: banded, pointer: pointer)), [])
-            XCTAssertEqual(model.tick(makeInput(now: 5.0, videoRect: banded, pointer: pointer)), [])
-            XCTAssertEqual(model.phase, .expanded)
-            // Leaving the band to the video starts the dwell from scratch.
-            XCTAssertEqual(model.tick(makeInput(now: 6.0, videoRect: banded,
-                                                pointer: CGPoint(x: 500, y: 350))), [])
-            XCTAssertEqual(model.tick(makeInput(now: 7.9, videoRect: banded,
-                                                pointer: CGPoint(x: 500, y: 350))), [])
-            XCTAssertEqual(model.tick(makeInput(now: 8.0, videoRect: banded,
-                                                pointer: CGPoint(x: 500, y: 350))).last,
-                           .notifyPhase(.shrinking))
-        }
+        XCTAssertEqual(model.tick(makeInput(now: 0.15, windowFrame: shrunk)), [])
     }
 
     func testShrinkGuardRequiresMinimumHeightAndRealReduction() {
@@ -609,7 +449,6 @@ final class DynamicTheaterTests: XCTestCase {
         var fullHeight = DynamicTheaterWindowModel()
         let fullVideo = CGRect(x: 100, y: 100, width: 1000, height: 600)
         XCTAssertEqual(fullHeight.tick(makeInput(now: 0, videoRect: fullVideo)), [])
-        XCTAssertEqual(fullHeight.tick(makeInput(now: 3.0, videoRect: fullVideo)), [])
         XCTAssertEqual(fullHeight.phase, .expanded)
         XCTAssertTrue(fullHeight.isSuspended == false)
 
@@ -617,100 +456,30 @@ final class DynamicTheaterTests: XCTestCase {
         var tooShort = DynamicTheaterWindowModel()
         let lowVideo = CGRect(x: 100, y: 620, width: 1000, height: 80)
         XCTAssertEqual(tooShort.tick(makeInput(now: 0, videoRect: lowVideo)), [])
-        XCTAssertEqual(tooShort.tick(makeInput(now: 3.0, videoRect: lowVideo)), [])
         XCTAssertEqual(tooShort.phase, .expanded)
 
-        // Exactly the minimum target (99 pt > 80) still shrinks.
+        // Exactly the minimum target (99 pt > 80) shrinks immediately.
         var justEnough = DynamicTheaterWindowModel()
         let okVideo = CGRect(x: 100, y: 600, width: 1000, height: 100)
-        let okPointer = CGPoint(x: 500, y: 650)
-        XCTAssertEqual(justEnough.tick(makeInput(now: 0, videoRect: okVideo,
-                                                 pointer: okPointer)), [])
         XCTAssertEqual(
-            justEnough.tick(makeInput(now: 2.0, videoRect: okVideo, pointer: okPointer)).last,
+            justEnough.tick(makeInput(now: 0, videoRect: okVideo)).last,
             .notifyPhase(.shrinking)
         )
     }
 
-    // MARK: - Model: expand + collapsed pointer behavior (6)
+    // MARK: - Model: expand + idle collapsed behavior (3)
 
-    func testShrunkWindowIgnoresPointerEverywhere() {
-        // User decision 2026-12-27: the bottom-edge cursor gate is removed.
-        // A collapsed window never re-expands on pointer proximity — not at
-        // the boundary band, not over the video, not outside the window, and
-        // not after any dwell length.
+    func testShrunkWindowStaysQuietAcrossTicks() {
+        // A collapsed window needs no pointer input at all: later ticks at the
+        // shrunk frame never re-expand or emit actions.
         var model = makeShrunkModel()
-        let boundary = CGPoint(x: 500, y: 137.5)
-        let justOutsideBand = CGPoint(x: 500, y: 137.5 - 24.1)
-        for (i, point) in [boundary, justOutsideBand, overVideo, outsideWindow].enumerated() {
-            XCTAssertEqual(model.tick(makeInput(now: 3.0 + Double(i), windowFrame: shrunk,
-                                                pointer: point)), [])
+        for i in 0..<4 {
+            XCTAssertEqual(model.tick(makeInput(now: 3.0 + Double(i), windowFrame: shrunk)), [])
         }
         XCTAssertEqual(model.phase, .shrunk)
-        // A long, still rest exactly in the expansion band stays quiet too.
-        XCTAssertEqual(model.tick(makeInput(now: 30.0, windowFrame: shrunk,
-                                            pointer: boundary)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 30.0, windowFrame: shrunk)), [])
         XCTAssertEqual(model.phase, .shrunk)
         XCTAssertTrue(model.isSuspended, "still shrunk with state to restore")
-    }
-
-    func testBottomBandRemainsShrinkDeadZoneWhileExpanded() {
-        // Anti-thrash dead zone (user-tested behavior, P30 step 3): a pointer
-        // resting in the 24 pt band around the video's bottom edge never
-        // starts the shrink dwell while expanded; over the video outside the
-        // band it does.
-        var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        let boundary = CGPoint(x: 500, y: 137.5)
-        XCTAssertEqual(model.tick(makeInput(now: 2.0, pointer: boundary)), [])
-        XCTAssertEqual(model.tick(makeInput(now: 6.0, pointer: boundary)), [])
-        XCTAssertEqual(model.phase, .expanded)
-        // Outside the band the dwell starts and shrinks after 2 s.
-        XCTAssertEqual(model.tick(makeInput(now: 8.0, pointer: overVideo)), [])
-        let shrink = model.tick(makeInput(now: 10.0, pointer: overVideo))
-        XCTAssertEqual(shrink.last, .notifyPhase(.shrinking))
-        XCTAssertEqual(model.phase, .shrinking)
-    }
-
-    func testForeignWindowCoverageAfterGateRemoval() {
-        // Shrunk: coverage is irrelevant — there is no pointer-driven
-        // expansion left, covered or not.
-        var shrunkModel = makeShrunkModel()
-        let boundary = CGPoint(x: 500, y: 137.5)
-        XCTAssertEqual(shrunkModel.tick(makeInput(now: 3.0, windowFrame: shrunk,
-                                                  pointer: boundary, coveredByForeign: true)), [])
-        XCTAssertEqual(shrunkModel.tick(makeInput(now: 5.0, windowFrame: shrunk,
-                                                  pointer: boundary)), [])
-        XCTAssertEqual(shrunkModel.phase, .shrunk)
-
-        // Expanded: coverage suppresses the dead zone (a covered over-page
-        // pointer falls through to the shrink dwell); uncovered it rests in
-        // the dead zone. Over-page point: inside the window, above the
-        // video, outside the 24 pt band.
-        let overPagePoint = CGPoint(x: 500, y: 110)
-        var coveredModel = DynamicTheaterWindowModel()
-        // Dwell starts at 0 (covered over-page falls through to the dwell);
-        // 2 s later the shrink commits.
-        XCTAssertEqual(coveredModel.tick(makeInput(now: 0, pointer: overPagePoint,
-                                                   coveredByForeign: true)), [])
-        XCTAssertEqual(coveredModel.tick(makeInput(now: 1.0, pointer: overPagePoint,
-                                                   coveredByForeign: true)), [])
-        let coveredShrink = coveredModel.tick(makeInput(now: 2.0, pointer: overPagePoint,
-                                                        coveredByForeign: true))
-        XCTAssertEqual(coveredShrink.last, .notifyPhase(.shrinking))
-
-        var uncoveredModel = DynamicTheaterWindowModel()
-        _ = uncoveredModel.tick(makeInput(now: 0))
-        XCTAssertEqual(uncoveredModel.tick(makeInput(now: 2.0, pointer: overPagePoint)), [])
-        XCTAssertEqual(uncoveredModel.tick(makeInput(now: 6.0, pointer: overPagePoint)), [])
-        XCTAssertEqual(uncoveredModel.phase, .expanded)
-    }
-
-    func testCoverageFlagDoesNotBlockShrinkingOverTheVideo() {
-        var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0, coveredByForeign: true))
-        let actions = model.tick(makeInput(now: 2.0, coveredByForeign: true))
-        XCTAssertEqual(actions.last, .notifyPhase(.shrinking))
     }
 
     func testVideoNotFullyVisiblePreventsShrinkAndForcesExpand() {
@@ -718,13 +487,12 @@ final class DynamicTheaterTests: XCTestCase {
         var expandedModel = DynamicTheaterWindowModel()
         let cropped = video.offsetBy(dx: 0, dy: 30)
         XCTAssertEqual(expandedModel.tick(makeInput(now: 0, videoRect: cropped)), [])
-        XCTAssertEqual(expandedModel.tick(makeInput(now: 3.0, videoRect: cropped)), [])
         XCTAssertEqual(expandedModel.phase, .expanded)
 
         // Shrunk: the video no longer fully visible forces an expand.
         var shrunkModel = makeShrunkModel()
         let actions = shrunkModel.tick(makeInput(now: 3.0, windowFrame: shrunk,
-                                                 videoRect: cropped, pointer: overVideo))
+                                                 videoRect: cropped))
         XCTAssertEqual(actions, [
             .restoreMinSize,
             .notifyPhase(.expanding),
@@ -733,7 +501,7 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(shrunkModel.phase, .expanding)
         // The expand settles normally even if the video stays cropped.
         let settle = shrunkModel.tick(makeInput(now: 3.1, windowFrame: expanded,
-                                                videoRect: cropped, pointer: overVideo))
+                                                videoRect: cropped))
         XCTAssertEqual(settle.last, .notifyPhase(.expanded))
         XCTAssertEqual(shrunkModel.phase, .expanded)
     }
@@ -756,17 +524,16 @@ final class DynamicTheaterTests: XCTestCase {
 
     func testShrinkSettleDeadlineSnapsPreservingTopAndUserMove() {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        XCTAssertEqual(model.tick(makeInput(now: 2.0)).last, .notifyPhase(.shrinking))
+        XCTAssertEqual(model.tick(makeInput(now: 0)).last, .notifyPhase(.shrinking))
         // Animation stuck at an intermediate frame with a horizontal move
         // (the video moves with the window).
         let stuck = CGRect(x: 130, y: 220, width: 1000, height: 480)
         let stuckVideo = video.offsetBy(dx: 30, dy: 0)
-        XCTAssertEqual(model.tick(makeInput(now: 2.5, windowFrame: stuck,
+        XCTAssertEqual(model.tick(makeInput(now: 0.5, windowFrame: stuck,
                                             videoRect: stuckVideo)), [])
         let snapped = DynamicTheaterWindowRecovery.snapFrame(shrunk, preservingTopOf: stuck)
         XCTAssertEqual(snapped, CGRect(x: 130, y: 138.5, width: 1000, height: 561.5))
-        let deadline = model.tick(makeInput(now: 3.0, windowFrame: stuck, videoRect: stuckVideo))
+        let deadline = model.tick(makeInput(now: 1.0, windowFrame: stuck, videoRect: stuckVideo))
         XCTAssertEqual(deadline, [
             .setFrame(snapped, animated: false),
             .notifyPhase(.shrunk),
@@ -774,7 +541,7 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(model.phase, .shrunk)
         // The snapped frame is remembered as the last observation: a tick at
         // the snapped frame does not report a user move.
-        XCTAssertEqual(model.tick(makeInput(now: 3.1, windowFrame: snapped,
+        XCTAssertEqual(model.tick(makeInput(now: 1.1, windowFrame: snapped,
                                             videoRect: stuckVideo)), [])
     }
 
@@ -786,13 +553,13 @@ final class DynamicTheaterTests: XCTestCase {
         let movedExpanded = expanded.offsetBy(dx: 30, dy: 20)
         let movedVideo = video.offsetBy(dx: 30, dy: 20)
         let moveActions = model.tick(makeInput(now: 3.0, windowFrame: movedShrunk,
-                                               videoRect: movedVideo, pointer: overVideo))
+                                               videoRect: movedVideo))
         XCTAssertEqual(moveActions, [.rememberExpandedFrame(movedExpanded)])
         XCTAssertEqual(model.expandedFrame, movedExpanded)
         XCTAssertEqual(model.shrunkTargetFrame, movedShrunk)
         // Same frame again: no repeated marker write.
         XCTAssertEqual(model.tick(makeInput(now: 3.05, windowFrame: movedShrunk,
-                                            videoRect: movedVideo, pointer: overVideo)), [])
+                                            videoRect: movedVideo)), [])
 
         // Expanding targets the moved expanded frame (via the video-visibility
         // guard: a cropped video forces the expand).
@@ -815,19 +582,17 @@ final class DynamicTheaterTests: XCTestCase {
 
     func testExpandedMoveUpdatesRememberedFrameWithoutWrites() {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
         let moved = expanded.offsetBy(dx: -40, dy: 25)
         let movedVideo = video.offsetBy(dx: -40, dy: 25)
-        XCTAssertEqual(model.tick(makeInput(now: 0.1, windowFrame: moved,
-                                            videoRect: movedVideo,
-                                            pointer: outsideWindow)), [])
+        // Cropped relative to the moved window so the immediate shrink guard
+        // keeps the model expanded while it tracks the new frame.
+        let croppedVideo = movedVideo.offsetBy(dx: 0, dy: 30)
+        XCTAssertEqual(model.tick(makeInput(now: 0, windowFrame: moved,
+                                            videoRect: croppedVideo)), [])
         XCTAssertEqual(model.expandedFrame, moved)
-        // After the 2 s dwell in the new position the shrink remembers the moved frame.
-        XCTAssertEqual(model.tick(makeInput(now: 1.9, windowFrame: moved,
-                                            videoRect: movedVideo,
-                                            pointer: outsideWindow)), [])
-        let actions = model.tick(makeInput(now: 2.0, windowFrame: moved,
-                                          videoRect: movedVideo, pointer: outsideWindow))
+        // The next eligible tick shrinks around the moved frame.
+        let actions = model.tick(makeInput(now: 0.1, windowFrame: moved,
+                                          videoRect: movedVideo))
         XCTAssertEqual(actions.first, .rememberExpandedFrame(moved))
         XCTAssertEqual(model.phase, .shrinking)
     }
@@ -857,10 +622,9 @@ final class DynamicTheaterTests: XCTestCase {
     func testSetArmedFalseDuringAnimationsRestoresNonAnimated() {
         // Mid-shrink.
         var shrinking = DynamicTheaterWindowModel()
-        _ = shrinking.tick(makeInput(now: 0))
-        _ = shrinking.tick(makeInput(now: 2.0))
+        XCTAssertEqual(shrinking.tick(makeInput(now: 0)).last, .notifyPhase(.shrinking))
         XCTAssertEqual(shrinking.phase, .shrinking)
-        let fromShrink = shrinking.setArmed(false, now: 2.05, windowFrame: shrunk)
+        let fromShrink = shrinking.setArmed(false, now: 0.05, windowFrame: shrunk)
         XCTAssertEqual(fromShrink, [
             .restoreMinSize,
             .setFrame(expanded, animated: false),
@@ -933,11 +697,9 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertFalse(actions.contains(.clearRecoveryMarker))
         XCTAssertEqual(model.phase, .expanded)
         // Terminating flag sticks: later paths never clear the marker.
-        _ = model.tick(makeInput(now: 4.0))
-        let restart = model.tick(makeInput(now: 6.0))
+        let restart = model.tick(makeInput(now: 4.0))
         XCTAssertEqual(restart.last, .notifyPhase(.shrinking))
-        let settle = model.tick(makeInput(now: 6.1, windowFrame: shrunk,
-                                          pointer: CGPoint(x: 500, y: 137.5)))
+        let settle = model.tick(makeInput(now: 4.1, windowFrame: shrunk))
         XCTAssertFalse(settle.contains(.clearRecoveryMarker))
     }
 
@@ -980,7 +742,6 @@ final class DynamicTheaterTests: XCTestCase {
 
         // When nothing is suspended these paths are no-ops.
         var idle = DynamicTheaterWindowModel()
-        _ = idle.tick(makeInput(now: 0))
         XCTAssertEqual(idle.tick(makeInput(now: 0.1, hasAttachedSheet: true)), [])
         XCTAssertEqual(idle.windowWillMiniaturize(now: 0.2, windowFrame: expanded), [])
         XCTAssertEqual(idle.windowWillClose(now: 0.3, windowFrame: expanded), [])
@@ -1019,11 +780,10 @@ final class DynamicTheaterTests: XCTestCase {
         // A second exit without a pending frame does nothing.
         XCTAssertEqual(model.windowDidExitFullScreen(now: 7.1, windowFrame: collapsed), [])
 
-        // After suppression expires the dwell runs against the restored frame.
-        XCTAssertEqual(model.tick(makeInput(now: 7.25, windowFrame: expanded)), [])
-        XCTAssertEqual(model.tick(makeInput(now: 9.2, windowFrame: expanded)), [])
-        XCTAssertEqual(model.tick(makeInput(now: 9.25, windowFrame: expanded)).last,
-                       .notifyPhase(.shrinking))
+        // After suppression expires the next eligible tick shrinks immediately.
+        let restart = model.tick(makeInput(now: 7.25, windowFrame: expanded))
+        XCTAssertEqual(restart.last, .notifyPhase(.shrinking))
+        XCTAssertEqual(model.phase, .shrinking)
     }
 
     // MARK: - Model: between-tick moves and settle-after-shrink (3)
@@ -1085,30 +845,20 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(hiddenModel.phase, .expanded)
     }
 
-    func testShrinkSettleDoesNotExpandFromBoundaryPointer() {
+    func testShrinkSettleMidAnimationIgnoresTicks() {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        XCTAssertEqual(model.tick(makeInput(now: 2.0)).last, .notifyPhase(.shrinking))
-        // Pointer sits at the bottom boundary mid-animation: the model is
-        // still awaiting the shrink settle, so there is no intermediate frame
-        // write (early `awaitingShrinkSettle` return).
+        XCTAssertEqual(model.tick(makeInput(now: 0)).last, .notifyPhase(.shrinking))
+        // Mid-animation: the model is still awaiting the shrink settle, so
+        // there is no intermediate frame write (early return).
         let mid = CGRect(x: 100, y: 250, width: 1000, height: 450)
-        let nearBoundary = CGPoint(x: 500, y: 137.5)
-        XCTAssertEqual(
-            model.tick(makeInput(now: 2.05, windowFrame: mid, pointer: nearBoundary)),
-            []
-        )
+        XCTAssertEqual(model.tick(makeInput(now: 0.05, windowFrame: mid)), [])
         XCTAssertEqual(model.phase, .shrinking)
         XCTAssertEqual(model.expandedFrame, expanded)
-        // The settle tick only publishes .shrunk — the removed gate no longer
-        // turns the boundary pointer into an immediate expand in the same
-        // tick, and later boundary rests stay quiet.
-        XCTAssertEqual(model.tick(makeInput(now: 2.1, windowFrame: shrunk,
-                                            pointer: nearBoundary)),
+        // The settle tick only publishes .shrunk; later ticks stay quiet.
+        XCTAssertEqual(model.tick(makeInput(now: 0.1, windowFrame: shrunk)),
                        [.notifyPhase(.shrunk)])
         XCTAssertEqual(model.phase, .shrunk)
-        XCTAssertEqual(model.tick(makeInput(now: 6.0, windowFrame: shrunk,
-                                            pointer: nearBoundary)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 6.0, windowFrame: shrunk)), [])
         XCTAssertEqual(model.phase, .shrunk)
         XCTAssertTrue(model.isSuspended, "still shrunk with state to restore")
     }
@@ -1117,8 +867,7 @@ final class DynamicTheaterTests: XCTestCase {
 
     func testReduceMotionCutsShrinkAndExpand() {
         var model = DynamicTheaterWindowModel()
-        XCTAssertEqual(model.tick(makeInput(now: 0, reduceMotion: true)), [])
-        let shrink = model.tick(makeInput(now: 2.0, reduceMotion: true))
+        let shrink = model.tick(makeInput(now: 0, reduceMotion: true))
         XCTAssertEqual(shrink, [
             .rememberExpandedFrame(expanded),
             .detachFrameAutosave,
@@ -1130,10 +879,10 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(model.phase, .shrunk)
         XCTAssertFalse(shrink.contains(.notifyPhase(.shrinking)))
         // No settle step follows: the next tick at the shrunk frame is quiet.
-        XCTAssertEqual(model.tick(makeInput(now: 2.05, windowFrame: shrunk,
+        XCTAssertEqual(model.tick(makeInput(now: 0.05, windowFrame: shrunk,
                                             reduceMotion: true)), [])
 
-        let expand = model.tick(makeInput(now: 2.1, windowFrame: shrunk,
+        let expand = model.tick(makeInput(now: 0.1, windowFrame: shrunk,
                                           videoRect: video.offsetBy(dx: 0, dy: 30),
                                           reduceMotion: true))
         XCTAssertEqual(expand, [
@@ -1151,13 +900,12 @@ final class DynamicTheaterTests: XCTestCase {
     func testReduceMotionToggleMidAnimationLetsInFlightAnimationFinish() {
         // Shrink started with Reduce Motion off (animated).
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        XCTAssertEqual(model.tick(makeInput(now: 2.0)).last, .notifyPhase(.shrinking))
+        XCTAssertEqual(model.tick(makeInput(now: 0)).last, .notifyPhase(.shrinking))
         // Reduce Motion turns on while shrinking: the in-flight animation
         // still settles by detection; the next transition cuts.
-        let settle = model.tick(makeInput(now: 2.1, windowFrame: shrunk, reduceMotion: true))
+        let settle = model.tick(makeInput(now: 0.05, windowFrame: shrunk, reduceMotion: true))
         XCTAssertEqual(settle, [.notifyPhase(.shrunk)])
-        let cut = model.tick(makeInput(now: 2.2, windowFrame: shrunk,
+        let cut = model.tick(makeInput(now: 0.1, windowFrame: shrunk,
                                        videoRect: video.offsetBy(dx: 0, dy: 30),
                                        reduceMotion: true))
         XCTAssertEqual(cut, [
@@ -1177,12 +925,11 @@ final class DynamicTheaterTests: XCTestCase {
                                  videoRect: video.offsetBy(dx: 0, dy: 30)))
         XCTAssertEqual(model.phase, .expanding)
         let half = CGRect(x: 100, y: 180, width: 1000, height: 520)
-        XCTAssertEqual(model.tick(makeInput(now: 3.5, windowFrame: half,
-                                            pointer: overVideo)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 3.5, windowFrame: half)), [])
         XCTAssertEqual(model.phase, .expanding)
         let snapped = DynamicTheaterWindowRecovery.snapFrame(expanded, preservingTopOf: half)
         XCTAssertEqual(snapped, CGRect(x: 100, y: 100, width: 1000, height: 600))
-        let deadline = model.tick(makeInput(now: 4.0, windowFrame: half, pointer: overVideo))
+        let deadline = model.tick(makeInput(now: 4.0, windowFrame: half))
         XCTAssertEqual(deadline, [
             .setFrame(snapped, animated: false),
             .reattachFrameAutosave(save: true),
@@ -1194,12 +941,177 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(model.expandedFrame, snapped)
     }
 
+    // MARK: - Aspect ratio lock (pure)
+
+    func testAspectLockPolicyRequiresShrunkPhaseArmedAndToggleOn() {
+        XCTAssertTrue(DynamicTheaterAspectLock.isActive(
+            phase: .shrunk, gateArmed: true, lockEnabled: true
+        ))
+        for phase in [DynamicTheaterWindowPhase.expanded, .shrinking, .expanding] {
+            XCTAssertFalse(DynamicTheaterAspectLock.isActive(
+                phase: phase, gateArmed: true, lockEnabled: true
+            ))
+        }
+        XCTAssertFalse(DynamicTheaterAspectLock.isActive(
+            phase: .shrunk, gateArmed: false, lockEnabled: true
+        ))
+        XCTAssertFalse(DynamicTheaterAspectLock.isActive(
+            phase: .shrunk, gateArmed: true, lockEnabled: false
+        ))
+    }
+
+    func testAspectRatioFromVideoRectAndGuards() {
+        XCTAssertEqual(
+            DynamicTheaterAspectLock.aspectRatio(videoScreenRect: video)!,
+            1000.0 / 562.5,
+            accuracy: 0.0001
+        )
+        XCTAssertNil(DynamicTheaterAspectLock.aspectRatio(videoScreenRect: .zero))
+        XCTAssertNil(DynamicTheaterAspectLock.aspectRatio(
+            videoScreenRect: CGRect(x: 0, y: 0, width: 1, height: 500)
+        ))
+        XCTAssertNil(DynamicTheaterAspectLock.aspectRatio(
+            videoScreenRect: CGRect(x: 0, y: 0, width: 5000, height: 100)
+        ))
+        XCTAssertNil(DynamicTheaterAspectLock.aspectRatio(
+            videoScreenRect: CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 100)
+        ))
+    }
+
+    func testNormalizedFramePreservesWidthTopAndExactAspect() {
+        let aspect = 16.0 / 9.0
+        let normalized = DynamicTheaterAspectLock.normalizedFrame(
+            CGRect(x: 100, y: 100, width: 800, height: 600),
+            aspectRatio: aspect
+        )
+        XCTAssertEqual(normalized.minX, 100)
+        XCTAssertEqual(normalized.width, 800)
+        XCTAssertEqual(normalized.height, 450, accuracy: 0.001)
+        XCTAssertEqual(normalized.maxY, 700, accuracy: 0.001)
+        // Minimum height grows the width instead of distorting the ratio.
+        let grown = DynamicTheaterAspectLock.normalizedFrame(
+            CGRect(x: 10, y: 20, width: 200, height: 100),
+            aspectRatio: aspect,
+            minimumHeight: 450
+        )
+        XCTAssertEqual(grown.height, 450, accuracy: 0.001)
+        XCTAssertEqual(grown.width, 800, accuracy: 0.001)
+        XCTAssertEqual(grown.minX, 10)
+        XCTAssertEqual(grown.maxY, 120, accuracy: 0.001)
+        // Invalid ratio is a no-op.
+        let original = CGRect(x: 1, y: 2, width: 100, height: 50)
+        XCTAssertEqual(
+            DynamicTheaterAspectLock.normalizedFrame(original, aspectRatio: 0),
+            original
+        )
+    }
+
+    func testShrunkWindowFrameLockedUsesExactAspectNoCrop() {
+        let locked = DynamicTheaterGeometry.shrunkWindowFrame(
+            from: expanded, videoScreenRect: video, bottomCrop: 0
+        )
+        XCTAssertEqual(locked, CGRect(x: 100, y: 137.5, width: 1000, height: 562.5))
+        XCTAssertEqual(locked.minY, video.minY)
+        XCTAssertEqual(locked.width / locked.height, video.width / video.height, accuracy: 0.0001)
+        // Default keeps the legacy 1 pt bottom crop.
+        XCTAssertEqual(shrunk.minY, video.minY + DynamicTheaterGeometry.bottomPixelCrop)
+    }
+
+    func testModelShrinksToExactVideoHeightWhenAspectLockEnabled() {
+        var model = DynamicTheaterWindowModel()
+        let started = model.tick(makeInput(now: 0, aspectRatioLockEnabled: true))
+        let exact = CGRect(x: 100, y: 137.5, width: 1000, height: 562.5)
+        XCTAssertEqual(started, [
+            .rememberExpandedFrame(expanded),
+            .detachFrameAutosave,
+            .lowerMinSizeIfNeeded(targetHeight: 562.5),
+            .pinInlineHeight,
+            .setFrame(exact, animated: true),
+            .notifyPhase(.shrinking),
+        ])
+        XCTAssertEqual(model.tick(makeInput(
+            now: 0.05, windowFrame: exact, aspectRatioLockEnabled: true
+        )), [.notifyPhase(.shrunk)])
+        XCTAssertEqual(model.phase, .shrunk)
+    }
+
+    // MARK: - Resize tracking while shrunk
+
+    func testUserResizeWhileShrunkFoldsWidthIntoExpandedTargetPreservingHeight() {
+        // Right-edge drag inward: left edge and top stay fixed.
+        var model = makeShrunkModel()
+        let rightInward = CGRect(x: 100, y: 250, width: 800, height: 450)
+        let rightVideo = CGRect(x: 100, y: 250, width: 800, height: 450)
+        XCTAssertEqual(model.tick(makeInput(
+            now: 3.0, windowFrame: rightInward, videoRect: rightVideo
+        )), [.rememberExpandedFrame(CGRect(x: 100, y: 100, width: 800, height: 600))])
+        XCTAssertEqual(model.expandedFrame, CGRect(x: 100, y: 100, width: 800, height: 600))
+        XCTAssertEqual(model.shrunkTargetFrame, rightInward)
+
+        // Right-edge drag inward with AppKit's vertical centering: the top
+        // edge shifts but that is a resize, not a move — expanded y stays.
+        var centeredModel = makeShrunkModel()
+        let centered = CGRect(x: 100, y: 194.25, width: 800, height: 450)
+        let centeredVideo = CGRect(x: 100, y: 194.25, width: 800, height: 450)
+        XCTAssertEqual(centeredModel.tick(makeInput(
+            now: 3.0, windowFrame: centered, videoRect: centeredVideo
+        )), [.rememberExpandedFrame(CGRect(x: 100, y: 100, width: 800, height: 600))])
+        XCTAssertEqual(centeredModel.expandedFrame, CGRect(x: 100, y: 100, width: 800, height: 600))
+
+        // Left-edge drag inward: right edge stays fixed.
+        var leftModel = makeShrunkModel()
+        let leftInward = CGRect(x: 300, y: 250, width: 800, height: 450)
+        let leftVideo = CGRect(x: 300, y: 250, width: 800, height: 450)
+        XCTAssertEqual(leftModel.tick(makeInput(
+            now: 3.0, windowFrame: leftInward, videoRect: leftVideo
+        )), [.rememberExpandedFrame(CGRect(x: 300, y: 100, width: 800, height: 600))])
+        XCTAssertEqual(leftModel.expandedFrame, CGRect(x: 300, y: 100, width: 800, height: 600))
+
+        // Bottom-edge drag wider: width changes symmetrically, top fixed.
+        var centerModel = makeShrunkModel()
+        let bottomWider = CGRect(x: 0, y: 25, width: 1200, height: 675)
+        let bottomVideo = CGRect(x: 0, y: 25, width: 1200, height: 675)
+        XCTAssertEqual(centerModel.tick(makeInput(
+            now: 3.0, windowFrame: bottomWider, videoRect: bottomVideo
+        )), [.rememberExpandedFrame(CGRect(x: 0, y: 100, width: 1200, height: 600))])
+        XCTAssertEqual(centerModel.expandedFrame, CGRect(x: 0, y: 100, width: 1200, height: 600))
+
+        // Height-only normalization (same width/top) changes nothing.
+        var heightOnly = makeShrunkModel()
+        let normalized = CGRect(x: 100, y: 137.5, width: 1000, height: 562.5)
+        XCTAssertEqual(heightOnly.tick(makeInput(
+            now: 3.0, windowFrame: normalized, videoRect: normalized
+        )), [])
+        XCTAssertEqual(heightOnly.expandedFrame, expanded)
+    }
+
+    func testLiveResizeSuppressesVisibilityExpandUntilSettled() {
+        var model = makeShrunkModel()
+        // Transitional surface measurement outside the window mid-drag must
+        // not trigger the restore while live resize is active.
+        let shiftedVideo = video.offsetBy(dx: 0, dy: 40)
+        XCTAssertEqual(model.tick(makeInput(
+            now: 3.0, windowFrame: shrunk, videoRect: shiftedVideo,
+            isWindowLiveResize: true
+        )), [])
+        XCTAssertEqual(model.phase, .shrunk)
+        // Once the resize settles (grace elapsed), the same crop restores.
+        let restored = model.tick(makeInput(
+            now: 3.2, windowFrame: shrunk, videoRect: shiftedVideo,
+            isWindowLiveResize: false
+        ))
+        XCTAssertEqual(restored, [
+            .restoreMinSize,
+            .notifyPhase(.expanding),
+            .setFrame(expanded, animated: true),
+        ])
+    }
+
     // MARK: - Model: pin lifecycle and repeated cycles (2)
 
     func testPinIsEmittedAtShrinkAndUnpinOnlyWhenExpandedSettles() {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        let shrink = model.tick(makeInput(now: 2.0))
+        let shrink = model.tick(makeInput(now: 0))
         let pinIndex = shrink.firstIndex(of: .pinInlineHeight)
         let frameIndex = shrink.firstIndex(of: .setFrame(shrunk, animated: true))
         XCTAssertNotNil(pinIndex)
@@ -1207,15 +1119,15 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertLessThan(pinIndex!, frameIndex!, "pin must precede the window shrink")
         // Mid-shrink and settled shrink never unpin.
         let mid = CGRect(x: 100, y: 200, width: 1000, height: 500)
-        XCTAssertEqual(model.tick(makeInput(now: 2.05, windowFrame: mid)), [])
-        XCTAssertEqual(model.tick(makeInput(now: 2.1, windowFrame: shrunk)), [.notifyPhase(.shrunk)])
-        XCTAssertEqual(model.tick(makeInput(now: 2.2, windowFrame: shrunk, pointer: overVideo)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 0.05, windowFrame: mid)), [])
+        XCTAssertEqual(model.tick(makeInput(now: 0.1, windowFrame: shrunk)), [.notifyPhase(.shrunk)])
+        XCTAssertEqual(model.tick(makeInput(now: 0.2, windowFrame: shrunk)), [])
         // Expand start does not unpin yet (the window is still collapsed).
         let expandStart = model.tick(makeInput(now: 3.0, windowFrame: shrunk,
                                                videoRect: video.offsetBy(dx: 0, dy: 30)))
         XCTAssertFalse(expandStart.contains(.unpinInlineHeight))
         // Unpin is emitted exactly when the expanded frame settles, before notify.
-        let settle = model.tick(makeInput(now: 3.05, windowFrame: expanded, pointer: overVideo))
+        let settle = model.tick(makeInput(now: 3.05, windowFrame: expanded))
         let unpinIndex = settle.firstIndex(of: .unpinInlineHeight)
         XCTAssertNotNil(unpinIndex)
         XCTAssertEqual(settle.last, .notifyPhase(.expanded))
@@ -1223,20 +1135,18 @@ final class DynamicTheaterTests: XCTestCase {
 
     func testRepeatedShrinkExpandCyclesKeepModelConsistent() {
         var model = DynamicTheaterWindowModel()
-        _ = model.tick(makeInput(now: 0))
-        XCTAssertEqual(model.tick(makeInput(now: 2.0)).last, .notifyPhase(.shrinking))
-        XCTAssertEqual(model.tick(makeInput(now: 2.1, windowFrame: shrunk)),
+        XCTAssertEqual(model.tick(makeInput(now: 0)).last, .notifyPhase(.shrinking))
+        XCTAssertEqual(model.tick(makeInput(now: 0.05, windowFrame: shrunk)),
                        [.notifyPhase(.shrunk)])
         XCTAssertEqual(model.tick(makeInput(now: 5.0, windowFrame: shrunk,
                                             videoRect: video.offsetBy(dx: 0, dy: 30))),
                        [.restoreMinSize, .notifyPhase(.expanding),
                         .setFrame(expanded, animated: true)])
-        XCTAssertEqual(model.tick(makeInput(now: 5.1, windowFrame: expanded)),
+        XCTAssertEqual(model.tick(makeInput(now: 5.05, windowFrame: expanded)),
                        [.reattachFrameAutosave(save: true), .unpinInlineHeight,
                         .clearRecoveryMarker, .notifyPhase(.expanded)])
-        // Second cycle: detached again, marker written again, same target.
-        XCTAssertEqual(model.tick(makeInput(now: 5.25, windowFrame: expanded)), [])
-        let second = model.tick(makeInput(now: 7.3, windowFrame: expanded))
+        // Second cycle: immediately detaches again, writes the marker, same target.
+        let second = model.tick(makeInput(now: 5.1, windowFrame: expanded))
         XCTAssertEqual(second, [
             .rememberExpandedFrame(expanded),
             .detachFrameAutosave,

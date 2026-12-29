@@ -10,7 +10,6 @@ struct AmbercladApp: App {
         WindowGroup {
             RootView()
                 .environment(app)
-                .frame(minWidth: 540, minHeight: 360)
                 .onAppear {
                     // Quit-time bounded flush + sleep/wake/activation hooks.
                     appDelegate.attach(app: app)

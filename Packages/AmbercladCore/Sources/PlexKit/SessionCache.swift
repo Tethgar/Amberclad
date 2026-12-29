@@ -43,9 +43,11 @@ public struct CachedAccount: Codable, Sendable, Hashable {
     public var homeAdmin: Bool?
     public var guest: Bool?
     public var plexPass: Bool?
+    public var thumb: String?
 
     public init(id: String, title: String?, friendlyName: String?, email: String?,
-                home: Bool?, homeAdmin: Bool?, guest: Bool?, plexPass: Bool?) {
+                home: Bool?, homeAdmin: Bool?, guest: Bool?, plexPass: Bool?,
+                thumb: String? = nil) {
         self.id = id
         self.title = title
         self.friendlyName = friendlyName
@@ -54,6 +56,7 @@ public struct CachedAccount: Codable, Sendable, Hashable {
         self.homeAdmin = homeAdmin
         self.guest = guest
         self.plexPass = plexPass
+        self.thumb = thumb
     }
 }
 
@@ -87,15 +90,23 @@ public struct CachedHomeUser: Codable, Sendable, Hashable {
     public var homeAdmin: Bool
     public var email: String?
     public var username: String?
+    public var hasPassword: Bool?
+    public var restricted: Bool?
+    public var thumb: String?
 
     public init(id: String, title: String, guest: Bool, homeAdmin: Bool,
-                email: String?, username: String?) {
+                email: String?, username: String?,
+                hasPassword: Bool? = nil, restricted: Bool? = nil,
+                thumb: String? = nil) {
         self.id = id
         self.title = title
         self.guest = guest
         self.homeAdmin = homeAdmin
         self.email = email
         self.username = username
+        self.hasPassword = hasPassword
+        self.restricted = restricted
+        self.thumb = thumb
     }
 }
 
@@ -155,7 +166,8 @@ extension CachedConnection {
 extension CachedAccount {
     public func toAccount() -> PlexAccount {
         PlexAccount(id: id, title: title, friendlyName: friendlyName, email: email,
-                    home: home, homeAdmin: homeAdmin, guest: guest, plexPass: plexPass)
+                    home: home, homeAdmin: homeAdmin, guest: guest, plexPass: plexPass,
+                    thumb: thumb)
     }
 }
 
@@ -173,7 +185,9 @@ extension CachedServer {
 extension CachedHomeUser {
     public func toHomeUser() -> PlexHomeUser {
         PlexHomeUser(id: id, title: title, guest: guest, homeAdmin: homeAdmin,
-                     email: email, username: username)
+                     email: email, username: username,
+                     hasPassword: hasPassword ?? false, restricted: restricted ?? false,
+                     thumb: thumb)
     }
 }
 
@@ -189,7 +203,8 @@ extension CachedSection {
 extension PlexAccount {
     public func toCachedAccount() -> CachedAccount {
         CachedAccount(id: id, title: title, friendlyName: friendlyName, email: email,
-                      home: home, homeAdmin: homeAdmin, guest: guest, plexPass: plexPass)
+                      home: home, homeAdmin: homeAdmin, guest: guest, plexPass: plexPass,
+                      thumb: thumb)
     }
 }
 
@@ -214,7 +229,8 @@ extension PlexServer {
 extension PlexHomeUser {
     public func toCachedHomeUser() -> CachedHomeUser {
         CachedHomeUser(id: id, title: title, guest: guest, homeAdmin: homeAdmin,
-                       email: email, username: username)
+                       email: email, username: username,
+                       hasPassword: hasPassword, restricted: restricted, thumb: thumb)
     }
 }
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Amberclad/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png?v=2" alt="Amberclad" width="112">
+  <img src="Amberclad/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png?v=3" alt="Amberclad" width="112">
 </p>
 
 <h1 align="center">Amberclad</h1>
@@ -25,9 +25,10 @@ Sandboxed, hardened macOS Plex client built with SwiftUI, AppKit, and Swift 6. A
 - **Persistent player**: Inline, floating mini player, and in-window full-screen stage share one AetherEngine surface without restarting playback. Includes hover chrome, skip intro/credits, Next Episode, PiP, Now Playing, Reduce Motion, and redacted Playback Info / diagnostics export.
 - **Native playback**: Originals play via loopback remux or software decode (MKV and modern codecs). Native HDR10/HLG and Dolby Vision P5/P8.1/P8.4; P7 plays as P8.1 (MEL lossless, FEL dropped). Plex never transcodes DV video.
 - **Audio & subtitles**: E-AC-3 JOC/Atmos copy, TrueHD/DTS bridging and decode, PGS/ASS subtitles, and adjustable overlay styling.
-- **Dynamic Theater** *(optional, off by default)*: Collapses the window's bottom edge to the inline video after a 2-second dwell; restores on exit, toggle-off, or relaunch.
+- **Dynamic Theater** *(optional, off by default)*: Collapses the window's bottom edge to the inline video as soon as playback starts; restores on exit, toggle-off, quit, or relaunch. Once shrunk, window resizing preserves the video aspect ratio like QuickTime Player (toggle Aspect Ratio Lock in the player chrome); the pre-shrink size is protected across quit and crash.
 - **Watch-state sync**: Durable SQLite outbox with reconciliation and an exactly-once completion invariant. Offline writes flush on reconnect. State is scoped per server and user and wiped on sign-out.
 - **Offline downloads**: Range-resuming original downloads with part-key re-resolution, `.part` resume, size/SHA-256 verification, and security-scoped custom folder bookmarks. Optional Compatible downloads (`/downloadQueue`, Beta, default off) block DV P5 before any request. Completed files play through the same offline AetherEngine path.
+- **Profiles**: Switch between Plex Home profiles from the sidebar avatar (PIN prompt when Plex requires one), with synced Plex profile pictures and isolated per-profile library, sync, and download state.
 - **Auto-updates**: Sparkle checks a signed EdDSA appcast on GitHub daily, with Check for Updates… and an automatic-check toggle in Settings.
 
 ## Keyboard shortcuts
@@ -78,14 +79,13 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 | `Packages/AmbercladCore/Sources/SyncKit/` | Durable outbox, reconciler, explicit intents, and exactly-once completion tracker |
 | `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resume download engine, Compatible queue lifecycle, integrity, and storage policies |
 | `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema (v2), migrations, and stores for sync, history, and downloads |
-| `Packages/AmbercladCore/Tests/` | 671 unit tests across all five core modules |
+| `Packages/AmbercladCore/Tests/` | 683 unit tests across all five core modules |
 | `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`), DV fixture verification script, and `update-appcast.sh` |
 | `docs/` | Phase notes, smoke matrices, and sanitized API fixtures |
 
 ## Limitations
 
 - Apple silicon, macOS 26.4+ only.
-- No in-app Plex Home user switching (Home users are listed in Settings and used for Activity attribution).
 - Plex HLS conversion (experimental) and Compatible downloads (Beta) are off by default; DV is never transcoded via HLS, and DV P5 is blocked from Compatible downloads.
 - Skip intro/credits require Plex Pass and server-side markers.
 - Codec, HDR/DV, and PiP support depend on AetherEngine, macOS, and display hardware.

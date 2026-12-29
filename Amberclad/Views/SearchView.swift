@@ -91,8 +91,10 @@ struct SearchView: View {
 }
 
 /// One search result row: thumbnail, title, metadata line, two-line overview.
-private struct SearchResultRow: View {
+struct SearchResultRow: View {
     let item: PlexMetadata
+    /// Compact thumbnails for the 360 pt top-search results panel.
+    var compact: Bool = false
     let onOpen: () -> Void
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
@@ -105,7 +107,7 @@ private struct SearchResultRow: View {
             HStack(alignment: .top, spacing: 14) {
                 RemoteImage(path: isEpisode ? (item.art ?? item.thumb) : item.thumb)
                     .aspectRatio(isEpisode ? 16 / 9 : 2 / 3, contentMode: .fill)
-                    .frame(width: isEpisode ? 190 : 92)
+                    .frame(width: isEpisode ? (compact ? 110 : 190) : (compact ? 64 : 92))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -113,21 +115,23 @@ private struct SearchResultRow: View {
                     )
 
                 VStack(alignment: .leading, spacing: 5) {
+                    // Brighter text on the dark Liquid Glass search panel
+                    // (user decision 2026-12-28) for legibility over content.
                     Text(item.title ?? "Untitled")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(theme.textPrimary)
+                        .foregroundStyle(theme.isDark ? Color.white : theme.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     if let meta = Format.metaLine(item) {
                         Text(meta)
                             .font(.system(size: 12.5))
-                            .foregroundStyle(theme.textSecondary)
+                            .foregroundStyle(theme.isDark ? Color.white.opacity(0.86) : theme.textSecondary)
                             .lineLimit(1)
                     }
                     if let summary = item.summary, !summary.isEmpty {
                         Text(summary)
                             .font(.system(size: 12.5))
-                            .foregroundStyle(theme.textTertiary)
+                            .foregroundStyle(theme.isDark ? Color.white.opacity(0.78) : theme.textTertiary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .padding(.top, 1)
@@ -138,7 +142,7 @@ private struct SearchResultRow: View {
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(hovering ? theme.hover : Color.clear)
+                    .fill(hovering ? (theme.isDark ? Color.white.opacity(0.10) : theme.hover) : Color.clear)
             )
         }
         .buttonStyle(.plain)

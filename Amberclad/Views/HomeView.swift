@@ -30,8 +30,13 @@ struct HomeView: View {
                     }
                     ForEach(filteredHubs) { hub in
                         if let items = hub.items, !items.isEmpty {
+                            let isTVRecentlyAdded = hub.hubIdentifier?.hasPrefix("tv.recentlyadded") ?? false
                             HubSection(title: hub.title ?? "From your libraries") {
-                                horizontalRow(items: items, isLandscape: false)
+                                horizontalRow(
+                                    items: isTVRecentlyAdded ? PlexHomeShelfPolicy.seriesDeduped(items) : items,
+                                    isLandscape: false,
+                                    tvPosterStyle: isTVRecentlyAdded
+                                )
                             }
                         }
                     }
@@ -87,11 +92,15 @@ struct HomeView: View {
 
     /// The Continue Watching row already renders in-progress items, so the
     /// promoted `home.continue` hub is dropped; music hubs and playlists are
-    /// out of scope until their phases land (PLAN §2.6).
+    /// out of scope until their phases land (PLAN §2.6). User decision
+    /// 2026-12-28: the `home.ondeck` hub is also suppressed on Home because
+    /// Plex repeats the same in-progress items active in Continue Watching
+    /// (data stays loaded for the playback Up Next fallback).
     private var filteredHubs: [PlexHubItem] {
-        app.homeHubs.filter { hub in
+        let hubs = app.homeHubs.filter { hub in
             if let identifier = hub.hubIdentifier {
                 if identifier.hasPrefix("home.continue") { return false }
+                if identifier.hasPrefix("home.ondeck") { return false }
                 if identifier.hasPrefix("music.") { return false }
                 if identifier.hasPrefix("home.playlists") { return false }
             }
@@ -100,17 +109,51 @@ struct HomeView: View {
             }
             return true
         }
+        return hubs.enumerated().sorted { lhs, rhs in
+            let left = PlexHomeShelfPolicy.homeHubRank(lhs.element)
+            let right = PlexHomeShelfPolicy.homeHubRank(rhs.element)
+            return left == right ? lhs.offset < rhs.offset : left < right
+        }.map(\.element)
+    }
+
+    /// Meta line for a Recently Added in TV Shows card (user decision
+    /// 2026-12-28: same poster styling as Recently Added in Movies). The
+    /// card item itself is the series (`seriesCardItem`); this describes the
+    /// newly added episode/season.
+    private func tvPosterMeta(for item: PlexMetadata) -> String? {
+        switch item.type {
+        case "episode":
+            var parts: [String] = []
+            if let code = item.episodeCode { parts.append(code) }
+            if let duration = Format.duration(item.duration) { parts.append(duration) }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        case "season":
+            return item.parentTitle == nil ? nil : item.title
+        default:
+            return nil
+        }
     }
 
     @ViewBuilder
-    private func horizontalRow(items: [PlexMetadata], isLandscape: Bool) -> some View {
+    private func horizontalRow(items: [PlexMetadata], isLandscape: Bool, tvPosterStyle: Bool = false) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 14) {
                 ForEach(items) { item in
                     // Episode hubs (On Deck, up-next shelves) carry 16:9 thumbs;
                     // the 2:3 poster frame would fill-crop them into zoomed
-                    // slices, so episodes always get the landscape card.
-                    if isLandscape || item.type == "episode" {
+                    // slices, so episodes get the landscape card — except in
+                    // Recently Added in TV Shows, which presents series posters.
+                    if tvPosterStyle {
+                        let series = item.seriesCardItem
+                        PosterCard(
+                            item: series,
+                            width: 150,
+                            displayMeta: tvPosterMeta(for: item),
+                            onWatchStateChange: { await app.loadHome() }
+                        ) {
+                            app.push(.item(ratingKey: series.ratingKey))
+                        }
+                    } else if isLandscape || item.type == "episode" {
                         ContinueCard(item: item, onWatchStateChange: { await app.loadHome() }) {
                             app.push(.item(ratingKey: item.ratingKey))
                         }

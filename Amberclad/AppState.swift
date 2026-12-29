@@ -21,22 +21,49 @@ final class AppState {
         /// PIN created; waiting for the user to authorize in the browser.
         case awaitingAuthorization
         case choosingServer
+        /// A remembered PIN-protected Plex Home profile is waiting for its PIN.
+        case unlockingProfile(PlexHomeUser)
         case ready
         /// Connection/library loading failed terminally; UI offers retry.
         case failed(String)
     }
 
     private(set) var phase: Phase = .signedOut
+    /// Active profile's account (the signed-in admin initially, then the
+    /// selected Plex Home profile).
     var account: PlexAccount?
-    private(set) var servers: [PlexServer] = []
+    /// The original signed-in admin account, kept so switching back to the
+    /// admin profile can reuse the account JWT for resource discovery.
+    private(set) var adminAccount: PlexAccount?
+    /// The active Plex Home profile row id (`homeUsers`), for the switcher's
+    /// current-profile check and relaunch restore.
+    private(set) var activeProfileID: String?
+    /// Profile currently being switched to (drives the switcher spinner).
+    private(set) var switchingProfileID: String?
+    /// Account token of a switched managed profile (memory only; admin uses
+    /// the Keychain account JWT). Needed to re-run resource discovery.
+    @ObservationIgnored private var activeProfileToken: String?
+    /// Profile awaiting a launch-time PIN after a remembered protected profile.
+    private(set) var pendingProfileUnlock: PlexHomeUser?
+    /// Bumped whenever a session reset/sign-out or unlock cancel starts so an
+    /// in-flight profile switch/unlock cannot mutate a replaced session.
+    @ObservationIgnored private var sessionGeneration: UInt64 = 0
+    private static let activeProfileDefaultsKey = "amberclad.activeProfileID"
+    /// Every server id seen during this signed-in account's session (across
+    /// Plex Home profiles) so a confirmed sign-out wipes their scoped data
+    /// even if the active profile later narrows the server list.
+    @ObservationIgnored private var knownServerIDs = Set<String>()
+    private(set) var servers: [PlexServer] = [] {
+        didSet { knownServerIDs.formUnion(servers.map(\.id)) }
+    }
     var activeServer: PlexServer?
     /// Base URL of the connection last successfully answered. `serverRequest`
     /// updates it on every success so failover winners are remembered and
     /// artwork follows the working candidate instead of always the first one
     /// (verifier finding M8).
     private(set) var activeBaseURL: URL?
-    /// Plex Home profiles for the account (user switching lands later; data
-    /// is already fetched so the picker has real content — PLAN.md §2.3).
+    /// Plex Home profiles for the signed-in account (switcher list; fetched
+    /// with the account JWT so it stays valid while a managed profile is active).
     private(set) var homeUsers: [PlexHomeUser] = []
     private(set) var sections: [PlexSection] = []
     var signInError: String?
@@ -661,8 +688,31 @@ final class AppState {
         do {
             let cloud = PlexCloudClient(identity: auth.currentIdentity)
             account = try await cloud.currentUser(token: token)
+            adminAccount = account
+            activeProfileID = adminAccount?.id
+            activeProfileToken = nil
+            pendingProfileUnlock = nil
             homeUsers = (try? await cloud.homeUsers(token: token)) ?? []
             servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
+            if let savedID = defaults.string(forKey: Self.activeProfileDefaultsKey),
+               let saved = homeUsers.first(where: { $0.id == savedID }),
+               saved.id != adminAccount?.id {
+                do {
+                    let resolved = try await resolveProfile(saved, pin: nil, adminToken: token)
+                    account = resolved.account
+                    servers = resolved.servers
+                    activeProfileID = saved.id
+                    activeProfileToken = resolved.profileToken
+                } catch let error as PlexHomeSwitchError where error == .pinRequired {
+                    pendingProfileUnlock = saved
+                    Log.note("restore: remembered profile '\(saved.title)' needs PIN")
+                    phase = .unlockingProfile(saved)
+                    return
+                } catch {
+                    Log.note("restore: remembered profile switch failed — \(error.localizedDescription)")
+                    defaults.removeObject(forKey: Self.activeProfileDefaultsKey)
+                }
+            }
             Log.note("restore: account '\(account?.title ?? "?")' — \(servers.count) server(s)")
             if servers.count == 1, let only = servers.first {
                 await selectServer(only)
@@ -698,6 +748,10 @@ final class AppState {
             return
         }
         account = cached.account?.toAccount()
+        adminAccount = nil
+        activeProfileID = account?.id
+        activeProfileToken = nil
+        pendingProfileUnlock = nil
         homeUsers = cached.homeUsers.map { $0.toHomeUser() }
         sections = cached.sections.map { $0.toSection() }
         servers = cached.servers.map { cachedServer in
@@ -792,6 +846,11 @@ final class AppState {
             }
             let cloud = PlexCloudClient(identity: auth.currentIdentity)
             account = try await cloud.currentUser(token: token)
+            adminAccount = account
+            activeProfileID = adminAccount?.id
+            activeProfileToken = nil
+            pendingProfileUnlock = nil
+            defaults.removeObject(forKey: Self.activeProfileDefaultsKey)
             homeUsers = (try? await cloud.homeUsers(token: token)) ?? []
             servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
             // Phase 7: tokens to the vault + a token-free cache snapshot so
@@ -810,12 +869,231 @@ final class AppState {
         }
     }
 
+    // MARK: - Plex Home profiles (user switcher)
+
+    private struct ResolvedHomeProfile {
+        let account: PlexAccount
+        let servers: [PlexServer]
+        let profileToken: String?
+    }
+
+    /// Exchanges the signed-in account JWT for the target profile's account
+    /// token (via `/api/home/users/{id}/switch`; admin reuses the account
+    /// JWT), then resolves that profile's per-server access tokens through
+    /// `/api/v2/resources`. Runs before any UI/playback state is touched so
+    /// a failed or cancelled switch leaves the current profile untouched.
+    private func resolveProfile(_ user: PlexHomeUser, pin: String?,
+                                adminToken: String) async throws -> ResolvedHomeProfile {
+        let cloud = PlexCloudClient(identity: auth.currentIdentity)
+        let isAdmin = user.id == adminAccount?.id || (adminAccount == nil && user.homeAdmin)
+        // The admin's own profile reuses the account JWT; managed profiles
+        // switch through plex.tv (whose 1041 response, not the home-users
+        // password flag, is the authoritative PIN requirement).
+        let profileToken: String
+        if isAdmin {
+            profileToken = adminToken
+        } else {
+            profileToken = try await cloud.switchHomeUser(id: user.id, accountToken: adminToken, pin: pin)
+        }
+        let resources: [PlexResource]
+        do {
+            resources = try await cloud.resources(token: profileToken)
+        } catch PlexAPIError.tokenExpired {
+            // A rejected managed-profile token is not a rejected admin
+            // session; surface it without signing the admin out.
+            if isAdmin { throw PlexAPIError.tokenExpired }
+            throw PlexHomeSwitchError.profileTokenRejected
+        }
+        let profileServers = resources.map(PlexServer.init(resource:))
+        guard !profileServers.isEmpty else { throw PlexHomeSwitchError.noServers }
+        let profileAccount: PlexAccount
+        if isAdmin, let admin = adminAccount {
+            profileAccount = admin
+        } else {
+            profileAccount = PlexAccount(id: user.id, title: user.title, friendlyName: user.title,
+                                         email: user.email, home: true, homeAdmin: user.homeAdmin,
+                                         guest: user.guest, plexPass: adminAccount?.plexPass)
+        }
+        return ResolvedHomeProfile(account: profileAccount, servers: profileServers,
+                                   profileToken: isAdmin ? nil : profileToken)
+    }
+
+    /// Switches to another Plex Home profile at runtime. Resolves the target's
+    /// account + per-server tokens first; on success stops/flushes playback,
+    /// swaps the session, and reconnects library, Home, sync and downloads
+    /// under the new `(server, profile)` scope. Throws `PlexHomeSwitchError`
+    /// (pinRequired / pinRejected, etc.) without disturbing the current state.
+    func switchHomeUser(_ user: PlexHomeUser, pin: String? = nil) async throws {
+        guard phase == .ready else { throw PlexHomeSwitchError.inProgress }
+        guard switchingProfileID == nil else { throw PlexHomeSwitchError.inProgress }
+        guard user.id != activeProfileID else { return }
+        // Claim the switch before the first suspension so two rapid taps
+        // cannot interleave, and remember the session generation so a
+        // sign-out during the network exchange discards the result.
+        let generation = sessionGeneration
+        switchingProfileID = user.id
+        defer {
+            // Only clear our own claim: a cancelled/superseded switch must
+            // never clear a newer switch's guard.
+            if generation == sessionGeneration, switchingProfileID == user.id {
+                switchingProfileID = nil
+            }
+        }
+        guard let adminToken = try await auth.accountToken else { throw PlexAPIError.tokenExpired }
+        guard generation == sessionGeneration, phase == .ready else { return }
+        let trimmedPin = pin?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolved = try await resolveProfile(user, pin: trimmedPin, adminToken: adminToken)
+        guard generation == sessionGeneration, phase == .ready else { return }
+
+        await playback.stopForScopeChange()
+        guard generation == sessionGeneration, phase == .ready else { return }
+        presentation.stopAndHide()
+        account = resolved.account
+        servers = resolved.servers
+        activeProfileID = user.id
+        activeProfileToken = resolved.profileToken
+        defaults.set(user.id, forKey: Self.activeProfileDefaultsKey)
+        routeStack = [.home]
+        forwardStack = []
+        homeHubs = []
+        continueWatching = []
+        homeError = nil
+        searchQuery = ""
+        searchResults = []
+        searchError = nil
+        let target = resolved.servers.first { $0.id == activeServer?.id } ?? resolved.servers[0]
+        await selectServer(target)
+        Log.note("profile switched to '\(user.title)' — \(resolved.servers.count) server(s)")
+    }
+
+    /// Launch-time PIN completion for a remembered protected profile.
+    func unlockPendingProfile(pin: String) async throws {
+        guard case .unlockingProfile(let user) = phase else { return }
+        guard switchingProfileID == nil else { throw PlexHomeSwitchError.inProgress }
+        let generation = sessionGeneration
+        switchingProfileID = user.id
+        defer {
+            if generation == sessionGeneration, switchingProfileID == user.id {
+                switchingProfileID = nil
+            }
+        }
+        guard let adminToken = try await auth.accountToken else { throw PlexAPIError.tokenExpired }
+        guard generation == sessionGeneration else { return }
+        guard case .unlockingProfile(let pending) = phase, pending.id == user.id else { return }
+        let resolved = try await resolveProfile(
+            user, pin: pin.trimmingCharacters(in: .whitespacesAndNewlines), adminToken: adminToken)
+        guard generation == sessionGeneration else { return }
+        guard case .unlockingProfile(let stillPending) = phase, stillPending.id == user.id else { return }
+        pendingProfileUnlock = nil
+        account = resolved.account
+        servers = resolved.servers
+        activeProfileID = user.id
+        activeProfileToken = resolved.profileToken
+        defaults.set(user.id, forKey: Self.activeProfileDefaultsKey)
+        if servers.count == 1, let only = servers.first {
+            // Leave the unlock phase before the async server activation so a
+            // late "Continue as admin" cannot split the applied profile.
+            phase = .restoring
+            await selectServer(only)
+        } else {
+            phase = .choosingServer
+        }
+    }
+
+    /// The active Plex Home profile row (matched by id), if the profile list
+    /// has loaded.
+    var activeProfile: PlexHomeUser? {
+        if let id = activeProfileID, let match = homeUsers.first(where: { $0.id == id }) {
+            return match
+        }
+        guard let id = account?.id else { return nil }
+        return homeUsers.first(where: { $0.id == id })
+    }
+
+    /// Avatar URL for the active profile: the freshly-refreshed Home row
+    /// first, then the account payload's thumb.
+    var activeAvatarURL: String? {
+        if let thumb = activeProfile?.thumb, !thumb.isEmpty { return thumb }
+        return account?.thumb
+    }
+
+    /// Memory-cached profile avatar data for a plex.tv avatar URL. The account
+    /// token rides in the header only; only plex.tv hosts are accepted.
+    func profileAvatarData(for urlString: String?) async -> Data? {
+        guard let urlString, let url = URL(string: urlString),
+              let scheme = url.scheme?.lowercased(), scheme == "https",
+              let host = url.host?.lowercased(),
+              host == "plex.tv" || host.hasSuffix(".plex.tv") else { return nil }
+        // Memory cache first: avoid a Keychain read for every rendered chip.
+        if let cached = await PlexImageLoader.shared.cachedAvatarData(url: url) {
+            return cached
+        }
+        let token = try? await auth.accountToken
+        return await PlexImageLoader.shared.avatarData(url: url, token: token)
+    }
+
+    private var lastHomeProfilesRefresh: Date?
+
+    /// Refreshes the Plex Home profile list (titles + avatar URLs) with the
+    /// account JWT so profile-picture changes made on plex.tv reach the
+    /// sidebar and switcher. `force: false` applies a short activation
+    /// throttle; opening the switcher forces a refresh.
+    func refreshHomeProfiles(force: Bool = true) async {
+        guard phase == .ready, switchingProfileID == nil else { return }
+        if !force, let last = lastHomeProfilesRefresh,
+           Date().timeIntervalSince(last) < 60 { return }
+        let generation = sessionGeneration
+        guard let token = try? await auth.accountToken else { return }
+        let cloud = PlexCloudClient(identity: auth.currentIdentity)
+        guard let fresh = try? await cloud.homeUsers(token: token), !fresh.isEmpty else { return }
+        guard generation == sessionGeneration, phase == .ready else { return }
+        homeUsers = fresh
+        lastHomeProfilesRefresh = Date()
+        if let adminID = adminAccount?.id,
+           let adminMatch = fresh.first(where: { $0.id == adminID }) {
+            adminAccount?.title = adminMatch.title
+            adminAccount?.thumb = adminMatch.thumb
+        }
+        if let activeID = activeProfileID,
+           let match = fresh.first(where: { $0.id == activeID }),
+           account?.id == match.id {
+            account?.title = match.title
+            account?.thumb = match.thumb
+        }
+        persistSessionState()
+    }
+
+    /// Dismisses the launch-time PIN prompt and continues as the admin profile.
+    func cancelPendingProfileUnlock() {
+        guard case .unlockingProfile = phase else { return }
+        // Invalidate any in-flight unlock network call so it cannot apply its
+        // result after the user chose the admin profile.
+        sessionGeneration &+= 1
+        switchingProfileID = nil
+        pendingProfileUnlock = nil
+        defaults.removeObject(forKey: Self.activeProfileDefaultsKey)
+        activeProfileID = adminAccount?.id
+        activeProfileToken = nil
+        if servers.count == 1, let only = servers.first {
+            phase = .restoring
+            Task { await selectServer(only) }
+        } else if servers.isEmpty {
+            phase = .signedOut
+            signInError = "No Plex servers found for this account."
+        } else {
+            phase = .choosingServer
+        }
+    }
+
     // MARK: - Server activation
 
     func selectServer(_ server: PlexServer) async {
+        let generation = sessionGeneration
         await sessionResetTask?.value
+        guard generation == sessionGeneration else { return }
         // Stop playback and freeze/flush the old scope BEFORE switching.
         await playback.stopForScopeChange()
+        guard generation == sessionGeneration else { return }
         presentation.stopAndHide()
         syncActivatedScope = nil
         syncActivatedBase = nil
@@ -832,14 +1110,18 @@ final class AppState {
             activeBaseURL = nil
         }
         await establishConnection()
+        guard generation == sessionGeneration else { return }
         await loadLibrary()
+        guard generation == sessionGeneration else { return }
         // Scope + server base URL are now resolved: install the durable sync
         // transport and recover/prime the engine for this scope.
         await activateSyncIfPossible()
+        guard generation == sessionGeneration else { return }
         // Phase 6: activate the downloads engine for this scope (the previous
         // scope's in-flight transfers normalize to `paused` first; `.part`
         // offsets survive for the next activation).
         await activateDownloadsIfPossible()
+        guard generation == sessionGeneration else { return }
         // Phase 7: refresh the offline cache with the pinned winner.
         persistSessionState()
     }
@@ -895,6 +1177,7 @@ final class AppState {
             await downloads.reconcileEntitlements()
             await sync.handleAppActivation()
             await reloadMirrorOverrides()
+            await refreshHomeProfiles(force: false)
         }
     }
 
@@ -932,6 +1215,7 @@ final class AppState {
     /// address ranks equal to the live LAN one); without this, every request
     /// pays that candidate's connect timeout before failing over.
     private func establishConnection() async {
+        let generation = sessionGeneration
         guard let server = activeServer, let token = server.accessToken, !token.isEmpty else { return }
         let identity = auth.currentIdentity
         // Wave 1 prefers LAN candidates (privacy and stability); wave 2 falls
@@ -967,6 +1251,7 @@ final class AppState {
                 group.cancelAll()
                 return result
             }
+            guard generation == sessionGeneration else { return }
             if let winner {
                 activeBaseURL = winner
                 Log.note("connection probe: \(winner.host ?? "?") answered in \(Int(Date().timeIntervalSince(start) * 1000))ms")
@@ -987,8 +1272,11 @@ final class AppState {
     }
 
     private func loadLibrary() async {
+        let generation = sessionGeneration
         do {
-            sections = try await serverRequest { try await $0.sections() }
+            let loaded = try await serverRequest { try await $0.sections() }
+            guard generation == sessionGeneration else { return }
+            sections = loaded
             phase = .ready
             routeStack = [.home]
             Log.note("library ready — \(sections.count) video section(s)")
@@ -997,6 +1285,7 @@ final class AppState {
             persistSessionState()
             await loadHome()
         } catch {
+            guard generation == sessionGeneration else { return }
             // Token expiry routes through handleTokenExpired (already at
             // .signedOut); don't clobber that with the failure screen.
             guard phase != .signedOut else { return }
@@ -1006,6 +1295,7 @@ final class AppState {
     }
 
     func loadHome() async {
+        let generation = sessionGeneration
         homeLoading = true
         defer { homeLoading = false }
         let start = Date()
@@ -1018,13 +1308,16 @@ final class AppState {
             // fresh hubs beside a stale continue-watching list.
             let freshHubs = try await hubs
             let freshWatching = try await watching
+            guard generation == sessionGeneration else { return }
             homeHubs = freshHubs
             continueWatching = freshWatching
             homeError = nil
             Log.note("home loaded in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(homeHubs.count) hub(s)")
         } catch {
+            guard generation == sessionGeneration else { return }
             homeError = error.localizedDescription
         }
+        guard generation == sessionGeneration else { return }
         await reloadMirrorOverrides()
     }
 
@@ -1094,6 +1387,13 @@ final class AppState {
         scheduleResetSession(keepDeviceIdentity: true, wipeScopes: [])
     }
 
+    /// Called by profile-switch UI when plex.tv rejects the account token
+    /// during a switch/unlock: route through the normal re-auth path instead
+    /// of leaving the app ready with a stale JWT.
+    func sessionRejectedForProfileSwitch() {
+        handleTokenExpired()
+    }
+
     /// User-initiated sign-out. Wiping this Mac's local sync data for the
     /// account is destructive and requires explicit confirmation (PLAN.md
     /// §4.2): cancelling signs out of nothing and wipes nothing. Pre-session
@@ -1101,7 +1401,7 @@ final class AppState {
     /// touch the database.
     func signOut() {
         switch phase {
-        case .signedOut, .awaitingAuthorization, .restoring:
+        case .signedOut, .awaitingAuthorization, .restoring, .unlockingProfile:
             phase = .signedOut
             scheduleResetSession(keepDeviceIdentity: false, wipeScopes: [])
             return
@@ -1118,6 +1418,10 @@ final class AppState {
     /// awaits this task at the start of restore/sign-in/activation flows, so
     /// the wipe can never race a fresh activation.
     private func scheduleResetSession(keepDeviceIdentity: Bool, wipeScopes: [SyncScope]) {
+        // Invalidate any in-flight profile switch/unlock before the async
+        // reset runs so it cannot resurrect the old state.
+        sessionGeneration &+= 1
+        switchingProfileID = nil
         let previous = sessionResetTask
         sessionResetTask = Task { [weak self] in
             await previous?.value
@@ -1139,16 +1443,24 @@ final class AppState {
         return alert.runModal() == .alertFirstButtonReturn
     }
 
-    /// Every scope this account may hold local sync data under on this Mac:
-    /// all known servers for the signed-in user plus the live/activated scope.
+    /// Every scope this Mac may hold local sync data under for the signed-in
+    /// account: all known servers × all Plex Home profiles (the admin + every
+    /// listed profile + the active one) plus the live/activated scope.
     private func scopesForLocalWipe() -> [SyncScope] {
-        let userID = account?.id ?? "account"
+        var userIDs = Set<String>()
+        if let id = account?.id { userIDs.insert(id) }
+        if let id = adminAccount?.id { userIDs.insert(id) }
+        if let id = activeProfileID { userIDs.insert(id) }
+        for user in homeUsers { userIDs.insert(user.id) }
+        if userIDs.isEmpty { userIDs.insert("account") }
+        var serverIDs = knownServerIDs
+        serverIDs.formUnion(servers.map(\.id))
+        if let id = activeServer?.id { serverIDs.insert(id) }
         var scopes = Set<SyncScope>()
-        for server in servers {
-            scopes.insert(SyncScope(serverID: server.id, userID: userID))
-        }
-        if let active = activeServer {
-            scopes.insert(SyncScope(serverID: active.id, userID: userID))
+        for serverID in serverIDs {
+            for userID in userIDs {
+                scopes.insert(SyncScope(serverID: serverID, userID: userID))
+            }
         }
         if let live = sync.activeScope { scopes.insert(live) }
         if let activated = syncActivatedScope { scopes.insert(activated) }
@@ -1186,17 +1498,29 @@ final class AppState {
         syncHistoryRevision += 1
         pinChallenge = nil
         signInError = nil
-        if !keepDeviceIdentity {
+        if keepDeviceIdentity {
+            // The account JWT was rejected/expired; clear it inside this
+            // serialized reset so a fast subsequent sign-in cannot be clobbered.
+            try? await auth.setAccountToken(nil)
+        } else {
             // Phase 7: an explicit sign-out also clears the offline cache and
-            // every per-server token (the cache JSON holds no tokens; the
-            // vault does). Must run while `servers` is still populated.
-            for server in servers {
-                try? tokenVault.removeToken(forServer: server.id)
-            }
+            // every per-server token — including tokens cached for other
+            // Plex Home profiles (all `serverToken.*` vault entries). Remove
+            // known ids explicitly too, so a Keychain listing failure cannot
+            // leave a token behind.
+            for serverID in knownServerIDs { try? tokenVault.removeToken(forServer: serverID) }
+            try? tokenVault.removeAllTokens()
             sessionCache.remove()
         }
         account = nil
+        adminAccount = nil
+        activeProfileID = nil
+        activeProfileToken = nil
+        switchingProfileID = nil
+        pendingProfileUnlock = nil
+        defaults.removeObject(forKey: Self.activeProfileDefaultsKey)
         servers = []
+        knownServerIDs = []
         activeServer = nil
         activeBaseURL = nil
         homeUsers = []
@@ -1210,7 +1534,7 @@ final class AppState {
         searchResults = []
         searchError = nil
         if !keepDeviceIdentity {
-            Task { try? await auth.signOut() }
+            try? await auth.signOut()
         }
     }
 
@@ -1260,19 +1584,31 @@ final class AppState {
 
     /// Re-runs resource discovery from the server picker (or after a failure).
     func refreshServers() {
+        let generation = sessionGeneration
         Task { [weak self] in
             guard let self else { return }
             do {
-                guard let token = try await self.auth.accountToken else {
-                    self.phase = .signedOut
-                    return
+                let resourceToken: String
+                if let profileToken = self.activeProfileToken, !profileToken.isEmpty {
+                    resourceToken = profileToken
+                } else {
+                    guard let token = try await self.auth.accountToken else {
+                        guard generation == self.sessionGeneration, self.phase != .signedOut else { return }
+                        self.phase = .signedOut
+                        return
+                    }
+                    resourceToken = token
                 }
+                guard generation == self.sessionGeneration else { return }
                 let cloud = PlexCloudClient(identity: self.auth.currentIdentity)
-                self.servers = try await cloud.resources(token: token).map(PlexServer.init(resource:))
-                if self.servers.count == 1, let only = self.servers.first {
+                let fetched = try await cloud.resources(token: resourceToken).map(PlexServer.init(resource:))
+                guard generation == self.sessionGeneration, self.phase != .signedOut else { return }
+                self.servers = fetched
+                if fetched.count == 1, let only = fetched.first {
                     await self.selectServer(only)
                 }
             } catch {
+                guard generation == self.sessionGeneration else { return }
                 self.signInError = error.localizedDescription
             }
         }
@@ -1280,8 +1616,8 @@ final class AppState {
 
     // MARK: - Playback session helpers
 
-    /// Active server/user scope tag for watch-state sync (Home-user switching
-    /// is not wired yet, so the scope is the signed-in account).
+    /// Active server/user scope tag for watch-state sync and download
+    /// isolation: switches with the active Plex Home profile.
     var playbackScope: SyncScope {
         SyncScope(serverID: activeServer?.id ?? "none", userID: account?.id ?? "account")
     }

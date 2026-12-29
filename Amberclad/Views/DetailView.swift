@@ -106,10 +106,20 @@ struct DetailView: View {
             .padding(.top, 16)
     }
 
+    /// Movies/shows use the 2:3 poster; episodes use their 16:9 still
+    /// (user decision 2026-12-28).
     private func poster(_ item: PlexMetadata) -> some View {
-        RemoteImage(path: item.thumb)
-            .aspectRatio(2 / 3, contentMode: .fill)
-            .frame(width: 170)
+        Group {
+            if item.type == "episode" {
+                RemoteImage(path: item.thumb ?? item.art)
+                    .aspectRatio(16 / 9, contentMode: .fill)
+                    .frame(width: 300, height: 300 * 9 / 16)
+            } else {
+                RemoteImage(path: item.thumb)
+                    .aspectRatio(2 / 3, contentMode: .fill)
+                    .frame(width: 170)
+            }
+        }
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -231,11 +241,8 @@ struct DetailView: View {
                 } label: {
                     Label(inProgress ? (localOnlyResume ? "Resume from this Mac" : "Resume") : "Play",
                           systemImage: "play.fill")
-                        .font(.system(size: 13.5, weight: .bold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 4)
                 }
-                .buttonStyle(AccentButtonStyle(theme: theme, radius: 11))
+                .buttonStyle(AccentGlassCapsuleButtonStyle(theme: theme))
 
                 if inProgress {
                     Button {

@@ -19,6 +19,9 @@ public struct PlayerPreferences: Sendable, Equatable, Codable {
     public var autoHideChromeDelay: Double
     /// P1 Dynamic Theater window tracking (default off).
     public var dynamicTheaterEnabled: Bool
+    /// QuickTime-style aspect-ratio lock while Dynamic Theater has shrunk the
+    /// window to the video viewport (default on; toggled from player chrome).
+    public var aspectRatioLockEnabled: Bool
 
     // Q13/Q14: the old theater dimming fields (`theaterDimmingEnabled` /
     // `theaterDimmingStrength`) were removed with the windowed theater mode;
@@ -34,13 +37,15 @@ public struct PlayerPreferences: Sendable, Equatable, Codable {
                 subtitleScale: Double = 1.0,
                 subtitleBackground: Double = 0.6,
                 autoHideChromeDelay: Double = 3.0,
-                dynamicTheaterEnabled: Bool = false) {
+                dynamicTheaterEnabled: Bool = false,
+                aspectRatioLockEnabled: Bool = true) {
         self.skipIntro = skipIntro
         self.skipCredits = skipCredits
         self.subtitleScale = Self.sanitize(subtitleScale, in: Self.subtitleScaleRange, fallback: 1.0)
         self.subtitleBackground = Self.sanitize(subtitleBackground, in: Self.subtitleBackgroundRange, fallback: 0.6)
         self.autoHideChromeDelay = Self.sanitize(autoHideChromeDelay, in: Self.autoHideChromeDelayRange, fallback: 3.0)
         self.dynamicTheaterEnabled = dynamicTheaterEnabled
+        self.aspectRatioLockEnabled = aspectRatioLockEnabled
     }
 
     /// Defaults used when nothing has been saved.
@@ -48,7 +53,7 @@ public struct PlayerPreferences: Sendable, Equatable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case skipIntro, skipCredits, subtitleScale, subtitleBackground
-        case autoHideChromeDelay, dynamicTheaterEnabled
+        case autoHideChromeDelay, dynamicTheaterEnabled, aspectRatioLockEnabled
     }
 
     /// Tolerant decoding: every field is optional and independently falls
@@ -62,6 +67,7 @@ public struct PlayerPreferences: Sendable, Equatable, Codable {
         let background = try? container.decode(Double.self, forKey: .subtitleBackground)
         let delay = try? container.decode(Double.self, forKey: .autoHideChromeDelay)
         let dynamicTheater = try? container.decode(Bool.self, forKey: .dynamicTheaterEnabled)
+        let aspectLock = try? container.decode(Bool.self, forKey: .aspectRatioLockEnabled)
 
         self.init(
             skipIntro: intro ?? fallback.skipIntro,
@@ -69,7 +75,8 @@ public struct PlayerPreferences: Sendable, Equatable, Codable {
             subtitleScale: scale ?? fallback.subtitleScale,
             subtitleBackground: background ?? fallback.subtitleBackground,
             autoHideChromeDelay: delay ?? fallback.autoHideChromeDelay,
-            dynamicTheaterEnabled: dynamicTheater ?? fallback.dynamicTheaterEnabled
+            dynamicTheaterEnabled: dynamicTheater ?? fallback.dynamicTheaterEnabled,
+            aspectRatioLockEnabled: aspectLock ?? fallback.aspectRatioLockEnabled
         )
     }
 

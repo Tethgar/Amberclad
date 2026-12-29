@@ -303,6 +303,34 @@ struct AccentButtonStyle: ButtonStyle {
     }
 }
 
+/// Accented Liquid Glass **capsule** for the primary Play / Resume action
+/// (user decision 2026-12-28): accent-tinted glass in a pill shape with a
+/// tinted fallback capsule before macOS 26.
+struct AccentGlassCapsuleButtonStyle: ButtonStyle {
+    var theme: Theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            // Same metrics as `PillButtonStyle` (13 pt semibold/bold text +
+            // 8 pt vertical padding) so every action pill is the same height.
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassSurface(
+                in: Capsule(style: .continuous),
+                tint: theme.accent,
+                interactive: true,
+                fallbackFill: theme.accent.opacity(configuration.isPressed ? 0.82 : 1),
+                fallbackStroke: theme.accent.opacity(0.45),
+                fallbackShadow: theme.accent.opacity(0.28),
+                fallbackShadowRadius: 10,
+                fallbackShadowY: 4
+            )
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+    }
+}
+
 /// A white glass button for actions rendered over the dark video viewport.
 struct VideoOverlayButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

@@ -180,6 +180,10 @@ struct ProgressBar: View {
 struct PosterCard: View {
     let item: PlexMetadata
     var width: CGFloat? = 150
+    /// Optional meta-line override for shelves whose card item is a series
+    /// container summarizing a child (Home's Recently Added in TV Shows);
+    /// nil keeps the item's own meta line.
+    var displayMeta: String? = nil
     /// Phase 6 (offline): corner chip when the item has a completed,
     /// playable download on this Mac. Callers (Library/Detail) pass the
     /// coordinator's `isDownloaded(ratingKey:)`.
@@ -279,7 +283,7 @@ struct PosterCard: View {
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
-                if let meta = Format.metaLine(item) {
+                if let meta = displayMeta ?? Format.metaLine(item) {
                     Text(meta)
                         .font(.system(size: 11.5))
                         .foregroundStyle(theme.textSecondary)
@@ -294,19 +298,23 @@ struct PosterCard: View {
             } label: {
                 Label("Go to Title", systemImage: "info.circle")
             }
-            Button {
-                app.play(ratingKey: item.ratingKey)
-            } label: {
-                Label(app.progressFraction(item) == nil ? "Play" : "Resume", systemImage: "play.fill")
-            }
-            Divider()
-            Button {
-                app.setWatched(ratingKey: item.ratingKey, watched: !app.isWatched(item), item: item) {
-                    await onWatchStateChange?()
+            if item.type != "show" && item.type != "season" {
+                Button {
+                    app.play(ratingKey: item.ratingKey)
+                } label: {
+                    Label(app.progressFraction(item) == nil ? "Play" : "Resume", systemImage: "play.fill")
                 }
-            } label: {
-                Label(app.isWatched(item) ? "Mark Unwatched" : "Mark Watched",
-                      systemImage: app.isWatched(item) ? "arrow.counterclockwise" : "checkmark.circle")
+            }
+            if item.type != "show" && item.type != "season" {
+                Divider()
+                Button {
+                    app.setWatched(ratingKey: item.ratingKey, watched: !app.isWatched(item), item: item) {
+                        await onWatchStateChange?()
+                    }
+                } label: {
+                    Label(app.isWatched(item) ? "Mark Unwatched" : "Mark Watched",
+                          systemImage: app.isWatched(item) ? "arrow.counterclockwise" : "checkmark.circle")
+                }
             }
             if item.type == "show" || item.type == "season" {
                 let noun = item.type == "show" ? "Show" : "Season"
@@ -418,6 +426,10 @@ struct ContinueCard: View {
                     }
                 }
             }
+            // Keep the watched-status bar inside the card silhouette: the
+            // progress overlay sits at the bottom edge and must follow the
+            // rounded corners like the artwork and gradient do.
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         // Pin both dimensions: without the explicit height the ZStack inherits

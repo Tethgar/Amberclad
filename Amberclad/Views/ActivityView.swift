@@ -11,7 +11,8 @@ import PlexKit
 /// Wire shapes, attribution rules and the `.you`/`.unknown` resolver
 /// semantics live in `PlexKit`'s `PlexActivity.swift` and
 /// `docs/activity/fixtures/README.md`. Rows deep-link to the item page;
-/// user chips are initials only (v1: no plex.tv avatar fetches).
+/// user chips show the Plex profile picture when available with the
+/// initials chip as fallback (avatar fetch verified 2026-12-28).
 struct ActivityView: View {
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
@@ -198,7 +199,9 @@ struct ActivityView: View {
             } else {
                 LazyVStack(spacing: 6) {
                     ForEach(sessions) { session in
-                        SessionRow(session: session, userName: sessionUserName(session)) {
+                        SessionRow(session: session,
+                                   userName: sessionUserName(session),
+                                   userThumb: sessionUserThumb(session)) {
                             app.push(.item(ratingKey: session.ratingKey))
                         }
                     }
@@ -226,7 +229,9 @@ struct ActivityView: View {
             } else {
                 LazyVStack(spacing: 6) {
                     ForEach(feedPage.newestFirst.rows) { row in
-                        HistoryActivityRow(row: row, userName: historyUserName(row)) {
+                        HistoryActivityRow(row: row,
+                                           userName: historyUserName(row),
+                                           userThumb: historyUserThumb(row)) {
                             app.push(.item(ratingKey: row.ratingKey))
                         }
                     }
@@ -273,6 +278,7 @@ struct ActivityView: View {
     private func load() async {
         loading = true
         defer { loading = false }
+        await app.refreshHomeProfiles()
         await refreshSessions()
         await refreshHistory()
     }
@@ -337,8 +343,26 @@ struct ActivityView: View {
         return resolvedName(session.user?.id ?? session.player?.userID)
     }
 
+    private func sessionUserThumb(_ session: PlexActivitySession) -> String? {
+        if let thumb = session.user?.thumb, !thumb.isEmpty { return thumb }
+        let userID = session.user?.id ?? session.player?.userID
+        return app.homeUsers.first { $0.id == userID }?.thumb
+    }
+
     private func historyUserName(_ row: PlexActivityHistoryRow) -> String {
         resolvedName(row.accountID)
+    }
+
+    private func historyUserThumb(_ row: PlexActivityHistoryRow) -> String? {
+        if let match = app.homeUsers.first(where: { $0.id == row.accountID }),
+           let thumb = match.thumb, !thumb.isEmpty {
+            return thumb
+        }
+        if case .you = PlexActivityResolver.attribute(accountID: row.accountID,
+                                                      homeUsers: app.homeUsers) {
+            return app.activeAvatarURL
+        }
+        return nil
     }
 
     private func resolvedName(_ accountID: String?) -> String {
@@ -357,6 +381,7 @@ struct ActivityView: View {
 private struct SessionRow: View {
     let session: PlexActivitySession
     let userName: String
+    let userThumb: String?
     let onOpen: () -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
@@ -429,7 +454,7 @@ private struct SessionRow: View {
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(1)
-                    UserChip(name: userName)
+                    UserChip(name: userName, thumb: userThumb)
                 }
             }
             .padding(10)
@@ -454,6 +479,7 @@ private struct SessionRow: View {
 private struct HistoryActivityRow: View {
     let row: PlexActivityHistoryRow
     let userName: String
+    let userThumb: String?
     let onOpen: () -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
@@ -486,7 +512,7 @@ private struct HistoryActivityRow: View {
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(theme.textSecondary)
                             .lineLimit(1)
-                        UserChip(name: userName)
+                        UserChip(name: userName, thumb: userThumb)
                     }
                     Text(activityRelativeTime(row.viewedAt))
                         .font(.system(size: 11.5))
@@ -511,10 +537,11 @@ private struct HistoryActivityRow: View {
     }
 }
 
-/// Initials avatar chip (v1: no plex.tv avatar fetches — user-approved plan
-/// 2026-12-27). Neutral fill; the name text sits beside it.
+/// Avatar chip: the user's Plex profile picture when available, otherwise
+/// the initials fallback. The name text sits beside it.
 private struct UserChip: View {
     let name: String
+    var thumb: String? = nil
     @Environment(\.theme) private var theme
 
     private var initials: String {
@@ -528,14 +555,21 @@ private struct UserChip: View {
         return upper.isEmpty ? "?" : upper
     }
 
+    @ViewBuilder
     var body: some View {
-        Text(initials)
-            .font(.system(size: 9.5, weight: .bold))
-            .foregroundStyle(theme.textSecondary)
-            .frame(width: 22, height: 22)
-            .background(Circle().fill(theme.chip))
-            .overlay(Circle().strokeBorder(theme.hairline, lineWidth: 1))
-            .accessibilityHidden(true)
+        if let thumb, !thumb.isEmpty {
+            ProfileAvatar(title: name, urlString: thumb, size: 22)
+                .overlay(Circle().strokeBorder(theme.hairline, lineWidth: 1))
+                .accessibilityHidden(true)
+        } else {
+            Text(initials)
+                .font(.system(size: 9.5, weight: .bold))
+                .foregroundStyle(theme.textSecondary)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(theme.chip))
+                .overlay(Circle().strokeBorder(theme.hairline, lineWidth: 1))
+                .accessibilityHidden(true)
+        }
     }
 }
 
