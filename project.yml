@@ -80,8 +80,8 @@ targets:
       properties:
         CFBundleDisplayName: Amberclad
         CFBundleName: Amberclad
-        CFBundleShortVersionString: "0.1.2"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "0.1.3"
+        CFBundleVersion: "4"
         LSApplicationCategoryType: public.app-category.entertainment
         LSMinimumSystemVersion: "26.4"
         NSHumanReadableCopyright: "© 2026 Amberclad contributors."
@@ -107,8 +107,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.amberclad.app
         PRODUCT_NAME: Amberclad
-        MARKETING_VERSION: 0.1.2
-        CURRENT_PROJECT_VERSION: 3
+        MARKETING_VERSION: 0.1.3
+        CURRENT_PROJECT_VERSION: 4
         ENABLE_PREVIEWS: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
