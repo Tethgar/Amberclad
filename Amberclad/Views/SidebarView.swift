@@ -137,10 +137,13 @@ struct SidebarView: View {
             if app.sidebarIconsOnly {
                 sidebarGlyph(systemImage: systemImage, activityIcon: activityIcon, iconsOnly: true)
                     .foregroundStyle(selected ? theme.accent : theme.textSecondary)
-                    .frame(width: 40, height: 36)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(selected ? theme.selected : Color.clear)
+                    .frame(width: SidebarLayout.iconButtonSize, height: SidebarLayout.iconButtonSize)
+                    .glassSurface(
+                        in: RoundedRectangle(cornerRadius: 9, style: .continuous),
+                        tint: selected ? theme.neutralGlassTint : nil,
+                        interactive: selected,
+                        active: selected,
+                        fallbackFill: theme.selected
                     )
                     .overlay(alignment: .topTrailing) {
                         if badgeCount > 0 {
@@ -151,7 +154,7 @@ struct SidebarView: View {
                                 .padding(4)
                         }
                     }
-                    .contentShape(Rectangle())
+                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             } else {
                 HStack(spacing: 10) {
                     sidebarGlyph(systemImage: systemImage, activityIcon: activityIcon, iconsOnly: false)
@@ -172,11 +175,14 @@ struct SidebarView: View {
                 .foregroundStyle(selected ? theme.accent : theme.textSecondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(selected ? theme.selected : Color.clear)
+                .glassSurface(
+                    in: RoundedRectangle(cornerRadius: 9, style: .continuous),
+                    tint: selected ? theme.neutralGlassTint : nil,
+                    interactive: selected,
+                    active: selected,
+                    fallbackFill: theme.selected
                 )
-                .contentShape(Rectangle())
+                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .padding(.horizontal, 10)
             }
         }
