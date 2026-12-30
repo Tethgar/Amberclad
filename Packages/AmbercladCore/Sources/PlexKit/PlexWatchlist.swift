@@ -46,52 +46,98 @@ public struct PlexWatchlistClient: Sendable {
             throw PlexAPIError.invalidResponse("watchlist URL")
         }
         let data = try await request(url, method: "GET", token: token, label: "watchlist")
-        // Provider metadata carries a Media[] tree whose Part.id is a String
-        // (the PMS decoder expects Int), so strip nested Media before decoding
-        // the lightweight item fields we use for the grid.
-        let root: Any
-        do {
-            root = try JSONSerialization.jsonObject(with: data)
-        } catch {
-            throw PlexAPIError.decoding("watchlist response is not JSON")
-        }
-        guard let object = root as? [String: Any],
-              let container = object["MediaContainer"] as? [String: Any] else {
-            throw PlexAPIError.decoding("watchlist response missing MediaContainer")
-        }
-        let rawItems = container["Metadata"] as? [[String: Any]] ?? []
-        let items: [PlexMetadata] = try rawItems.map { raw in
-            var cleaned = raw
-            cleaned.removeValue(forKey: "Media")
-            let itemData: Data
-            do {
-                itemData = try JSONSerialization.data(withJSONObject: cleaned)
-            } catch {
-                throw PlexAPIError.decoding("watchlist item encode failed")
-            }
-            return try PlexJSON.decode(PlexMetadata.self, from: itemData)
-        }
-        let total = (container["totalSize"] as? NSNumber)?.intValue ?? (start + items.count)
+        // Single-pass decode (2026-12-30 perf option 6): the provider's
+        // String-shaped `Media[].Part.id`/`Media.id` and hex-string tag ids
+        // are tolerated by the flexible model decoders, so the old
+        // JSONSerialization → strip-Media → re-encode repair pass is gone.
+        let decoded = try PlexJSON.decode(PageEnvelope.self, from: data)
+        let items = decoded.container.metadata ?? []
+        let total = decoded.container.totalSize ?? (start + items.count)
         return (items, total)
     }
 
+    /// Wire envelope for `GET /library/sections/watchlist/all`.
+    private struct PageEnvelope: Decodable {
+        var container: Container
+        enum CodingKeys: String, CodingKey { case container = "MediaContainer" }
+
+        struct Container: Decodable {
+            var totalSize: Int?
+            var metadata: [PlexMetadata]?
+            enum CodingKeys: String, CodingKey {
+                case totalSize
+                case metadata = "Metadata"
+            }
+        }
+    }
+
     /// Fetches every watchlist page. Handles empty pages, totalSize = 0, and
-    /// servers that clamp the requested page size.
-    public func all(token: String, pageSize: Int = 100) async throws -> [PlexMetadata] {
+    /// servers that clamp the requested page size. The walk total is the
+    /// first page's `totalSize` snapshot — a mid-walk total change or
+    /// omission does not redirect paging.
+    ///
+    /// 2026-12-30 perf option 2: once the first page confirms the server
+    /// honors the requested page size, the remaining pages are fetched in
+    /// bounded parallel windows (default 4 — user-approved range 3–4) and
+    /// reassembled in provider order; a short/clamped page falls back to the
+    /// exact sequential walk. Duplicate ratingKeys are dropped everywhere
+    /// (first occurrence wins), and a window that adds no new items stops
+    /// the walk (a server that ignores X-Plex-Container-Start repeats the
+    /// first page).
+    public func all(token: String, pageSize: Int = 100,
+                    maxConcurrentPages: Int = 4) async throws -> [PlexMetadata] {
         let size = max(1, pageSize)
         var result: [PlexMetadata] = []
         var seen = Set<String>()
-        var start = 0
-        while true {
-            let (items, total) = try await page(token: token, start: start, size: size)
-            if items.isEmpty { break }
-            let fresh = items.filter { seen.insert($0.ratingKey).inserted }
-            // A server that ignores X-Plex-Container-Start repeats the first
-            // page; stop as soon as a page adds no new items.
-            if fresh.isEmpty { break }
-            result.append(contentsOf: fresh)
-            start += items.count
-            if start >= total { break }
+        let firstPage = try await page(token: token, start: 0, size: size)
+        guard !firstPage.items.isEmpty else { return [] }
+        let firstFresh = firstPage.items.filter { seen.insert($0.ratingKey).inserted }
+        guard !firstFresh.isEmpty else { return [] }
+        result = firstFresh
+        let total = firstPage.totalSize
+        var nextStart = firstPage.items.count
+        guard nextStart < total else { return result }
+
+        if firstPage.items.count < size {
+            // Clamped or short page: the server's real page size is unknown,
+            // so keep the exact sequential advance (start += items.count).
+            while nextStart < total {
+                let (items, _) = try await page(token: token, start: nextStart, size: size)
+                if items.isEmpty { break }
+                let fresh = items.filter { seen.insert($0.ratingKey).inserted }
+                if fresh.isEmpty { break }
+                result.append(contentsOf: fresh)
+                nextStart += items.count
+            }
+            return result
+        }
+
+        let concurrency = max(1, maxConcurrentPages)
+        while nextStart < total {
+            var window: [Int] = []
+            while window.count < concurrency, nextStart < total {
+                window.append(nextStart)
+                nextStart += size
+            }
+            let pages: [(Int, [PlexMetadata])] = try await withThrowingTaskGroup(
+                of: (Int, [PlexMetadata]).self) { group in
+                for start in window {
+                    group.addTask {
+                        let (items, _) = try await self.page(token: token, start: start, size: size)
+                        return (start, items)
+                    }
+                }
+                var collected: [(Int, [PlexMetadata])] = []
+                for try await pair in group { collected.append(pair) }
+                return collected.sorted { $0.0 < $1.0 }
+            }
+            var windowFresh = 0
+            for (_, items) in pages {
+                let fresh = items.filter { seen.insert($0.ratingKey).inserted }
+                windowFresh += fresh.count
+                result.append(contentsOf: fresh)
+            }
+            if windowFresh == 0 { break }
         }
         return result
     }

@@ -163,22 +163,12 @@ struct WatchlistView: View {
                          spacing: 16, alignment: .top)]
     }
 
-    /// Client-side sort over the fully loaded watchlist via the shared pure
-    /// PlexKit sort helper (input order = provider watchlisted-at descending).
+    /// Client-side sort over the fully loaded watchlist, memoized in the
+    /// coordinator (perf option 5, 2026-12-30): the grid-size slider
+    /// re-evaluates this body continuously, so the sort must not run per
+    /// tick. Input order = provider watchlisted-at descending.
     private var sortedItems: [WatchlistEntry] {
-        let entries = app.watchlist.items
-        let sortedKeys = PlexWatchlistSort.sorted(entries.map(\.item), by: sort,
-                                                  ascending: ascending).map(\.ratingKey)
-        var order: [String: Int] = [:]
-        for (index, key) in sortedKeys.enumerated() where order[key] == nil {
-            order[key] = index
-        }
-        return entries.enumerated().sorted { lhs, rhs in
-            let left = order[lhs.element.item.ratingKey] ?? lhs.offset
-            let right = order[rhs.element.item.ratingKey] ?? rhs.offset
-            if left == right { return lhs.offset < rhs.offset }
-            return left < right
-        }.map(\.element)
+        app.watchlist.sortedEntries(by: sort, ascending: ascending)
     }
 
     private var skeleton: some View {
@@ -242,7 +232,10 @@ private struct WatchlistCard: View {
                 }
             } label: {
                 ZStack {
-                    RemoteImage(path: item.thumb)
+                    // Fixed budget (perf option 1): the widest grid cell is
+                    // 250 pt, so 700 px covers the slider's full range —
+                    // resizing never re-fetches artwork.
+                    RemoteImage(path: item.thumb, maxPixel: 700)
                         .aspectRatio(2 / 3, contentMode: .fill)
                         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .overlay(

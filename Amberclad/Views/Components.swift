@@ -98,12 +98,17 @@ struct RemoteImage: View {
     /// blurred, enlarged copy of itself; landscape/square sources are
     /// cover-cropped as usual. Default `false` keeps poster frames cropping.
     var posterSafe: Bool = false
+    /// Pixel budget (perf option 1, 2026-12-30): callers pass ≈2–3× the
+    /// cell's point size; the loader size-qualifies server URLs and
+    /// downsamples locally, so grid cells never fetch full-resolution
+    /// originals. Nil keeps the legacy full-size path (player, avatars).
+    var maxPixel: Int? = nil
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
     @State private var data: Data?
 
     private var taskKey: String {
-        "\(path ?? "")|\(app.activeServer?.id ?? "")|\(app.activeBaseURL?.absoluteString ?? "")"
+        "\(path ?? "")|\(app.activeServer?.id ?? "")|\(app.activeBaseURL?.absoluteString ?? "")|\(maxPixel ?? 0)"
     }
 
     var body: some View {
@@ -147,7 +152,7 @@ struct RemoteImage: View {
             }
         }
         .task(id: taskKey) {
-            data = await app.artworkData(path: path)
+            data = await app.artworkData(path: path, maxPixel: maxPixel)
         }
     }
 
@@ -192,10 +197,6 @@ struct PosterCard: View {
     /// playable download on this Mac. Callers (Library/Detail) pass the
     /// coordinator's `isDownloaded(ratingKey:)`.
     var downloadedBadge: Bool = false
-    /// Reload hook so watch-state toggles from the context menu refresh the
-    /// owning list (verifier finding M5). Declared before `onOpen` so the
-    /// trailing-closure call sites keep passing the open action.
-    var onWatchStateChange: (() async -> Void)? = nil
     var onOpen: () -> Void = {}
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
@@ -214,7 +215,8 @@ struct PosterCard: View {
         VStack(alignment: .leading, spacing: 7) {
             Button(action: onOpen) {
                 ZStack {
-                    RemoteImage(path: item.thumb)
+                    RemoteImage(path: item.thumb,
+                                maxPixel: Int(Double(width ?? 190) * 3))
                         .aspectRatio(2 / 3, contentMode: .fill)
                         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .overlay(
@@ -322,9 +324,7 @@ struct PosterCard: View {
             if item.type != "show" && item.type != "season" {
                 Divider()
                 Button {
-                    app.setWatched(ratingKey: item.ratingKey, watched: !app.isWatched(item), item: item) {
-                        await onWatchStateChange?()
-                    }
+                    app.setWatched(ratingKey: item.ratingKey, watched: !app.isWatched(item), item: item)
                 } label: {
                     Label(app.isWatched(item) ? "Mark Unwatched" : "Mark Watched",
                           systemImage: app.isWatched(item) ? "arrow.counterclockwise" : "checkmark.circle")
@@ -334,16 +334,12 @@ struct PosterCard: View {
                 let noun = item.type == "show" ? "Show" : "Season"
                 Divider()
                 Button {
-                    app.setWatched(container: item, watched: true) {
-                        await onWatchStateChange?()
-                    }
+                    app.setWatched(container: item, watched: true)
                 } label: {
                     Label("Mark \(noun) Watched", systemImage: "checkmark.circle")
                 }
                 Button {
-                    app.setWatched(container: item, watched: false) {
-                        await onWatchStateChange?()
-                    }
+                    app.setWatched(container: item, watched: false)
                 } label: {
                     Label("Mark \(noun) Unwatched", systemImage: "arrow.counterclockwise")
                 }
@@ -356,7 +352,6 @@ struct PosterCard: View {
 /// 16:9 continue-watching card with progress, remaining time and episode code.
 struct ContinueCard: View {
     let item: PlexMetadata
-    var onWatchStateChange: (() async -> Void)? = nil
     var onOpen: () -> Void = {}
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
@@ -369,7 +364,7 @@ struct ContinueCard: View {
                 // server `art`) get the poster fitted over a blurred copy —
                 // never a fill-crop zoom slice (Phase 1 ruling; live case:
                 // Ray Gunn, the CW fixture without backdrop art).
-                RemoteImage(path: item.art ?? item.thumb, posterSafe: true)
+                RemoteImage(path: item.art ?? item.thumb, posterSafe: true, maxPixel: 600)
                     // `.fit` (not `.fill`): the card width is pinned below, so
                     // a width-driven ratio is proposal-height-proof. `.fill` is
                     // height-driven and blows up to any unbounded row proposal
@@ -471,7 +466,10 @@ struct ContinueCard: View {
             Divider()
             Button {
                 app.setWatched(ratingKey: item.ratingKey, watched: true, item: item) {
-                    await onWatchStateChange?()
+                    // Perf option 7 (2026-12-30): patch this row out of the
+                    // Continue Watching shelf instead of refetching every Home
+                    // hub; the next loadHome reconciles with the server.
+                    app.removeContinueWatching(ratingKey: item.ratingKey)
                 }
             } label: {
                 Label("Mark Watched", systemImage: "checkmark.circle")

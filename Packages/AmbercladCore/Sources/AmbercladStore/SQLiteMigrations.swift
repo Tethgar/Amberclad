@@ -6,14 +6,14 @@ import Foundation
 /// - Database with a newer version → `.futureSchema` (writes refused; the
 ///   database is left untouched, never crashed on).
 ///
-/// v2 (Phase 6 downloads) and v3 (watchlist cache) are purely additive:
-/// `downloads` + `download_queue_state`; `watchlist_cache`. A v3 database
-/// opened by a pre-v3 build yields `.futureSchema` (writes refused by design);
-/// rollback = restore a backup or `PRAGMA user_version=2; DROP TABLE
-/// watchlist_cache;` (or go back to v1 by also dropping the two v2 tables and
-/// setting `user_version=1`).
+/// v2 (Phase 6 downloads), v3 (watchlist cache) and v4 (persisted server
+/// GUID index) are purely additive: `downloads` + `download_queue_state`;
+/// `watchlist_cache`; `server_guid_index`. A v4 database opened by a pre-v4
+/// build yields `.futureSchema` (writes refused by design); rollback =
+/// restore a backup or `PRAGMA user_version=3; DROP TABLE server_guid_index;`
+/// (older versions drop their tables the same way and lower `user_version`).
 enum SQLiteMigrations {
-    static let currentVersion = 3
+    static let currentVersion = 4
 
     static func migrate(_ connection: SQLiteConnection) throws {
         let version: Int
@@ -53,6 +53,12 @@ enum SQLiteMigrations {
                     try connection.execute(statement)
                 }
                 next = 3
+            }
+            if next < 4 {
+                for statement in version4Statements {
+                    try connection.execute(statement)
+                }
+                next = 4
             }
             try connection.setUserVersion(next)
             try connection.execute("COMMIT")
@@ -199,6 +205,22 @@ enum SQLiteMigrations {
         """
         CREATE INDEX IF NOT EXISTS idx_watchlist_position
           ON watchlist_cache(user_id, position);
+        """,
+    ]
+
+    /// Schema v4 (2026-12-30 perf option 2): additive persisted server
+    /// GUID→ratingKey index for watchlist availability matching — one scan
+    /// per server per TTL window instead of a rescan on every launch. Rows
+    /// carry no tokens or personal data (GUIDs and ratingKeys only) and are
+    /// server-scoped, so profile switches and sign-outs keep them.
+    static let version4Statements: [String] = [
+        """
+        CREATE TABLE IF NOT EXISTS server_guid_index (
+          server_id TEXT NOT NULL,
+          guid TEXT NOT NULL,
+          rating_key TEXT NOT NULL,
+          fetched_at INTEGER NOT NULL,
+          PRIMARY KEY (server_id, guid));
         """,
     ]
 }

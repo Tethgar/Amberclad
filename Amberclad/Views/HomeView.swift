@@ -165,22 +165,25 @@ struct HomeView: View {
                     // the 2:3 poster frame would fill-crop them into zoomed
                     // slices, so episodes get the landscape card — except in
                     // Recently Added in TV Shows, which presents series posters.
+                    // No loadHome() reload hooks (perf option 7, 2026-12-30):
+                    // the sync mirror drives watched/progress badges on these
+                    // cards, and the full hub refetch raced the server's own
+                    // state (stale rows). loadHome() on playback finish stays.
                     if tvPosterStyle {
                         let series = item.seriesCardItem
                         PosterCard(
                             item: series,
                             width: 150,
-                            displayMeta: tvPosterMeta(for: item),
-                            onWatchStateChange: { await app.loadHome() }
+                            displayMeta: tvPosterMeta(for: item)
                         ) {
                             app.push(.item(ratingKey: series.ratingKey))
                         }
                     } else if isLandscape || item.type == "episode" {
-                        ContinueCard(item: item, onWatchStateChange: { await app.loadHome() }) {
+                        ContinueCard(item: item) {
                             app.push(.item(ratingKey: item.ratingKey))
                         }
                     } else {
-                        PosterCard(item: item, width: 150, onWatchStateChange: { await app.loadHome() }) {
+                        PosterCard(item: item, width: 150) {
                             app.push(.item(ratingKey: item.ratingKey))
                         }
                     }

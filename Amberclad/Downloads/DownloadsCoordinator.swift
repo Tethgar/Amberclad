@@ -62,6 +62,12 @@ final class DownloadsCoordinator {
 
     /// The active scope's records, `updated_at` DESC (store order).
     private(set) var records: [DownloadRecord] = []
+
+    /// Memoized playable-download keys (perf option 4, 2026-12-30): every
+    /// grid card and episode row asks `isDownloaded` per item, and the
+    /// linear scan was O(cards × records). Invalidated on every `records`
+    /// write in `refresh()` (the sole writer).
+    @ObservationIgnored private var downloadedKeysCache: Set<String>?
     /// Rows the engine is actively pumping (`.downloading` + `.queued`).
     private(set) var activeCount = 0
     private(set) var failedCount = 0
@@ -189,6 +195,7 @@ final class DownloadsCoordinator {
     func refresh() async {
         guard let scope = activeScope else {
             records = []
+            downloadedKeysCache = nil
             activeCount = 0
             failedCount = 0
             storageSummary = .empty
@@ -203,6 +210,7 @@ final class DownloadsCoordinator {
             fetched = []
         }
         records = fetched
+        downloadedKeysCache = nil
         activeCount = fetched.count { $0.status == .downloading || $0.status == .queued }
         failedCount = fetched.count { $0.status == .failed }
         storageSummary = computeStorageSummary(for: fetched)
@@ -363,13 +371,24 @@ final class DownloadsCoordinator {
     }
 
     /// True when this item has a completed, playable download right now.
+    /// Set-backed via the memoized key set (perf option 4) — O(1) per card.
     func isDownloaded(ratingKey: String) -> Bool {
-        records.contains { $0.ratingKey == ratingKey && $0.isPlayable }
+        downloadedRatingKeys().contains(ratingKey)
     }
 
-    /// Rating keys with at least one playable download (badge feed).
+    /// Rating keys with at least one playable download (badge feed),
+    /// memoized until the next `refresh()`.
     func downloadedRatingKeys() -> Set<String> {
-        Set(records.filter { $0.isPlayable }.map(\.ratingKey))
+        // Touching the observable `records` on every call keeps SwiftUI's
+        // Observation dependency alive when the memo hits (verifier Major,
+        // 2026-12-30): a warm-cache body evaluation that never read
+        // `records` would leave badge/filter views unsubscribed from later
+        // refreshes. The read is a copy-on-write retain — no scan.
+        _ = records
+        if let downloadedKeysCache { return downloadedKeysCache }
+        let keys = Set(records.filter { $0.isPlayable }.map(\.ratingKey))
+        downloadedKeysCache = keys
+        return keys
     }
 
     /// All records of one library section (offline Library feed).

@@ -1442,6 +1442,14 @@ final class AppState {
         await reloadMirrorOverrides()
     }
 
+    /// Perf option 7 (2026-12-30): drops an item from the Continue Watching
+    /// row after an explicit mark-watched, instead of refetching every Home
+    /// hub. The mirror already drives card badges; only row membership needs
+    /// the local patch (the next loadHome reconciles with the server).
+    func removeContinueWatching(ratingKey: String) {
+        continueWatching.removeAll { $0.ratingKey == ratingKey }
+    }
+
     /// Runs an operation against the active server, failing over across the
     /// server's candidate connections on transport errors (PLAN.md §3.1).
     /// Token expiry aborts immediately and drops back to sign-in.
@@ -1678,15 +1686,22 @@ final class AppState {
     /// token-header image loader — the token rides in an `X-Plex-Token`
     /// request header, never in a URL (verifier finding M3), and the loader
     /// caches in memory only.
-    func artworkData(path: String?) async -> Data? {
+    ///
+    /// `maxPixel` (perf option 1, 2026-12-30) is the ≈2× cell budget: the
+    /// server branch sends size-qualified query params (server-side resize)
+    /// and the loader downsamples both branches locally, so grid cells never
+    /// fetch or decode full-resolution originals. Nil keeps the legacy
+    /// full-size path (now-playing artwork, downloads engine).
+    func artworkData(path: String?, maxPixel: Int? = nil) async -> Data? {
         guard let path, !path.isEmpty else { return nil }
         if let url = URL(string: path), let scheme = url.scheme?.lowercased(),
            scheme == "http" || scheme == "https" {
-            return await PlexImageLoader.shared.remoteArtworkData(url: url)
+            return await PlexImageLoader.shared.remoteArtworkData(url: url, maxPixel: maxPixel)
         }
         guard let server = activeServer, let token = server.accessToken, !token.isEmpty,
               let base = activeBaseURL ?? server.primaryBaseURL else { return nil }
-        return await PlexImageLoader.shared.data(baseURL: base, path: path, token: token)
+        return await PlexImageLoader.shared.data(baseURL: base, path: path, token: token,
+                                                 width: maxPixel, height: maxPixel)
     }
 
     // MARK: - Watchlist session bridge
@@ -1709,7 +1724,10 @@ final class AppState {
         guard activeServer != nil else { return nil }
         do {
             return try await serverRequest { client in
-                try await client.libraryGuidIndex()
+                // Perf option 2 (2026-12-30): bounded parallel library scan
+                // (user-approved range 3–4); the merge stays library-order
+                // exact, identical to the sequential scan.
+                try await client.libraryGuidIndex(maxConcurrentSections: 4)
             }
         } catch {
             Log.note("watchlist: server GUID index unavailable — \(PlexRedactor.redact(error.localizedDescription))")

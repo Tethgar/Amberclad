@@ -35,16 +35,31 @@ final class WatchlistCoordinator {
 
     @ObservationIgnored private weak var app: AppState?
     @ObservationIgnored private var store: SQLiteWatchlistStore?
+    /// Persisted server GUID index (schema v4, perf option 2): one library
+    /// scan per server per TTL window instead of a rescan every launch.
+    @ObservationIgnored private var serverIndexStore: SQLiteServerIndexStore?
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var activeLoadTask: Task<Void, Never>?
     @ObservationIgnored private var cachedGuidIndex: [String: String]?
     @ObservationIgnored private var cachedGuidIndexServerID: String?
+    /// Bumped on every `items` change; the sorted-feed memo key misses
+    /// exactly when the feed changes (perf option 5).
+    @ObservationIgnored private var itemsRevision = 0
+    @ObservationIgnored private var sortMemoKey: SortMemoKey?
+    @ObservationIgnored private var sortMemoValue: [WatchlistEntry] = []
 
     init(app: AppState) {
         self.app = app
         do {
             let databaseURL = try StoreLocation.defaultDatabaseURL()
             store = try SQLiteWatchlistStore(path: databaseURL.path)
+            // Perf option 2 tier 2: a persisted-index failure only degrades
+            // GUID matching to session-memory caching — the watchlist cache
+            // itself stays live (SQLiteConnection closes on deinit).
+            serverIndexStore = try? SQLiteServerIndexStore(path: databaseURL.path)
+            if serverIndexStore == nil {
+                Log.note("watchlist: persisted GUID index unavailable — launch rescans will run")
+            }
         } catch {
             storeError = PlexRedactor.redact(
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
@@ -90,8 +105,11 @@ final class WatchlistCoordinator {
         return watchlistKeys.contains(key)
     }
 
+    /// Cached-mode banner. Gated on `!loading` (perf option 2, 2026-12-30):
+    /// the cached-first seed renders while a fresh fetch is still in flight,
+    /// and "reconnect to refresh" would be wrong during that window.
     var offlineNotice: String? {
-        usingCachedData
+        usingCachedData && !loading
             ? "Showing your cached Watchlist. Reconnect to refresh or change it."
             : nil
     }
@@ -103,6 +121,7 @@ final class WatchlistCoordinator {
         activeLoadTask?.cancel()
         activeLoadTask = nil
         items = []
+        itemsRevision += 1
         totalCount = 0
         loading = false
         loaded = false
@@ -163,8 +182,29 @@ final class WatchlistCoordinator {
                                generation: requestGeneration)
             return
         }
+        // Cached-first render (perf option 2, 2026-12-30): seed the grid from
+        // the per-profile cache before touching the network, so a 500+ item
+        // watchlist paints immediately even online. The fresh fetch replaces
+        // the seed below; on failure the seed stays visible (no re-apply
+        // flicker). Forced loads (refresh/mutation) skip the seed — the
+        // in-memory rows are already newer than the cache.
+        let cachedRows = (try? await store?.items(userID: userID)) ?? []
+        var seeded = false
+        if !force, !cachedRows.isEmpty {
+            guard requestGeneration == generation,
+                  userID == app.watchlistScopeUserID else { return }
+            applyCachedRows(cachedRows)
+            seeded = true
+        }
+        // Cached per-item matches carry forward so rows keep their server
+        // availability while a fresh scan resolves (or when none can run).
+        var cachedMatchByKey: [String: WatchlistCachedItem] = [:]
+        for row in cachedRows where cachedMatchByKey[row.item.ratingKey] == nil {
+            cachedMatchByKey[row.item.ratingKey] = row
+        }
         guard let token = await app.watchlistAccountToken() else {
             guard requestGeneration == generation else { return }
+            if seeded { return }
             await applyFailure(message: "Sign in to load your Watchlist.", userID: userID,
                                generation: requestGeneration)
             return
@@ -184,11 +224,12 @@ final class WatchlistCoordinator {
             guard requestGeneration == generation,
                   userID == app.watchlistScopeUserID else { return }
             let entries = raw.map { item in
-                makeEntry(item: item,
-                          serverIndex: serverIndex,
-                          activeServerID: activeServerID,
-                          cachedServerID: nil,
-                          cachedServerRatingKey: nil)
+                let cached = cachedMatchByKey[item.ratingKey]
+                return makeEntry(item: item,
+                                 serverIndex: serverIndex,
+                                 activeServerID: activeServerID,
+                                 cachedServerID: cached?.serverID,
+                                 cachedServerRatingKey: cached?.serverRatingKey)
             }
             apply(entries: entries, offline: false, error: nil)
             let now = Int(Date().timeIntervalSince1970)
@@ -196,7 +237,14 @@ final class WatchlistCoordinator {
                 WatchlistCachedItem(
                     userID: userID,
                     item: entry.item,
-                    serverID: serverIndex != nil ? activeServerID : nil,
+                    // When no fresh scan resolved, carry the cached row's
+                    // server scoping forward (same server only) so cached
+                    // availability keeps working; a stale server's cache
+                    // degrades to unknown instead of a wrong not-on-server.
+                    serverID: serverIndex != nil
+                        ? activeServerID
+                        : cachedMatchByKey[entry.item.ratingKey]?.serverID
+                            .flatMap { $0 == activeServerID ? $0 : nil },
                     serverRatingKey: entry.serverRatingKey,
                     position: index,
                     updatedAt: now)
@@ -205,6 +253,11 @@ final class WatchlistCoordinator {
         } catch {
             guard requestGeneration == generation,
                   userID == app.watchlistScopeUserID else { return }
+            if seeded {
+                // The cached-first seed is already on screen; re-applying
+                // the failure would only flicker the same rows.
+                return
+            }
             let message = PlexRedactor.redact(
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
             await applyFailure(message: message, userID: userID,
@@ -212,16 +265,48 @@ final class WatchlistCoordinator {
         }
     }
 
-    /// Session-cached server GUID index (one library scan per server session;
-    /// explicit Refresh and server changes force a fresh scan).
+    /// Renders per-profile cache rows with their cached server matches —
+    /// shared by the cached-first seed, the offline launch, and the failure
+    /// fallback.
+    private func applyCachedRows(_ rows: [WatchlistCachedItem]) {
+        let activeServerID = app?.activeServer?.id
+        let entries = rows.map { row in
+            makeEntry(item: row.item, serverIndex: nil,
+                      activeServerID: activeServerID,
+                      cachedServerID: row.serverID,
+                      cachedServerRatingKey: row.serverRatingKey)
+        }
+        apply(entries: entries, offline: true, error: nil)
+    }
+
+    /// A persisted scan stays fresh for this long (perf option 2): relaunch
+    /// within a day skips the full library walk entirely.
+    private static let guidIndexTTLSeconds = 24 * 60 * 60
+
+    /// Server GUID index in three tiers (perf option 2, 2026-12-30): session
+    /// memory → persisted SQLite scan (24 h TTL) → live parallel library
+    /// scan. An explicit Refresh (and a server change, which resets the
+    /// session tier) bypasses the tiers and persists the fresh scan.
     private func serverGuidIndex(for app: AppState, serverID: String?,
                                  refresh: Bool) async -> [String: String]? {
         guard let serverID else { return nil }
         if !refresh, cachedGuidIndexServerID == serverID, let cachedGuidIndex {
             return cachedGuidIndex
         }
+        if !refresh, let indexStore = serverIndexStore,
+           let disk = try? await indexStore.index(serverID: serverID,
+                                                  maxAgeSeconds: Self.guidIndexTTLSeconds) {
+            if app.activeServer?.id == serverID {
+                cachedGuidIndex = disk
+                cachedGuidIndexServerID = serverID
+            }
+            return disk
+        }
         let fetched = await app.watchlistServerGuidIndex()
         if let fetched {
+            try? await serverIndexStore?.replace(
+                serverID: serverID, index: fetched,
+                fetchedAt: Int(Date().timeIntervalSince1970))
             if app.activeServer?.id == serverID {
                 cachedGuidIndex = fetched
                 cachedGuidIndexServerID = serverID
@@ -246,6 +331,7 @@ final class WatchlistCoordinator {
 
     private func apply(entries: [WatchlistEntry], offline: Bool, error: String?) {
         items = entries
+        itemsRevision += 1
         totalCount = entries.count
         loaded = true
         usingCachedData = offline
@@ -266,18 +352,47 @@ final class WatchlistCoordinator {
         guard requestGeneration == generation,
               userID == app?.watchlistScopeUserID else { return }
         if let cached, !cached.isEmpty {
-            let activeServerID = app?.activeServer?.id
-            let entries = cached.map { row in
-                makeEntry(item: row.item, serverIndex: nil,
-                          activeServerID: activeServerID,
-                          cachedServerID: row.serverID,
-                          cachedServerRatingKey: row.serverRatingKey)
-            }
-            apply(entries: entries, offline: true, error: nil)
+            applyCachedRows(cached)
             return
         }
         apply(entries: [], offline: false, error: message)
         loaded = false
+    }
+
+    /// Client-side sort over the fully loaded watchlist via the shared pure
+    /// PlexKit sort helper, memoized outside the view body (perf option 5,
+    /// 2026-12-30): the grid-size slider re-evaluates the body continuously,
+    /// so a 500+ entry sort must not run per tick. The memo misses exactly
+    /// when `items` changes (`itemsRevision` bumps on apply, removal and
+    /// rollback — only the data owner can invalidate exactly).
+    func sortedEntries(by sort: PlexWatchlistSort, ascending: Bool) -> [WatchlistEntry] {
+        let key = SortMemoKey(sort: sort, ascending: ascending, revision: itemsRevision)
+        if sortMemoKey == key {
+            return sortMemoValue
+        }
+        let entries = items
+        let sortedKeys = PlexWatchlistSort.sorted(entries.map(\.item), by: sort,
+                                                  ascending: ascending).map(\.ratingKey)
+        var order: [String: Int] = [:]
+        for (index, ratingKey) in sortedKeys.enumerated() where order[ratingKey] == nil {
+            order[ratingKey] = index
+        }
+        let sorted = entries.enumerated().sorted { lhs, rhs in
+            let left = order[lhs.element.item.ratingKey] ?? lhs.offset
+            let right = order[rhs.element.item.ratingKey] ?? rhs.offset
+            if left == right { return lhs.offset < rhs.offset }
+            return left < right
+        }.map(\.element)
+        sortMemoKey = key
+        sortMemoValue = sorted
+        return sorted
+    }
+
+    /// Memo key for the sorted feed (perf option 5).
+    private struct SortMemoKey: Hashable {
+        var sort: PlexWatchlistSort
+        var ascending: Bool
+        var revision: Int
     }
 
     // MARK: - Mutations
@@ -358,6 +473,7 @@ final class WatchlistCoordinator {
                 entry.item.ratingKey == key
                     || (item?.guid != nil && entry.item.guid == item?.guid)
             }
+            itemsRevision += 1
             totalCount = items.count
         }
         let client = PlexWatchlistClient(identity: app.auth.currentIdentity)
@@ -377,6 +493,7 @@ final class WatchlistCoordinator {
             guard contextStillCurrent(context) else { return nil }
             watchlistKeys = previousKeys
             items = previousItems
+            itemsRevision += 1
             totalCount = previousTotal
             let message = PlexRedactor.redact(
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)

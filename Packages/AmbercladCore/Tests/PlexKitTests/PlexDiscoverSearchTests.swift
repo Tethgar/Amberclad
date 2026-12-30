@@ -81,8 +81,8 @@ final class PlexDiscoverSearchTests: XCTestCase {
 
     /// Parses the real 2026-12-29 capture: one `external` group of 20
     /// movie/show hits, per-result scores, hex discover keys with matching
-    /// `plex://` GUIDs, and hex-string Genre ids neutralized for the PMS Int
-    /// `PlexTag.id` model.
+    /// `plex://` GUIDs, and hex-string Genre ids that the flexible decoder
+    /// maps to `nil` (2026-12-30 single-pass option 6).
     func testParsesLiveFixture() async throws {
         StubURLProtocol.box.defaultResponse = (200, try liveFixtureData())
         let results = try await client().search(token: "t", query: "dune")
@@ -103,12 +103,39 @@ final class PlexDiscoverSearchTests: XCTestCase {
         XCTAssertEqual(first.discoverKey, "5d7768273c3c2a001fbcb51a")
         XCTAssertTrue(first.item.thumb?.hasPrefix("https://") == true)
 
-        // Genre tags survive with their text; the hex-string provider ids are
-        // dropped so PlexTag.id (PMS Int shape) decodes.
+        // Genre tags survive with their text; hex-string provider ids decode
+        // to nil so PlexTag.id keeps the PMS Int shape.
         let genres = try XCTUnwrap(first.item.genre)
         XCTAssertFalse(genres.isEmpty)
         XCTAssertEqual(genres.first?.tag, "Action")
         XCTAssertTrue(genres.allSatisfy { $0.id == nil })
+    }
+
+    /// Option 6 (2026-12-30): the single-pass decoder tolerates provider
+    /// String-shaped ids — a defensive Media tree with String `Media.id` /
+    /// `Part.id` decodes with nil ids instead of breaking the PMS Int model
+    /// (the old repair path stripped Media pre-decode).
+    func testParseToleratesStringShapedMediaAndTagIds() throws {
+        let payload = Data("""
+        {"MediaContainer":{"SearchResults":[{"id":"external","SearchResult":[
+          {"score":0.5,"Metadata":{"ratingKey":"aaaaaaaaaaaaaaaaaaaaaaaa",
+            "guid":"plex://movie/aaaaaaaaaaaaaaaaaaaaaaaa","type":"movie","title":"T",
+            "Genre":[{"id":"5d9c046c08fd000000000001","tag":"Action","filter":"Action"}],
+            "Media":[{"id":"media-1","container":"mkv",
+              "Part":[{"id":"part-1","size":123,"container":"mkv",
+                "Stream":[{"streamType":2,"codec":"aac","index":1}]}]}]}}]}]}}
+        """.utf8)
+        let results = try PlexDiscoverSearchClient.parseSearch(payload)
+        XCTAssertEqual(results.count, 1)
+        let item = results[0].item
+        let tag = try XCTUnwrap(item.genre?.first)
+        XCTAssertNil(tag.id)
+        XCTAssertEqual(tag.tag, "Action")
+        let media = try XCTUnwrap(item.media)
+        XCTAssertEqual(media.count, 1)
+        XCTAssertNil(media[0].id)
+        XCTAssertNil(media[0].firstPart?.id)
+        XCTAssertEqual(media[0].firstPart?.streams?.first?.codec, "aac")
     }
 
     func testDedupesAcrossGroupsAndFiltersNonMovieShowTypes() throws {

@@ -100,9 +100,23 @@ public struct PlexServerClient: Sendable {
         return PlexSection.videoLibraries(from: response.container.directories ?? [])
     }
 
+    /// Probe-verified list projection (2026-12-30, AmberProbe `projection`
+    /// subcommand against the test PMS): dropping the Media/Part/Stream trees
+    /// and the unused detail fields cuts list payloads to ~52% of baseline
+    /// while every grid field (thumb/ratingKey/title/type/year/duration/
+    /// contentRating/ratings/viewCount) and the lowercase `guid` attribute
+    /// survive. Only list/browse endpoints project — Detail, search, children
+    /// and playback re-resolve full items unprojected (`item`/`fullItem`).
+    static let listProjection: [(String, String?)] = [
+        ("excludeElements", "Media,Genre,Country,Director,Writer,Producer,Role"),
+        ("excludeFields", "summary,tagline"),
+    ]
+
     /// `GET /hubs/promoted?count=12` — Home shelves (verified live).
     public func promotedHubs(count: Int = 12) async throws -> [PlexHubItem] {
-        let data = try await request(components("/hubs/promoted", [("count", "\(count)")]))
+        var query: [(String, String?)] = [("count", "\(count)")]
+        query.append(contentsOf: Self.listProjection)
+        let data = try await request(components("/hubs/promoted", query))
         let response = try PlexJSON.decode(PlexHubResponse.self, from: data)
         return (response.container.hubs ?? []).filter { !($0.items ?? []).isEmpty }
     }
@@ -184,6 +198,9 @@ public struct PlexServerClient: Sendable {
         if let (name, value) = filter.queryValue(forSectionType: sectionType) {
             query.append((name, value))
         }
+        // Perf option 3 (2026-12-30): grid pages never need Media/summary/
+        // genre payloads; Detail and playback re-resolve full items.
+        query.append(contentsOf: Self.listProjection)
         let data = try await request(components("/library/sections/\(sectionID)/all", query))
         let response = try PlexJSON.decode(PlexMetadataResponse.self, from: data)
         return (response.container.metadata ?? [], response.container.totalSize ?? 0)
@@ -193,26 +210,74 @@ public struct PlexServerClient: Sendable {
     /// library. Watchlist metadata lives on Plex's Discover host with
     /// `plex://...` GUID keys, so this index is how watchlist entries map to
     /// playable server items on the active server.
-    public func libraryGuidIndex(pageSize: Int = 200) async throws -> [String: String] {
+    ///
+    /// `maxConcurrentSections` > 1 scans libraries in bounded parallel
+    /// windows (2026-12-30 perf option 2); each library's page walk stays
+    /// sequential and exact, and per-library results merge in library order
+    /// so a duplicate GUID resolves identically to the sequential scan. The
+    /// default keeps the exact sequential request order.
+    public func libraryGuidIndex(pageSize: Int = 200,
+                                 maxConcurrentSections: Int = 1) async throws -> [String: String] {
         let size = max(1, pageSize)
         let allSections = try await sections()
-        var index: [String: String] = [:]
-        for section in allSections {
-            guard let sectionID = section.sectionID,
-                  let type = section.type, type == "movie" || type == "show" else { continue }
-            var start = 0
-            while true {
-                let (items, totalSize) = try await sectionItems(
-                    sectionID: sectionID, start: start, size: size, sectionType: type)
-                for item in items {
-                    if let guid = item.guid, !guid.isEmpty {
-                        index[guid] = item.ratingKey
-                    }
-                }
-                if items.isEmpty { break }
-                start += items.count
-                if totalSize > 0 ? start >= totalSize : items.count < size { break }
+        // (libraryOrder, sectionID, type) — order drives the deterministic merge.
+        let eligible: [(order: Int, sectionID: Int, type: String)] =
+            allSections.enumerated().compactMap { order, section in
+                guard let sectionID = section.sectionID,
+                      let type = section.type, type == "movie" || type == "show" else { return nil }
+                return (order, sectionID, type)
             }
+        var index: [String: String] = [:]
+        let concurrency = max(1, maxConcurrentSections)
+        if concurrency == 1 {
+            for library in eligible {
+                let partial = try await scanSectionGuids(library.sectionID, type: library.type, size: size)
+                for (guid, ratingKey) in partial { index[guid] = ratingKey }
+            }
+            return index
+        }
+        var offset = 0
+        while offset < eligible.count {
+            let upper = min(offset + concurrency, eligible.count)
+            let window = Array(eligible[offset..<upper])
+            offset = upper
+            let scans: [(Int, [String: String])] =
+                try await withThrowingTaskGroup(of: (Int, [String: String]).self) { group in
+                    for library in window {
+                        group.addTask {
+                            let partial = try await self.scanSectionGuids(library.sectionID,
+                                                                          type: library.type,
+                                                                          size: size)
+                            return (library.order, partial)
+                        }
+                    }
+                    var collected: [(Int, [String: String])] = []
+                    for try await pair in group { collected.append(pair) }
+                    return collected.sorted { $0.0 < $1.0 }
+                }
+            for (_, partial) in scans {
+                for (guid, ratingKey) in partial { index[guid] = ratingKey }
+            }
+        }
+        return index
+    }
+
+    /// One library's GUID walk: sequential pages with the exact clamp/repeat
+    /// guards the sequential index scan has always used.
+    private func scanSectionGuids(_ sectionID: Int, type: String, size: Int) async throws -> [String: String] {
+        var index: [String: String] = [:]
+        var start = 0
+        while true {
+            let (items, totalSize) = try await sectionItems(
+                sectionID: sectionID, start: start, size: size, sectionType: type)
+            for item in items {
+                if let guid = item.guid, !guid.isEmpty {
+                    index[guid] = item.ratingKey
+                }
+            }
+            if items.isEmpty { break }
+            start += items.count
+            if totalSize > 0 ? start >= totalSize : items.count < size { break }
         }
         return index
     }

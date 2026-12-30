@@ -172,10 +172,36 @@ public struct PlexSection: Sendable, Identifiable, Hashable, Decodable {
     }
 }
 
+extension KeyedDecodingContainer {
+    /// Lenient `Int?` id decode: integers (the PMS shape) or strings (the
+    /// Plex Discover provider shape — numeric or hex). Absent, null, and
+    /// non-numeric strings all decode as nil; ids are never displayed, and
+    /// the watchlist join uses `guid`. This lets provider envelopes decode in
+    /// a single pass with no per-item JSON repair (2026-12-30 perf audit
+    /// option 6).
+    func decodeFlexibleInt(ifPresent key: Key) throws -> Int? {
+        if let value = try? decode(Int.self, forKey: key) { return value }
+        if let text = try? decode(String.self, forKey: key) { return Int(text) }
+        return nil
+    }
+}
+
 public struct PlexTag: Sendable, Hashable, Decodable, Encodable {
     public var id: Int?
     public var filter: String?
     public var tag: String?
+
+    enum CodingKeys: String, CodingKey { case id, filter, tag }
+
+    /// Discover tag arrays carry hex-STRING ids where PMS carries integers;
+    /// the flexible decode keeps one model for both shapes (the id is never
+    /// displayed — `tag`/`filter` carry everything the UI renders).
+    public init(from decoder: any Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        id = try keys.decodeFlexibleInt(ifPresent: .id)
+        filter = try keys.decodeIfPresent(String.self, forKey: .filter)
+        tag = try keys.decodeIfPresent(String.self, forKey: .tag)
+    }
 }
 
 public struct PlexStream: Sendable, Hashable, Decodable, Encodable {
@@ -337,6 +363,19 @@ public struct PlexPart: Sendable, Hashable, Decodable, Encodable {
         case id, key, size, container, duration, file
         case streams = "Stream"
     }
+
+    /// Flexible `id` decode: Discover provider parts carry a String id where
+    /// PMS carries an integer (2026-12-30 perf audit option 6).
+    public init(from decoder: any Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        id = try keys.decodeFlexibleInt(ifPresent: .id)
+        key = try keys.decodeIfPresent(String.self, forKey: .key)
+        size = try keys.decodeIfPresent(Int64.self, forKey: .size)
+        container = try keys.decodeIfPresent(String.self, forKey: .container)
+        duration = try keys.decodeIfPresent(Int.self, forKey: .duration)
+        file = try keys.decodeIfPresent(String.self, forKey: .file)
+        streams = try keys.decodeIfPresent([PlexStream].self, forKey: .streams)
+    }
 }
 
 public struct PlexMedia: Sendable, Hashable, Decodable, Encodable {
@@ -365,6 +404,30 @@ public struct PlexMedia: Sendable, Hashable, Decodable, Encodable {
         case audioCodec, audioChannels, audioProfile, bitrate, width, height, duration
         case parts = "Part"
         case streams = "Stream"
+    }
+
+    /// Flexible `id` decode: Discover provider media can carry a String id
+    /// where PMS carries an integer (2026-12-30 perf audit option 6).
+    public init(from decoder: any Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        id = try keys.decodeFlexibleInt(ifPresent: .id)
+        container = try keys.decodeIfPresent(String.self, forKey: .container)
+        videoCodec = try keys.decodeIfPresent(String.self, forKey: .videoCodec)
+        videoResolution = try keys.decodeIfPresent(String.self, forKey: .videoResolution)
+        videoProfile = try keys.decodeIfPresent(String.self, forKey: .videoProfile)
+        videoFrameRate = try keys.decodeIfPresent(String.self, forKey: .videoFrameRate)
+        videoDynamicRange = try keys.decodeIfPresent(String.self, forKey: .videoDynamicRange)
+        videoDynamicRangeType = try keys.decodeIfPresent(String.self, forKey: .videoDynamicRangeType)
+        videoBitDepth = try keys.decodeIfPresent(Int.self, forKey: .videoBitDepth)
+        audioCodec = try keys.decodeIfPresent(String.self, forKey: .audioCodec)
+        audioChannels = try keys.decodeIfPresent(Int.self, forKey: .audioChannels)
+        audioProfile = try keys.decodeIfPresent(String.self, forKey: .audioProfile)
+        bitrate = try keys.decodeIfPresent(Int.self, forKey: .bitrate)
+        width = try keys.decodeIfPresent(Int.self, forKey: .width)
+        height = try keys.decodeIfPresent(Int.self, forKey: .height)
+        duration = try keys.decodeIfPresent(Int.self, forKey: .duration)
+        parts = try keys.decodeIfPresent([PlexPart].self, forKey: .parts)
+        streams = try keys.decodeIfPresent([PlexStream].self, forKey: .streams)
     }
 
     public var firstPart: PlexPart? { parts?.first }

@@ -139,7 +139,9 @@ struct SearchResultRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(alignment: .top, spacing: 14) {
-                RemoteImage(path: isEpisode ? (item.art ?? item.thumb) : item.thumb)
+                // maxPixel = 2× the rendered long edge (perf option 1).
+                RemoteImage(path: isEpisode ? (item.art ?? item.thumb) : item.thumb,
+                            maxPixel: isEpisode ? (compact ? 220 : 380) : (compact ? 192 : 276))
                     .aspectRatio(isEpisode ? 16 / 9 : 2 / 3, contentMode: .fill)
                     .frame(width: isEpisode ? (compact ? 110 : 190) : (compact ? 64 : 92))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -258,7 +260,7 @@ struct CatalogSearchRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            RemoteImage(path: item.thumb)
+            RemoteImage(path: item.thumb, maxPixel: compact ? 192 : 276)
                 .aspectRatio(2 / 3, contentMode: .fill)
                 .frame(width: compact ? 64 : 92)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

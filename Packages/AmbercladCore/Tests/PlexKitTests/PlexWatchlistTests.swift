@@ -10,6 +10,7 @@ final class PlexWatchlistTests: XCTestCase {
     override func setUp() {
         super.setUp()
         StubURLProtocol.box.reset()
+        PagedURLProtocol.reset()
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         session = URLSession(configuration: configuration)
@@ -147,6 +148,137 @@ final class PlexWatchlistTests: XCTestCase {
         let items = try await client.all(token: "t", pageSize: 2)
         XCTAssertEqual(items.map(\.ratingKey), ["a", "b"])
         XCTAssertEqual(SequenceURLProtocol.requests.count, 2)
+    }
+
+    // MARK: - Perf options 2/3 (2026-12-30): parallel paging, list projection
+
+    private func pagedSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [PagedURLProtocol.self]
+        return URLSession(configuration: configuration)
+    }
+
+    private func pagedClient(_ session: URLSession) -> PlexWatchlistClient {
+        PlexWatchlistClient(identity: identity,
+                            baseURL: URL(string: "https://discover.provider.test")!,
+                            session: session)
+    }
+
+    private static func containerStart(_ request: URLRequest) -> Int? {
+        guard let url = request.url,
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
+        return Int(items.first { $0.name == "X-Plex-Container-Start" }?.value ?? "")
+    }
+
+    private static func watchlistPage(start: Int, count: Int, total: Int) -> Data {
+        let metadata = (start..<start + count).map { index in
+            #"{"ratingKey":"k\#(index)","guid":"plex://movie/k\#(index)","type":"movie","title":"Item \#(index)"}"#
+        }.joined(separator: ",")
+        return Data(#"{"MediaContainer":{"totalSize":\#(total),"size":\#(count),"Metadata":[\#(metadata)]}}"#.utf8)
+    }
+
+    func testAllFetchesRemainingPagesInParallelWindowsInProviderOrder() async throws {
+        // totalSize 550, pageSize 100 → page 0 sequential, then windows of 4
+        // ([100,200,300,400], [500]). The handler keys off the start
+        // parameter, so task completion order cannot corrupt the result.
+        PagedURLProtocol.handler = { request in
+            let start = Self.containerStart(request) ?? 0
+            guard start < 550 else {
+                return (200, Data(#"{"MediaContainer":{"totalSize":550,"size":0}}"#.utf8))
+            }
+            return (200, Self.watchlistPage(start: start, count: min(100, 550 - start), total: 550))
+        }
+        let session = pagedSession()
+        defer { session.invalidateAndCancel() }
+        let items = try await pagedClient(session).all(token: "t", pageSize: 100)
+        XCTAssertEqual(items.count, 550)
+        XCTAssertEqual(items.map(\.ratingKey), (0..<550).map { "k\($0)" })
+        let starts = Set(PagedURLProtocol.requests.compactMap { Self.containerStart($0) })
+        XCTAssertEqual(starts, Set([0, 100, 200, 300, 400, 500]))
+    }
+
+    func testAllFallsBackToSequentialWalkWhenServerClampsPageSize() async throws {
+        // The server returns 25 items for any size-100 request: the parallel
+        // path must not assume uniform pages, so `all` keeps the exact
+        // sequential advance (start += items.count).
+        PagedURLProtocol.handler = { request in
+            let start = Self.containerStart(request) ?? 0
+            guard start < 60 else {
+                return (200, Data(#"{"MediaContainer":{"totalSize":60,"size":0}}"#.utf8))
+            }
+            return (200, Self.watchlistPage(start: start, count: min(25, 60 - start), total: 60))
+        }
+        let session = pagedSession()
+        defer { session.invalidateAndCancel() }
+        let items = try await pagedClient(session).all(token: "t", pageSize: 100)
+        XCTAssertEqual(items.count, 60)
+        XCTAssertEqual(items.map(\.ratingKey), (0..<60).map { "k\($0)" })
+        let starts = Set(PagedURLProtocol.requests.compactMap { Self.containerStart($0) })
+        XCTAssertEqual(starts, Set([0, 25, 50]), "sequential advance follows the clamped page size")
+    }
+
+    func testSectionItemsAndPromotedHubsSendTheListProjection() async throws {
+        StubURLProtocol.box.defaultResponse = (200, Data(#"{"MediaContainer":{"totalSize":0,"size":0}}"#.utf8))
+        let client = PlexServerClient(baseURL: URL(string: "https://server.test:32400")!,
+                                      token: "server-token", identity: identity, session: session)
+        _ = try await client.sectionItems(sectionID: 1, start: 0, size: 60)
+        _ = try await client.promotedHubs()
+        XCTAssertEqual(StubURLProtocol.box.requests.count, 2)
+        for request in StubURLProtocol.box.requests {
+            let query = Dictionary(uniqueKeysWithValues:
+                (URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? [])
+                    .map { ($0.name, $0.value ?? "") })
+            XCTAssertEqual(query["excludeElements"], "Media,Genre,Country,Director,Writer,Producer,Role")
+            XCTAssertEqual(query["excludeFields"], "summary,tagline")
+        }
+    }
+
+    func testLibraryGuidIndexParallelSectionsMergeInLibraryOrder() async throws {
+        // Three movie/show sections; a GUID present in sections 1 and 3 must
+        // resolve to section 3's ratingKey exactly like the sequential scan
+        // (later library wins), regardless of task completion order.
+        let sections = Data("""
+        {"MediaContainer":{"Directory":[
+          {"key":"1","type":"movie","title":"Movies"},
+          {"key":"2","type":"show","title":"TV Shows"},
+          {"key":"3","type":"movie","title":"More Movies"}]}}
+        """.utf8)
+        PagedURLProtocol.handler = { request in
+            guard let url = request.url else { return (500, Data()) }
+            if url.path == "/library/sections" { return (200, sections) }
+            // /library/sections/{id}/all
+            let pathParts = url.path.split(separator: "/")
+            guard pathParts.count == 4, let sectionID = Int(pathParts[2]),
+                  Self.containerStart(request) == 0 else {
+                return (200, Data(#"{"MediaContainer":{"totalSize":0,"size":0}}"#.utf8))
+            }
+            switch sectionID {
+            case 1: return (200, Data("""
+                {"MediaContainer":{"totalSize":2,"size":2,"Metadata":[
+                  {"ratingKey":"11","guid":"plex://movie/shared","type":"movie"},
+                  {"ratingKey":"12","guid":"plex://movie/one","type":"movie"}]}}
+                """.utf8))
+            case 2: return (200, Data("""
+                {"MediaContainer":{"totalSize":1,"size":1,"Metadata":[
+                  {"ratingKey":"21","guid":"plex://show/d","type":"show"}]}}
+                """.utf8))
+            default: return (200, Data("""
+                {"MediaContainer":{"totalSize":1,"size":1,"Metadata":[
+                  {"ratingKey":"31","guid":"plex://movie/shared","type":"movie"}]}}
+                """.utf8))
+            }
+        }
+        let session = pagedSession()
+        defer { session.invalidateAndCancel() }
+        let client = PlexServerClient(baseURL: URL(string: "https://server.test:32400")!,
+                                      token: "server-token", identity: identity, session: session)
+        let index = try await client.libraryGuidIndex(pageSize: 200, maxConcurrentSections: 3)
+        XCTAssertEqual(index, [
+            "plex://movie/shared": "31",
+            "plex://movie/one": "12",
+            "plex://show/d": "21",
+        ])
+        XCTAssertEqual(PagedURLProtocol.requests.count, 4)
     }
 
     func testLibraryGuidIndexPagesMovieAndShowSections() async throws {
@@ -311,6 +443,39 @@ final class SequenceURLProtocol: URLProtocol, @unchecked Sendable {
         client?.urlProtocol(self, didLoad: body)
         client?.urlProtocolDidFinishLoading(self)
     }
+    override func stopLoading() {}
+}
+
+/// Handler-driven responder for parallel-paging tests: each test supplies a
+/// closure keyed off the request URL, so bounded-concurrent fetches are
+/// deterministic regardless of task completion order.
+final class PagedURLProtocol: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, Data))?
+    nonisolated(unsafe) static var requests: [URLRequest] = []
+    private static let lock = NSLock()
+
+    static func reset() {
+        lock.withLock {
+            handler = nil
+            requests = []
+        }
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let (status, body): (Int, Data) = Self.lock.withLock {
+            Self.requests.append(request)
+            return Self.handler?(request) ?? (200, Data())
+        }
+        let response = HTTPURLResponse(url: request.url!, statusCode: status,
+                                       httpVersion: "HTTP/1.1", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
     override func stopLoading() {}
 }
 

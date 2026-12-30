@@ -7,13 +7,14 @@ import DownloadsKit
 /// Phase 4 Step 5: schema versioning — fresh migrate, idempotent reopen,
 /// future schema refused without writes, corrupt database surfaced.
 /// Phase 6 Step 3: the schema became v2 (additive downloads tables); the
-/// watchlist cache adds v3 (`watchlist_cache`). These tests assert the v3
-/// shape and v1→v3 data preservation.
+/// watchlist cache added v3 (`watchlist_cache`); the persisted server GUID
+/// index added v4 (`server_guid_index`). These tests assert the current
+/// shape and v1→current data preservation.
 final class MigrationTests: XCTestCase {
-    /// The seven tables a fully migrated (v3) database contains.
+    /// The eight tables a fully migrated database contains.
     private let allTables: Set<String> = ["sync_sessions", "sync_outbox", "watch_state",
                                           "local_history", "downloads", "download_queue_state",
-                                          "watchlist_cache"]
+                                          "watchlist_cache", "server_guid_index"]
     private func makeTempDatabasePath() -> String {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("amberclad-migration-tests-\(UUID().uuidString)", isDirectory: true)
@@ -65,9 +66,9 @@ final class MigrationTests: XCTestCase {
         let store = try SQLiteSyncStore(path: path)
         await store.close()
 
-        XCTAssertEqual(try userVersion(at: path), 3, "fresh database is migrated to schema version 3")
+        XCTAssertEqual(try userVersion(at: path), 4, "fresh database is migrated to schema version 4")
         let tables = try tableNames(at: path)
-        XCTAssertEqual(tables, allTables, "exactly the four v1 tables, the two v2 downloads tables and the v3 watchlist_cache table exist")
+        XCTAssertEqual(tables, allTables, "exactly the four v1 tables, the two v2 downloads tables, the v3 watchlist_cache and the v4 server_guid_index exist")
         let indexes = try indexNames(at: path)
         for expected in ["idx_sessions_scope", "idx_outbox_scope", "idx_outbox_key",
                          "idx_watch_recent", "idx_history_scope", "idx_history_completed_once",
@@ -127,7 +128,7 @@ final class MigrationTests: XCTestCase {
         let thirdHistory = try await third.history(scope: scope, includeDeleted: false, limit: nil)
         await third.close()
 
-        XCTAssertEqual(try userVersion(at: path), 3)
+        XCTAssertEqual(try userVersion(at: path), 4)
         XCTAssertEqual(secondRows.count, 1)
         XCTAssertEqual(thirdRows, secondRows, "reopen preserves rows exactly")
         XCTAssertEqual(thirdMirror?.title, "The Crossing")
@@ -139,12 +140,12 @@ final class MigrationTests: XCTestCase {
         let connection = try SQLiteConnection(path: path)
         defer { connection.close() }
         XCTAssertNoThrow(try SQLiteMigrations.migrate(connection))
-        XCTAssertEqual(try connection.userVersion(), 3)
+        XCTAssertEqual(try connection.userVersion(), 4)
     }
 
     /// A v1 database with sync rows migrates forward to the current schema in
     /// place, preserving every sync row and leaving the new tables empty.
-    func testV1DatabaseMigratesToV3PreservingData() async throws {
+    func testV1DatabaseMigratesToCurrentVersionPreservingData() async throws {
         let path = makeTempDatabasePath()
         let scope = SyncScope(serverID: "server-1", userID: "123456787")
         // DownloadsKit and SyncKit each define their own scope value type with
@@ -186,7 +187,7 @@ final class MigrationTests: XCTestCase {
                        ["sync_sessions", "sync_outbox", "watch_state", "local_history"],
                        "the v1 fixture has no downloads tables yet")
 
-        // Opening it migrates v1 → v3 in one transaction.
+        // Opening it migrates v1 → the current schema in one transaction.
         let store = try SQLiteSyncStore(path: path)
         let downloads = try SQLiteDownloadsStore(path: path)
         let preservedRows = try await store.rows(scope: scope)
@@ -196,7 +197,7 @@ final class MigrationTests: XCTestCase {
         await store.close()
         await downloads.close()
 
-        XCTAssertEqual(try userVersion(at: path), 3, "v1 migrated forward to v3")
+        XCTAssertEqual(try userVersion(at: path), 4, "v1 migrated forward to the current version")
         XCTAssertEqual(try tableNames(at: path), allTables)
         XCTAssertEqual(preservedRows.count, 0, "no outbox rows were seeded — sanity")
         XCTAssertEqual(preservedMirror?.title, "The Crossing", "the v1 mirror row survived")

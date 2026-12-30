@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import PlexKit
 import Security
 
 // Phase 0 diagnostic probe for Amberclad. Not shipping app code.
@@ -1949,6 +1950,55 @@ final class Probe {
     /// are header-only; `--no-token` runs test the anonymous-read claim.
     /// Fixtures are sanitized by `writeFixture`; stage outside the repo,
     /// token-scan, then copy into docs.
+    /// Live provider-decode verification (2026-12-30 perf options 2/6): runs
+    /// the shipping PlexKit clients — bounded-parallel watchlist paging and
+    /// single-pass `PageEnvelope`/`SearchEnvelope` decoding with the flexible
+    /// String/Int id tolerance — against the live Discover provider. A
+    /// provider field shape that fails to decode surfaces as the thrown
+    /// error. Prints sanitized structural counts only: no tokens, titles,
+    /// or account data.
+    func providerDecode(query: String) async throws {
+        try requireLiveProbe(command: "provider-decode")
+        guard let accountToken = state.authToken, !accountToken.isEmpty else {
+            throw CommandError("Not signed in. Run `login` first.")
+        }
+        let identity = PlexIdentity.current(clientIdentifier: state.clientIdentifier,
+                                            productVersion: "0.0.0-probe")
+
+        // Full watchlist walk: real parallel paging, every item decoded
+        // through the shipping single-pass envelope.
+        let watchlist = PlexWatchlistClient(identity: identity)
+        let started = Date()
+        let items = try await watchlist.all(token: accountToken)
+        let elapsed = Date().timeIntervalSince(started)
+        let mediaItems = items.filter { !($0.media ?? []).isEmpty }.count
+        let partCount = items.reduce(0) {
+            $0 + ($1.media ?? []).reduce(0) { $0 + ($1.parts ?? []).count }
+        }
+        let streamCount = items.reduce(0) {
+            $0 + ($1.media ?? []).reduce(0) { $0 + ($1.streams ?? []).count }
+        }
+        let guidCount = items.filter { !($0.guid ?? "").isEmpty }.count
+        let types = Dictionary(grouping: items, by: { $0.type ?? "?" })
+            .mapValues(\.count)
+            .sorted { $0.key < $1.key }
+        print("provider-decode: watchlist — \(items.count) items in "
+            + "\(String(format: "%.2f", elapsed))s (page size 100, up to 4 pages concurrent)")
+        print("  decoded: media on \(mediaItems)/\(items.count) items, parts=\(partCount), "
+            + "streams=\(streamCount), guid on \(guidCount)/\(items.count)")
+        print("  types: " + types.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
+
+        // One live catalog search through the shipping SearchEnvelope decoder.
+        let search = PlexDiscoverSearchClient(identity: identity)
+        let results = try await search.search(token: accountToken, query: query, limit: 20)
+        let searchMedia = results.filter { !($0.item.media ?? []).isEmpty }.count
+        let discoverKeys = results.filter { $0.discoverKey != nil }.count
+        print("provider-decode: search limit=20 — \(results.count) results, "
+            + "discoverKey=\(discoverKeys)/\(results.count), media=\(searchMedia)/\(results.count)")
+        print("provider-decode: PASS — live provider trees decode with the shipping "
+            + "single-pass decoders")
+    }
+
     func discoverSearch(query: String, outDirectory: URL, limit: Int, providers: String,
                         searchTypes: String, anonymous: Bool, containerStart: Int?,
                         roundtrip: Bool, roundtripUser: String?, includeMetadata: Bool) async throws {
@@ -2219,6 +2269,182 @@ final class Probe {
     // MARK: - Live-probe argument parsing (Step 16 commands)
 
     /// `--out <dir>` override; otherwise the default staging directory.
+    // MARK: - Payload projection probe (2026-12-30, large-library responsiveness)
+
+    /// Measures the payload/decode effect of `excludeElements` / `excludeFields`
+    /// projections on one `/library/sections/{id}/all` page (plus `/hubs?count=`),
+    /// reporting exactly which per-item keys each variant loses versus the
+    /// unprojected baseline. Read-only; env-gated like the other live probes;
+    /// the server token stays header-only. Writes a sanitized JSON summary.
+    func projectionProbe(target: String, sectionID: String?, pageSize: Int,
+                          outDirectory: URL) async throws {
+        try requireLiveProbe(command: "projection")
+        let context = try await activityContext(target: target)
+
+        // Resolve the section under test (default: the first movie section).
+        var section = sectionID
+        if section == nil {
+            let sectionsValue = try await authenticatedJSON("library/sections", context: context)
+            let dirs = Self.activityContainer(sectionsValue)["Directory"] as? [[String: Any]] ?? []
+            let pick = dirs.first(where: { ($0["type"] as? String) == "movie" }) ?? dirs.first
+            section = pick?["key"].flatMap { Self.anyScalar($0) }
+        }
+        guard let sectionKey = section, !sectionKey.isEmpty else {
+            throw CommandError("projection: no library section available")
+        }
+        print("projection: section=\(sectionKey) pageSize=\(pageSize)")
+
+        func fetchSectionPage(_ extra: [URLQueryItem]) async throws -> Data {
+            var query = [
+                URLQueryItem(name: "X-Plex-Container-Start", value: "0"),
+                URLQueryItem(name: "X-Plex-Container-Size", value: "\(pageSize)"),
+            ]
+            query.append(contentsOf: extra)
+            let url = try pmsURL(context.baseURL,
+                                 path: "library/sections/\(sectionKey)/all", query: query)
+            let (data, http) = try await rawRequest(url, headers: serverAuthHeaders(context.token),
+                                                    label: "projection section page")
+            guard (200..<300).contains(http.statusCode) else {
+                throw CommandError("projection: section page HTTP \(http.statusCode)")
+            }
+            return data
+        }
+
+        /// Parse + item list + parse time for one response payload.
+        func parseItems(_ data: Data) -> (items: [[String: Any]], bytes: Int, parseMS: Int) {
+            let started = Date()
+            let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let container = parsed.flatMap { $0["MediaContainer"] as? [String: Any] } ?? [:]
+            let items = container["Metadata"] as? [[String: Any]] ?? []
+            return (items, data.count, Int(Date().timeIntervalSince(started) * 1000))
+        }
+
+        /// Per-item presence counts for the fields the grid/shelf UI consumes.
+        func presence(_ items: [[String: Any]], _ fields: [String]) -> [String: Int] {
+            var counts: [String: Int] = [:]
+            for field in fields {
+                counts[field] = items.filter { item in
+                    if let value = item[field] { return !(value is NSNull) }
+                    return false
+                }.count
+            }
+            return counts
+        }
+
+        let gridFields = ["ratingKey", "title", "type", "thumb", "Guid", "year",
+                          "duration", "viewOffset", "viewCount", "contentRating",
+                          "audienceRating", "userRating", "rating"]
+        let wideElements = "Media,Genre,Country,Director,Writer,Producer,Role"
+        let variants: [(String, [URLQueryItem])] = [
+            ("baseline", []),
+            ("excludeElements=Media", [URLQueryItem(name: "excludeElements", value: "Media")]),
+            ("excludeElements=wide", [URLQueryItem(name: "excludeElements", value: wideElements)]),
+            ("excludeFields=summary,tagline", [URLQueryItem(name: "excludeFields", value: "summary,tagline")]),
+            ("combined", [
+                URLQueryItem(name: "excludeElements", value: wideElements),
+                URLQueryItem(name: "excludeFields", value: "summary,tagline"),
+            ]),
+        ]
+
+        var baselineItems: [[String: Any]] = []
+        var baselineBytes = 0
+        var rows: [[String: Any]] = []
+        print("\n— section page variants —")
+        for (label, query) in variants {
+            let data = try await fetchSectionPage(query)
+            let (items, bytes, parseMS) = parseItems(data)
+            if label == "baseline" {
+                baselineItems = items
+                baselineBytes = bytes
+            }
+            // Keys lost per item versus the baseline item at the same index
+            // (aligned by ratingKey so order shifts can't fake a loss).
+            var keysLost: [String: Int] = [:]
+            if label != "baseline" {
+                for (index, item) in items.enumerated() where index < baselineItems.count {
+                    guard Self.anyScalar(item["ratingKey"]) == Self.anyScalar(baselineItems[index]["ratingKey"]) else { continue }
+                    for key in Set(baselineItems[index].keys).subtracting(item.keys) {
+                        keysLost[key, default: 0] += 1
+                    }
+                }
+            }
+            let fields = presence(items, gridFields)
+            let reduction = baselineBytes > 0 ? Int(Double(bytes) / Double(baselineBytes) * 100) : 100
+            let lostText = keysLost.isEmpty
+                ? "none"
+                : keysLost.sorted { $0.value > $1.value }.prefix(8)
+                    .map { "\($0.key)×\($0.value)" }.joined(separator: ", ")
+            print("\(label)")
+            print("  bytes=\(bytes) (\(reduction)% of baseline)  items=\(items.count)  parse=\(parseMS)ms")
+            print("  grid-field presence=\(fields.map { "\($0.key):\($0.value)" }.joined(separator: " "))")
+            print("  keysLost(vs baseline): \(lostText)")
+            var row: [String: Any] = [
+                "variant": label,
+                "bytes": bytes,
+                "percentOfBaseline": reduction,
+                "items": items.count,
+                "parseMS": parseMS,
+                "gridFieldPresence": fields,
+            ]
+            if !keysLost.isEmpty { row["keysLost"] = keysLost }
+            rows.append(row)
+        }
+
+        // Hub probe: does the projection apply to /hubs?count= too?
+        print("\n— hubs probe —")
+        var hubRows: [[String: Any]] = []
+        var baselineHubItems: [[String: Any]] = []
+        for (label, extra) in [("hubs-baseline", []),
+                               ("hubs-excludeElements=Media", [URLQueryItem(name: "excludeElements", value: "Media")])] {
+            var query = [URLQueryItem(name: "count", value: "12")]
+            query.append(contentsOf: extra)
+            let url = try pmsURL(context.baseURL, path: "hubs", query: query)
+            let (data, http) = try await rawRequest(url, headers: serverAuthHeaders(context.token),
+                                                    label: "projection hubs")
+            guard (200..<300).contains(http.statusCode) else {
+                print("  \(label): HTTP \(http.statusCode) — probe skipped")
+                hubRows.append(["variant": label, "status": http.statusCode])
+                continue
+            }
+            let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let container = parsed.flatMap { $0["MediaContainer"] as? [String: Any] } ?? [:]
+            let hubs = container["Hub"] as? [[String: Any]] ?? []
+            let hubItems = hubs.flatMap { $0["Metadata"] as? [[String: Any]] ?? [] }
+            if label == "hubs-baseline" { baselineHubItems = hubItems }
+            var keysLost: [String: Int] = [:]
+            if label != "hubs-baseline" {
+                for (index, item) in hubItems.enumerated() where index < baselineHubItems.count {
+                    guard Self.anyScalar(item["ratingKey"]) == Self.anyScalar(baselineHubItems[index]["ratingKey"]) else { continue }
+                    for key in Set(baselineHubItems[index].keys).subtracting(item.keys) {
+                        keysLost[key, default: 0] += 1
+                    }
+                }
+            }
+            let mediaPresent = hubItems.contains { $0["Media"] != nil }
+            print("\(label): bytes=\(data.count) hubs=\(hubs.count) items=\(hubItems.count) mediaPresent=\(mediaPresent) keysLost=\(keysLost.isEmpty ? "none" : keysLost.sorted { $0.value > $1.value }.prefix(8).map { "\($0.key)×\($0.value)" }.joined(separator: ","))")
+            var hubRow: [String: Any] = [
+                "variant": label,
+                "bytes": data.count,
+                "hubs": hubs.count,
+                "items": hubItems.count,
+                "mediaPresent": mediaPresent,
+            ]
+            if !keysLost.isEmpty { hubRow["keysLost"] = keysLost }
+            hubRows.append(hubRow)
+        }
+
+        let summary: [String: Any] = [
+            "command": "projection",
+            "section": sectionKey,
+            "pageSize": pageSize,
+            "baselineBytes": baselineBytes,
+            "sectionVariants": rows,
+            "hubVariants": hubRows,
+        ]
+        print("\nwriting sanitized summary…")
+        try Self.writeFixture(summary, name: "projection-summary.json", directory: outDirectory)
+    }
+
     func outDirectory(from args: [String]) -> URL {
         if let i = args.firstIndex(of: "--out"), args.indices.contains(i + 1) {
             return URL(fileURLWithPath: args[i + 1], isDirectory: true)
@@ -2276,6 +2502,7 @@ final class Probe {
               amberprobe home-users [--out dir]                                (lists home-user profiles; sanitized; D14 prep)
               amberprobe as-user <ratingKey> --user <name|id-prefix> [host:port] [--out dir]  (switch to a home user + GET one item as them; restricted-item evidence for D14; tokens memory-only)
               amberprobe discover-search --query "<text>" [--limit N] [--providers discover,PLEXAVOD] [--types movies,tv] [--no-token] [--container-start N] [--include-metadata] [--roundtrip [--user <name|id-prefix>]] [--out dir]  (global catalog search contract evidence; --roundtrip proves a search ratingKey drives addToWatchlist/removeFromWatchlist net-zero; tokens header-only)
+              amberprobe projection [host:port] [--section <id>] [--size N] [--out dir]   (payload projection probe: excludeElements/excludeFields effect on a section page + /hubs; read-only, sanitized summary only)
             """)
             return
         }
@@ -2386,6 +2613,13 @@ final class Probe {
                                      roundtrip: args.contains("--roundtrip"),
                                      roundtripUser: flagValue(args, "--user"),
                                      includeMetadata: args.contains("--include-metadata"))
+        case "projection":
+            try await projectionProbe(target: hostTarget(from: args),
+                                      sectionID: flagValue(args, "--section"),
+                                      pageSize: Int(flagValue(args, "--size") ?? "60") ?? 60,
+                                      outDirectory: outDirectory(from: args))
+        case "provider-decode":
+            try await providerDecode(query: flagValue(args, "--query") ?? "matrix")
         case "sessions":
             try await sessions(target: hostTarget(from: args), outDirectory: outDirectory(from: args))
         case "sessions-history":

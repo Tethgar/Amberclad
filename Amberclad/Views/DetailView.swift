@@ -87,7 +87,9 @@ struct DetailView: View {
     // MARK: - Header pieces
 
     private func backdrop(_ item: PlexMetadata) -> some View {
-        RemoteImage(path: item.art ?? item.thumb)
+        // Backdrops render up to ~1900 pt wide in a maximized window; 1920
+        // px is the ceiling budget (perf option 1).
+        RemoteImage(path: item.art ?? item.thumb, maxPixel: 1920)
             .aspectRatio(16 / 9, contentMode: .fill)
             .frame(maxHeight: 340)
             .frame(maxWidth: .infinity)
@@ -111,11 +113,11 @@ struct DetailView: View {
     private func poster(_ item: PlexMetadata) -> some View {
         Group {
             if item.type == "episode" {
-                RemoteImage(path: item.thumb ?? item.art)
+                RemoteImage(path: item.thumb ?? item.art, maxPixel: 600)
                     .aspectRatio(16 / 9, contentMode: .fill)
                     .frame(width: 300, height: 300 * 9 / 16)
             } else {
-                RemoteImage(path: item.thumb)
+                RemoteImage(path: item.thumb, maxPixel: 510)
                     .aspectRatio(2 / 3, contentMode: .fill)
                     .frame(width: 170)
             }
@@ -653,7 +655,7 @@ private struct EpisodeRow: View {
         Button(action: onOpen) {
             HStack(alignment: .top, spacing: 13) {
                 ZStack {
-                    RemoteImage(path: episode.thumb ?? episode.art)
+                    RemoteImage(path: episode.thumb ?? episode.art, maxPixel: 400)
                         .aspectRatio(16 / 9, contentMode: .fill)
                         .frame(width: 200)
                         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))

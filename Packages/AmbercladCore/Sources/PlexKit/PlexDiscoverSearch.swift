@@ -84,58 +84,69 @@ public struct PlexDiscoverSearchClient: Sendable {
     /// Flattens `SearchResults[].SearchResult[]` into movie/show `Result`s,
     /// deduplicated by ratingKey in provider order (first occurrence wins).
     /// Non-movie/show entries (people, etc.) are dropped.
+    ///
+    /// Single-pass decode (2026-12-30 perf option 6): the flexible model
+    /// decoders tolerate the provider's shape — hex-string tag ids and
+    /// String-shaped `Media`/`Part` ids decode to `nil` (ids are never
+    /// displayed), so the old JSONSerialization repair pass is gone.
     public static func parseSearch(_ data: Data) throws -> [Result] {
-        let root: Any
-        do {
-            root = try JSONSerialization.jsonObject(with: data)
-        } catch {
-            throw PlexAPIError.decoding("discover search response is not JSON")
-        }
-        guard let object = root as? [String: Any],
-              let container = object["MediaContainer"] as? [String: Any] else {
-            throw PlexAPIError.decoding("discover search response missing MediaContainer")
-        }
-        let groups = container["SearchResults"] as? [[String: Any]] ?? []
+        let decoded = try PlexJSON.decode(SearchEnvelope.self, from: data)
         var results: [Result] = []
         var seen = Set<String>()
-        for group in groups {
-            let groupID = (group["id"] as? String) ?? ""
-            let entries = group["SearchResult"] as? [[String: Any]] ?? []
-            for entry in entries {
-                guard let raw = entry["Metadata"] as? [String: Any] else { continue }
-                let itemData = try cleanedItemData(raw)
-                let item = try PlexJSON.decode(PlexMetadata.self, from: itemData)
+        for group in decoded.container.searchResults ?? [] {
+            let groupID = group.id ?? ""
+            for entry in group.searchResults ?? [] {
+                guard let item = entry.metadata else { continue }
                 guard item.type == "movie" || item.type == "show" else { continue }
                 guard seen.insert(item.ratingKey).inserted else { continue }
-                let score = (entry["score"] as? NSNumber)?.doubleValue
-                results.append(Result(item: item, groupID: groupID, score: score))
+                results.append(Result(item: item, groupID: groupID, score: entry.score))
             }
         }
         return results
     }
 
-    /// Provider-shape repairs before decoding `PlexMetadata` (same precedent
-    /// as the watchlist client's `Media` strip):
-    /// - `Media[]` never appears in live search results; strip defensively —
-    ///   its `Part.id` is a String and would break the PMS Int model.
-    /// - Discover tag arrays (`Genre` live; the rest defensively) carry
-    ///   hex-STRING ids while `PlexTag.id` is the PMS Int shape, so drop the
-    ///   id — `tag`/`filter` decode normally and the id is never displayed.
-    private static func cleanedItemData(_ raw: [String: Any]) throws -> Data {
-        var cleaned = raw
-        cleaned.removeValue(forKey: "Media")
-        for tagKey in ["Genre", "Country", "Director", "Writer", "Role"] {
-            guard let tags = cleaned[tagKey] as? [[String: Any]] else { continue }
-            cleaned[tagKey] = tags.map { tag in
-                var copy = tag
-                copy.removeValue(forKey: "id")
-                return copy
+    /// Wire envelope for `GET /library/search`.
+    private struct SearchEnvelope: Decodable {
+        var container: Container
+        enum CodingKeys: String, CodingKey { case container = "MediaContainer" }
+
+        struct Container: Decodable {
+            var searchResults: [Group]?
+            enum CodingKeys: String, CodingKey {
+                case searchResults = "SearchResults"
             }
         }
-        do {
-            return try JSONSerialization.data(withJSONObject: cleaned)
-        } catch {
-            throw PlexAPIError.decoding("discover search item encode failed")
+
+        struct Group: Decodable {
+            var id: String?
+            var searchResults: [Entry]?
+            enum CodingKeys: String, CodingKey {
+                case id
+                case searchResults = "SearchResult"
+            }
+
+            init(from decoder: any Decoder) throws {
+                let keys = try decoder.container(keyedBy: CodingKeys.self)
+                // Group ids are provider strings ("external"); a numeric id
+                // stringifies the way the old JSONSerialization path did.
+                if let text = try? keys.decode(String.self, forKey: .id) {
+                    id = text
+                } else if let number = try? keys.decode(Int.self, forKey: .id) {
+                    id = String(number)
+                } else {
+                    id = nil
+                }
+                searchResults = try keys.decodeIfPresent([Entry].self, forKey: .searchResults)
+            }
+        }
+
+        struct Entry: Decodable {
+            var metadata: PlexMetadata?
+            var score: Double?
+            enum CodingKeys: String, CodingKey {
+                case metadata = "Metadata"
+                case score
+            }
         }
     }
 

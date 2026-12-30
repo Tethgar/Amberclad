@@ -189,9 +189,12 @@ struct LibraryView: View {
         } else {
             LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(displayedItems) { item in
+                    // No reload on watch-state toggles (perf option 7,
+                    // 2026-12-30): the sync mirror already drives watched
+                    // badges and progress, and refetching page 1 dropped
+                    // every loaded page while the server state lagged.
                     PosterCard(item: item, width: nil,
-                               downloadedBadge: app.downloads.isDownloaded(ratingKey: item.ratingKey),
-                               onWatchStateChange: { await reload() }) {
+                               downloadedBadge: app.downloads.isDownloaded(ratingKey: item.ratingKey)) {
                         app.push(.item(ratingKey: item.ratingKey))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

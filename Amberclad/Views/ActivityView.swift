@@ -407,7 +407,7 @@ private struct SessionRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(alignment: .top, spacing: 12) {
-                RemoteImage(path: session.thumb)
+                RemoteImage(path: session.thumb, maxPixel: 140)
                     .frame(width: 46, height: 69)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
@@ -487,7 +487,7 @@ private struct HistoryActivityRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(alignment: .top, spacing: 12) {
-                RemoteImage(path: row.thumb)
+                RemoteImage(path: row.thumb, maxPixel: 140)
                     .frame(width: 46, height: 69)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
