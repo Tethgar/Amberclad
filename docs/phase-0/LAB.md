@@ -21,7 +21,7 @@ Local host: MacBook Pro (Apple silicon), macOS 27.3 (26C62), Liquid Retina XDR b
 ### Auth / discovery — verified live
 
 - **JWT PIN flow works end-to-end** with `amberprobe login`: Ed25519 JWK registered at `POST https://clients.plex.tv/api/v2/pins`, browser auth, poll with `deviceJWT`, returned 7-day JWT stored owner-only (not printed). Account `id=<redacted-account-id>`, title `Owner`, roles include **`plexpass`**, `homeAdmin=true`. Probe state: `~/.local/share/amberclad-probe/state.json` (0600), probe client `<redacted-client-id>`.
-- **Resources** (`GET https://clients.plex.tv/api/v2/resources?...`): 1 server, `owned=true`, machine `<redacted-machine-id>`, name `Server`, per-server `accessToken` returned. Connections: 3 local HTTPS `plex.direct` (<redacted-address>, <test-server>, <redacted-address>), 1 remote direct HTTPS (`<redacted-address>...:32400`, timed out from LAN), 1 relay HTTPS (`<redacted-address>...:8443`).
+- **Resources** (`GET https://clients.plex.tv/api/v2/resources?...`): 1 server, `owned=true`, machine `<redacted-machine-id>`, name `Server`, per-server `accessToken` returned. Connections: 3 local HTTPS `plex.direct` (<redacted-address>, <test-server>, <redacted-address>), 1 remote direct HTTPS (`<redacted-address>...:<redacted-port>`, timed out from LAN), 1 relay HTTPS (`<redacted-address>...:8443`).
 - **Local `plex.direct` HTTPS works with normal certificate validation** (`https://<test-server>:32400/identity` → 200, TLS verify 0). Direct-IP HTTPS fails cert check; the app should use resource `plex.direct` URIs.
 - **Per-server token works on PMS**: `amberprobe probe` and `snapshot` authenticated to `https://<test-server>...plex.direct:32400` (no -k / no cert bypass).
 

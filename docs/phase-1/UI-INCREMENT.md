@@ -27,8 +27,8 @@ xcodebuild -project Amberclad.xcodeproj -scheme Amberclad \
 cd Packages/AmbercladCore && swift test
 ```
 
-Signing uses the stable **"Apple Development"** identity (team `<redacted-team-id>`,
-the certificate's OU — its CN misleadingly shows `<redacted-cn>`), Manual style,
+Signing uses the stable **"Apple Development"** identity (set `DEVELOPMENT_TEAM`
+locally), Manual style,
 sandbox on with `network.client` + `network.server` (the latter reserved for
 AetherEngine's loopback remux server). A stable signature keeps the Keychain
 ACL anchor stable across rebuilds; the earlier ad-hoc (`-`) signing changed

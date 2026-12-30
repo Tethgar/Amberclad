@@ -1,1654 +1,1654 @@
 {
-  "MediaContainer" : {
-    "allowSync" : true,
-    "identifier" : "com.plexapp.plugins.library",
-    "Metadata" : [
+  "MediaContainer": {
+    "Metadata": [
       {
-        "addedAt" : 1788019025,
-        "art" : "\/library\/metadata\/469\/art\/1788019025",
-        "audienceRating" : 6.7000000000000002,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-PG",
-        "Director" : [
+        "Director": [
           {
-            "tag" : "David Livingston"
+            "tag": "David Livingston"
           }
         ],
-        "duration" : 2573627,
-        "grandparentArt" : "\/library\/metadata\/469\/art\/1788019025",
-        "grandparentGuid" : "plex:\/\/show\/5d9c08041cae62001f748e14",
-        "grandparentKey" : "\/library\/metadata\/469",
-        "grandparentRatingKey" : "469",
-        "grandparentSlug" : "star-trek-enterprise",
-        "grandparentTheme" : "\/library\/metadata\/469\/theme\/1788019025",
-        "grandparentThumb" : "\/library\/metadata\/469\/thumb\/1788019025",
-        "grandparentTitle" : "Star Trek: Enterprise",
-        "guid" : "plex:\/\/episode\/5d9c0cfd3c3f87001f37ba30",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "The Crossing",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/469\/thumb\/1788019025"
+            "alt": "The Crossing",
+            "type": "coverPoster",
+            "url": "/library/metadata/469/thumb/1788019025"
           },
           {
-            "alt" : "The Crossing",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/1142\/thumb\/1788774897"
+            "alt": "The Crossing",
+            "type": "snapshot",
+            "url": "/library/metadata/1142/thumb/1788774897"
           },
           {
-            "alt" : "The Crossing",
-            "type" : "background",
-            "url" : "\/library\/metadata\/469\/art\/1788019025"
+            "alt": "The Crossing",
+            "type": "background",
+            "url": "/library/metadata/469/art/1788019025"
           },
           {
-            "alt" : "The Crossing",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/469\/clearLogo\/1788019025"
+            "alt": "The Crossing",
+            "type": "clearLogo",
+            "url": "/library/metadata/469/clearLogo/1788019025"
           },
           {
-            "alt" : "The Crossing",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/469\/squareArt\/1788019025"
+            "alt": "The Crossing",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/469/squareArt/1788019025"
           }
         ],
-        "includedAt" : 1798162498,
-        "index" : 18,
-        "key" : "\/library\/metadata\/1142",
-        "lastViewedAt" : 1798162498,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "audioProfile" : "ma",
-            "bitrate" : 4767,
-            "container" : "mkv",
-            "duration" : 2573627,
-            "hasVoiceActivity" : false,
-            "height" : 1080,
-            "id" : 3491,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "ma",
-                "container" : "mkv",
-                "duration" : 2573627,
-                "file" : "\/media\/TV Shows\/Star Trek - Enterprise\/Season 2\/Star Trek - Enterprise - S02E18 - The Crossing.mkv",
-                "id" : 3491,
-                "key" : "\/library\/parts\/3491\/1788676912\/file.mkv",
-                "size" : 1533410819,
-                "videoProfile" : "main"
+                "audioProfile": "ma",
+                "container": "mkv",
+                "duration": 2573627,
+                "file": "/media/TV Shows/Star Trek - Enterprise/Season 2/Star Trek - Enterprise - S02E18 - The Crossing.mkv",
+                "id": 3491,
+                "key": "/library/parts/3491/1788676912/file.mkv",
+                "size": 1533410819,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "1080",
-            "width" : 1920
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "audioProfile": "ma",
+            "bitrate": 4767,
+            "container": "mkv",
+            "duration": 2573627,
+            "hasVoiceActivity": false,
+            "height": 1080,
+            "id": 3491,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "1080",
+            "width": 1920
           }
         ],
-        "originallyAvailableAt" : "2003-04-02",
-        "parentGuid" : "plex:\/\/season\/602e5be367f4c8002ce28d31",
-        "parentIndex" : 2,
-        "parentKey" : "\/library\/metadata\/1124",
-        "parentRatingKey" : "1124",
-        "parentThumb" : "\/library\/metadata\/1124\/thumb\/1788018488",
-        "parentTitle" : "Season 2",
-        "ratingKey" : "1142",
-        "Role" : [
+        "Role": [
           {
-            "tag" : "Scott Bakula"
+            "tag": "Scott Bakula"
           },
           {
-            "tag" : "Jolene Blalock"
+            "tag": "Jolene Blalock"
           },
           {
-            "tag" : "Connor Trinneer"
+            "tag": "Connor Trinneer"
           }
         ],
-        "studio" : "Paramount Television",
-        "summary" : "Noncorporeal aliens possess the bodies of the Enterprise crew.",
-        "thumb" : "\/library\/metadata\/1142\/thumb\/1788774897",
-        "title" : "The Crossing",
-        "titleSort" : "Crossing",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "122544",
-          "bottomRight" : "385a9a",
-          "topLeft" : "192c53",
-          "topRight" : "0b2440"
+        "UltraBlurColors": {
+          "bottomLeft": "122544",
+          "bottomRight": "385a9a",
+          "topLeft": "192c53",
+          "topRight": "0b2440"
         },
-        "updatedAt" : 1788774897,
-        "viewOffset" : 1082000,
-        "Writer" : [
+        "Writer": [
           {
-            "tag" : "Brannon Braga"
+            "tag": "Brannon Braga"
           },
           {
-            "tag" : "Rick Berman"
+            "tag": "Rick Berman"
           }
         ],
-        "year" : 2003
+        "addedAt": 1788019025,
+        "art": "/library/metadata/469/art/1788019025",
+        "audienceRating": 6.7,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-PG",
+        "duration": 2573627,
+        "grandparentArt": "/library/metadata/469/art/1788019025",
+        "grandparentGuid": "plex://show/5d9c08041cae62001f748e14",
+        "grandparentKey": "/library/metadata/469",
+        "grandparentRatingKey": "469",
+        "grandparentSlug": "star-trek-enterprise",
+        "grandparentTheme": "/library/metadata/469/theme/1788019025",
+        "grandparentThumb": "/library/metadata/469/thumb/1788019025",
+        "grandparentTitle": "Star Trek: Enterprise",
+        "guid": "plex://episode/5d9c0cfd3c3f87001f37ba30",
+        "includedAt": 1798162498,
+        "index": 18,
+        "key": "/library/metadata/1142",
+        "lastViewedAt": 1798162498,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2003-04-02",
+        "parentGuid": "plex://season/602e5be367f4c8002ce28d31",
+        "parentIndex": 2,
+        "parentKey": "/library/metadata/1124",
+        "parentRatingKey": "1124",
+        "parentThumb": "/library/metadata/1124/thumb/1788018488",
+        "parentTitle": "Season 2",
+        "ratingKey": "1142",
+        "studio": "Paramount Television",
+        "summary": "Noncorporeal aliens possess the bodies of the Enterprise crew.",
+        "thumb": "/library/metadata/1142/thumb/1788774897",
+        "title": "The Crossing",
+        "titleSort": "Crossing",
+        "type": "episode",
+        "updatedAt": 1788774897,
+        "viewOffset": 1082000,
+        "year": 2003
       },
       {
-        "addedAt" : 1789908711,
-        "art" : "\/library\/metadata\/4046\/art\/1789908711",
-        "audienceRating" : 8,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-MA",
-        "Director" : [
+        "Director": [
           {
-            "tag" : "Hea Young Jung"
+            "tag": "Hea Young Jung"
           }
         ],
-        "duration" : 1352340,
-        "grandparentArt" : "\/library\/metadata\/4046\/art\/1789908711",
-        "grandparentGuid" : "plex:\/\/show\/5d9c087408fddd001f29bad6",
-        "grandparentKey" : "\/library\/metadata\/4046",
-        "grandparentRatingKey" : "4046",
-        "grandparentSlug" : "the-boondocks",
-        "grandparentTheme" : "\/library\/metadata\/4046\/theme\/1789908711",
-        "grandparentThumb" : "\/library\/metadata\/4046\/thumb\/1789908711",
-        "grandparentTitle" : "The Boondocks",
-        "guid" : "plex:\/\/episode\/5d9c13d0e98e47001eb94708",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Pretty Boy Flizzy",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/4046\/thumb\/1789908711"
+            "alt": "Pretty Boy Flizzy",
+            "type": "coverPoster",
+            "url": "/library/metadata/4046/thumb/1789908711"
           },
           {
-            "alt" : "Pretty Boy Flizzy",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/15722\/thumb\/1791070864"
+            "alt": "Pretty Boy Flizzy",
+            "type": "snapshot",
+            "url": "/library/metadata/15722/thumb/1791070864"
           },
           {
-            "alt" : "Pretty Boy Flizzy",
-            "type" : "background",
-            "url" : "\/library\/metadata\/4046\/art\/1789908711"
+            "alt": "Pretty Boy Flizzy",
+            "type": "background",
+            "url": "/library/metadata/4046/art/1789908711"
           },
           {
-            "alt" : "Pretty Boy Flizzy",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/4046\/clearLogo\/1789908711"
+            "alt": "Pretty Boy Flizzy",
+            "type": "clearLogo",
+            "url": "/library/metadata/4046/clearLogo/1789908711"
           },
           {
-            "alt" : "Pretty Boy Flizzy",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/4046\/squareArt\/1789908711"
+            "alt": "Pretty Boy Flizzy",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/4046/squareArt/1789908711"
           }
         ],
-        "includedAt" : 1797958394,
-        "index" : 1,
-        "key" : "\/library\/metadata\/15722",
-        "lastViewedAt" : 1797958394,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "bitrate" : 1314,
-            "container" : "mkv",
-            "duration" : 1352340,
-            "hasVoiceActivity" : false,
-            "height" : 1080,
-            "id" : 19476,
-            "Part" : [
+            "Part": [
               {
-                "container" : "mkv",
-                "duration" : 1352340,
-                "file" : "\/media\/TV Shows\/The Boondocks\/Season 4\/The Boondocks - S04E01 - Pretty Boy Flizzy.mkv",
-                "hasThumbnail" : "1",
-                "id" : 19476,
-                "key" : "\/library\/parts\/19476\/1795110725\/file.mkv",
-                "size" : 222870109,
-                "videoProfile" : "main 10"
+                "container": "mkv",
+                "duration": 1352340,
+                "file": "/media/TV Shows/The Boondocks/Season 4/The Boondocks - S04E01 - Pretty Boy Flizzy.mkv",
+                "hasThumbnail": "1",
+                "id": 19476,
+                "key": "/library/parts/19476/1795110725/file.mkv",
+                "size": 222870109,
+                "videoProfile": "main 10"
               }
             ],
-            "videoCodec" : "hevc",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main 10",
-            "videoResolution" : "1080",
-            "width" : 1920
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "bitrate": 1314,
+            "container": "mkv",
+            "duration": 1352340,
+            "hasVoiceActivity": false,
+            "height": 1080,
+            "id": 19476,
+            "videoCodec": "hevc",
+            "videoFrameRate": "24p",
+            "videoProfile": "main 10",
+            "videoResolution": "1080",
+            "width": 1920
           }
         ],
-        "originallyAvailableAt" : "2014-04-21",
-        "parentGuid" : "plex:\/\/season\/602e69bf2d6795002c5648db",
-        "parentIndex" : 4,
-        "parentKey" : "\/library\/metadata\/13174",
-        "parentRatingKey" : "13174",
-        "parentThumb" : "\/library\/metadata\/13174\/thumb\/1789519935",
-        "parentTitle" : "Season 4",
-        "ratingKey" : "15722",
-        "Role" : [
+        "Role": [
           {
-            "tag" : "Regina King"
+            "tag": "Regina King"
           },
           {
-            "tag" : "John Witherspoon"
+            "tag": "John Witherspoon"
           },
           {
-            "tag" : "Cedric Yarbrough"
+            "tag": "Cedric Yarbrough"
           }
         ],
-        "studio" : "Sony Pictures Television",
-        "summary" : "Tom Dubois and his wife are having marital issues surrounding how he's not enough of a man in his wife's eyes. Meanwhile a rapper by the name of \"Pretty Boy Flizzy\" gets in trouble with the law after he robs a liquor store. Flizzy and Tom get together to try and patch up the relationship problems after he realizes what a hit with the ladies, Flizzy is.",
-        "thumb" : "\/library\/metadata\/15722\/thumb\/1791070864",
-        "title" : "Pretty Boy Flizzy",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "7d232a",
-          "bottomRight" : "a4202e",
-          "topLeft" : "4c1c21",
-          "topRight" : "140305"
+        "UltraBlurColors": {
+          "bottomLeft": "7d232a",
+          "bottomRight": "a4202e",
+          "topLeft": "4c1c21",
+          "topRight": "140305"
         },
-        "updatedAt" : 1791070864,
-        "viewOffset" : 1221000,
-        "Writer" : [
+        "Writer": [
           {
-            "tag" : "Aaron McGruder"
+            "tag": "Aaron McGruder"
           }
         ],
-        "year" : 2014
+        "addedAt": 1789908711,
+        "art": "/library/metadata/4046/art/1789908711",
+        "audienceRating": 8,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-MA",
+        "duration": 1352340,
+        "grandparentArt": "/library/metadata/4046/art/1789908711",
+        "grandparentGuid": "plex://show/5d9c087408fddd001f29bad6",
+        "grandparentKey": "/library/metadata/4046",
+        "grandparentRatingKey": "4046",
+        "grandparentSlug": "the-boondocks",
+        "grandparentTheme": "/library/metadata/4046/theme/1789908711",
+        "grandparentThumb": "/library/metadata/4046/thumb/1789908711",
+        "grandparentTitle": "The Boondocks",
+        "guid": "plex://episode/5d9c13d0e98e47001eb94708",
+        "includedAt": 1797958394,
+        "index": 1,
+        "key": "/library/metadata/15722",
+        "lastViewedAt": 1797958394,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "originallyAvailableAt": "2014-04-21",
+        "parentGuid": "plex://season/602e69bf2d6795002c5648db",
+        "parentIndex": 4,
+        "parentKey": "/library/metadata/13174",
+        "parentRatingKey": "13174",
+        "parentThumb": "/library/metadata/13174/thumb/1789519935",
+        "parentTitle": "Season 4",
+        "ratingKey": "15722",
+        "studio": "Sony Pictures Television",
+        "summary": "Tom Dubois and his wife are having marital issues surrounding how he's not enough of a man in his wife's eyes. Meanwhile a rapper by the name of \"Pretty Boy Flizzy\" gets in trouble with the law after he robs a liquor store. Flizzy and Tom get together to try and patch up the relationship problems after he realizes what a hit with the ladies, Flizzy is.",
+        "thumb": "/library/metadata/15722/thumb/1791070864",
+        "title": "Pretty Boy Flizzy",
+        "type": "episode",
+        "updatedAt": 1791070864,
+        "viewOffset": 1221000,
+        "year": 2014
       },
       {
-        "addedAt" : 1797652001,
-        "art" : "\/library\/metadata\/20126\/art\/1797652001",
-        "audienceRating" : 7.4000000000000004,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-PG",
-        "duration" : 1356607,
-        "grandparentArt" : "\/library\/metadata\/20126\/art\/1797652001",
-        "grandparentGuid" : "plex:\/\/show\/5d9c08097b5c2e001e652b09",
-        "grandparentKey" : "\/library\/metadata\/20126",
-        "grandparentRatingKey" : "20126",
-        "grandparentSlug" : "star-wars-the-clone-wars",
-        "grandparentTheme" : "\/library\/metadata\/20126\/theme\/1797652001",
-        "grandparentThumb" : "\/library\/metadata\/20126\/thumb\/1797652001",
-        "grandparentTitle" : "Star Wars: The Clone Wars",
-        "guid" : "plex:\/\/episode\/5d9c0d67e264b7001fc6fb98",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Gungan Attack",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/20126\/thumb\/1797652001"
+            "alt": "Gungan Attack",
+            "type": "coverPoster",
+            "url": "/library/metadata/20126/thumb/1797652001"
           },
           {
-            "alt" : "Gungan Attack",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/20202\/thumb\/1797678498"
+            "alt": "Gungan Attack",
+            "type": "snapshot",
+            "url": "/library/metadata/20202/thumb/1797678498"
           },
           {
-            "alt" : "Gungan Attack",
-            "type" : "background",
-            "url" : "\/library\/metadata\/20126\/art\/1797652001"
+            "alt": "Gungan Attack",
+            "type": "background",
+            "url": "/library/metadata/20126/art/1797652001"
           },
           {
-            "alt" : "Gungan Attack",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/20126\/clearLogo\/1797652001"
+            "alt": "Gungan Attack",
+            "type": "clearLogo",
+            "url": "/library/metadata/20126/clearLogo/1797652001"
           },
           {
-            "alt" : "Gungan Attack",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/20126\/squareArt\/1797652001"
+            "alt": "Gungan Attack",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/20126/squareArt/1797652001"
           }
         ],
-        "includedAt" : 1797743838,
-        "index" : 2,
-        "key" : "\/library\/metadata\/20202",
-        "lastViewedAt" : 1797743838,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "dca-ma",
-            "audioProfile" : "ma",
-            "bitrate" : 22185,
-            "container" : "mkv",
-            "duration" : 1356607,
-            "hasVoiceActivity" : false,
-            "height" : 1080,
-            "id" : 26521,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "ma",
-                "container" : "mkv",
-                "duration" : 1356607,
-                "file" : "\/media\/TV Shows\/Star Wars - The Clone Wars\/Season 4\/Star Wars - The Clone Wars - S04E02 - Gungan Attack (2).mkv",
-                "id" : 26521,
-                "indexes" : "sd",
-                "key" : "\/library\/parts\/26521\/1797651985\/file.mkv",
-                "size" : 3762791138,
-                "videoProfile" : "high"
+                "audioProfile": "ma",
+                "container": "mkv",
+                "duration": 1356607,
+                "file": "/media/TV Shows/Star Wars - The Clone Wars/Season 4/Star Wars - The Clone Wars - S04E02 - Gungan Attack (2).mkv",
+                "id": 26521,
+                "indexes": "sd",
+                "key": "/library/parts/26521/1797651985/file.mkv",
+                "size": 3762791138,
+                "videoProfile": "high"
               }
             ],
-            "videoCodec" : "h264",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "high",
-            "videoResolution" : "1080",
-            "width" : 1920
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "dca-ma",
+            "audioProfile": "ma",
+            "bitrate": 22185,
+            "container": "mkv",
+            "duration": 1356607,
+            "hasVoiceActivity": false,
+            "height": 1080,
+            "id": 26521,
+            "videoCodec": "h264",
+            "videoFrameRate": "24p",
+            "videoProfile": "high",
+            "videoResolution": "1080",
+            "width": 1920
           }
         ],
-        "originallyAvailableAt" : "2011-09-16",
-        "parentGuid" : "plex:\/\/season\/602e5cb667f4c8002ce2acd5",
-        "parentIndex" : 4,
-        "parentKey" : "\/library\/metadata\/20196",
-        "parentRatingKey" : "20196",
-        "parentThumb" : "\/library\/metadata\/20196\/thumb\/1797651647",
-        "parentTitle" : "Season 4",
-        "ratingKey" : "20202",
-        "studio" : "Lucasfilm Animation",
-        "summary" : "Anakin Skywalker and the rest of his Jedi team have been overrun by the Separatist surprise attacks led by Riff Tamson while Prince Lee-Char and Ahsoka must evade capture on their own. Unable to summon more Republic aid, Yoda calls upon the help of the powerful and amphibious Gungan Grand Army, but whether they will be enough to stop the Separatist siege is uncertain. An incensed Tamson doubles his efforts in tracking down Prince Lee-Char, unleashing the reinforcements given to him by Count Dooku in an assault that churns the oceans.",
-        "thumb" : "\/library\/metadata\/20202\/thumb\/1797678498",
-        "title" : "Gungan Attack",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "1a286a",
-          "bottomRight" : "1c5da9",
-          "topLeft" : "05081f",
-          "topRight" : "1b316a"
+        "UltraBlurColors": {
+          "bottomLeft": "1a286a",
+          "bottomRight": "1c5da9",
+          "topLeft": "05081f",
+          "topRight": "1b316a"
         },
-        "updatedAt" : 1797678498,
-        "viewOffset" : 568270,
-        "year" : 2011
+        "addedAt": 1797652001,
+        "art": "/library/metadata/20126/art/1797652001",
+        "audienceRating": 7.4,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-PG",
+        "duration": 1356607,
+        "grandparentArt": "/library/metadata/20126/art/1797652001",
+        "grandparentGuid": "plex://show/5d9c08097b5c2e001e652b09",
+        "grandparentKey": "/library/metadata/20126",
+        "grandparentRatingKey": "20126",
+        "grandparentSlug": "star-wars-the-clone-wars",
+        "grandparentTheme": "/library/metadata/20126/theme/1797652001",
+        "grandparentThumb": "/library/metadata/20126/thumb/1797652001",
+        "grandparentTitle": "Star Wars: The Clone Wars",
+        "guid": "plex://episode/5d9c0d67e264b7001fc6fb98",
+        "includedAt": 1797743838,
+        "index": 2,
+        "key": "/library/metadata/20202",
+        "lastViewedAt": 1797743838,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2011-09-16",
+        "parentGuid": "plex://season/602e5cb667f4c8002ce2acd5",
+        "parentIndex": 4,
+        "parentKey": "/library/metadata/20196",
+        "parentRatingKey": "20196",
+        "parentThumb": "/library/metadata/20196/thumb/1797651647",
+        "parentTitle": "Season 4",
+        "ratingKey": "20202",
+        "studio": "Lucasfilm Animation",
+        "summary": "Anakin Skywalker and the rest of his Jedi team have been overrun by the Separatist surprise attacks led by Riff Tamson while Prince Lee-Char and Ahsoka must evade capture on their own. Unable to summon more Republic aid, Yoda calls upon the help of the powerful and amphibious Gungan Grand Army, but whether they will be enough to stop the Separatist siege is uncertain. An incensed Tamson doubles his efforts in tracking down Prince Lee-Char, unleashing the reinforcements given to him by Count Dooku in an assault that churns the oceans.",
+        "thumb": "/library/metadata/20202/thumb/1797678498",
+        "title": "Gungan Attack",
+        "type": "episode",
+        "updatedAt": 1797678498,
+        "viewOffset": 568270,
+        "year": 2011
       },
       {
-        "addedAt" : 1797646498,
-        "art" : "\/library\/metadata\/20117\/art\/1797678474",
-        "chapterSource" : "media",
-        "contentRating" : "PG",
-        "duration" : 5910076,
-        "guid" : "plex:\/\/movie\/5d776838880197001ec9401d",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Star Wars: The Clone Wars",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/20117\/thumb\/1797678474"
+            "alt": "Star Wars: The Clone Wars",
+            "type": "coverPoster",
+            "url": "/library/metadata/20117/thumb/1797678474"
           },
           {
-            "alt" : "Star Wars: The Clone Wars",
-            "type" : "background",
-            "url" : "\/library\/metadata\/20117\/art\/1797678474"
+            "alt": "Star Wars: The Clone Wars",
+            "type": "background",
+            "url": "/library/metadata/20117/art/1797678474"
           }
         ],
-        "includedAt" : 1797653859,
-        "key" : "\/library\/metadata\/20117",
-        "lastViewedAt" : 1797653859,
-        "librarySectionID" : 1,
-        "librarySectionKey" : "\/library\/sections\/1",
-        "librarySectionTitle" : "Movies",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "truehd",
-            "bitrate" : 21349,
-            "container" : "mkv",
-            "duration" : 5910076,
-            "hasVoiceActivity" : false,
-            "height" : 1080,
-            "id" : 26439,
-            "Part" : [
+            "Part": [
               {
-                "container" : "mkv",
-                "duration" : 5910076,
-                "file" : "\/media\/Movies\/Star Wars - The Clone Wars (2008)\/Star Wars - The Clone Wars (2008).mkv",
-                "id" : 26439,
-                "key" : "\/library\/parts\/26439\/1616842439\/file.mkv",
-                "size" : 15827535902,
-                "videoProfile" : "advanced"
+                "container": "mkv",
+                "duration": 5910076,
+                "file": "/media/Movies/Star Wars - The Clone Wars (2008)/Star Wars - The Clone Wars (2008).mkv",
+                "id": 26439,
+                "key": "/library/parts/26439/1616842439/file.mkv",
+                "size": 15827535902,
+                "videoProfile": "advanced"
               }
             ],
-            "videoCodec" : "vc1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "advanced",
-            "videoResolution" : "1080",
-            "width" : 1920
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "truehd",
+            "bitrate": 21349,
+            "container": "mkv",
+            "duration": 5910076,
+            "hasVoiceActivity": false,
+            "height": 1080,
+            "id": 26439,
+            "videoCodec": "vc1",
+            "videoFrameRate": "24p",
+            "videoProfile": "advanced",
+            "videoResolution": "1080",
+            "width": 1920
           }
         ],
-        "originallyAvailableAt" : "2008-08-14",
-        "primaryExtraKey" : "\/library\/metadata\/20118",
-        "ratingKey" : "20117",
-        "studio" : "Lucasfilm Ltd.",
-        "summary" : "As the Clone Wars sweep the galaxy, Anakin Skywalker and his new Padawan, Ahsoka Tano, embark on a mission to rescue the kidnapped son of Jabba the Hutt. However, the renegade Count Dooku is determined to ensure that they fail.",
-        "thumb" : "\/library\/metadata\/20117\/thumb\/1797678474",
-        "title" : "Star Wars: The Clone Wars",
-        "type" : "movie",
-        "UltraBlurColors" : {
-          "bottomLeft" : "3c142d",
-          "bottomRight" : "180315",
-          "topLeft" : "2d0d25",
-          "topRight" : "130313"
+        "UltraBlurColors": {
+          "bottomLeft": "3c142d",
+          "bottomRight": "180315",
+          "topLeft": "2d0d25",
+          "topRight": "130313"
         },
-        "updatedAt" : 1797678474,
-        "viewOffset" : 195852,
-        "year" : 2008
+        "addedAt": 1797646498,
+        "art": "/library/metadata/20117/art/1797678474",
+        "chapterSource": "media",
+        "contentRating": "PG",
+        "duration": 5910076,
+        "guid": "plex://movie/5d776838880197001ec9401d",
+        "includedAt": 1797653859,
+        "key": "/library/metadata/20117",
+        "lastViewedAt": 1797653859,
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "librarySectionTitle": "Movies",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2008-08-14",
+        "primaryExtraKey": "/library/metadata/20118",
+        "ratingKey": "20117",
+        "studio": "Lucasfilm Ltd.",
+        "summary": "As the Clone Wars sweep the galaxy, Anakin Skywalker and his new Padawan, Ahsoka Tano, embark on a mission to rescue the kidnapped son of Jabba the Hutt. However, the renegade Count Dooku is determined to ensure that they fail.",
+        "thumb": "/library/metadata/20117/thumb/1797678474",
+        "title": "Star Wars: The Clone Wars",
+        "type": "movie",
+        "updatedAt": 1797678474,
+        "viewOffset": 195852,
+        "year": 2008
       },
       {
-        "addedAt" : 1797583838,
-        "contentRating" : "PG",
-        "duration" : 7171292,
-        "guid" : "plex:\/\/movie\/621209778b8e4dbd9345e531",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Ray Gunn",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/20082\/thumb\/1797598817"
+            "alt": "Ray Gunn",
+            "type": "coverPoster",
+            "url": "/library/metadata/20082/thumb/1797598817"
           }
         ],
-        "includedAt" : 1797647702,
-        "key" : "\/library\/metadata\/20082",
-        "lastViewedAt" : 1797647702,
-        "librarySectionID" : 1,
-        "librarySectionKey" : "\/library\/sections\/1",
-        "librarySectionTitle" : "Movies",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 2.3500000000000001,
-            "audioChannels" : 6,
-            "audioCodec" : "aac",
-            "audioProfile" : "lc",
-            "bitrate" : 3217,
-            "container" : "mkv",
-            "duration" : 7171292,
-            "hasVoiceActivity" : false,
-            "height" : 1594,
-            "id" : 26594,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "lc",
-                "container" : "mkv",
-                "duration" : 7171292,
-                "file" : "\/media\/Movies\/Ray Gunn (2026)\/Ray Gunn (2026).mkv",
-                "id" : 26594,
-                "key" : "\/library\/parts\/26594\/1797724200\/file.mkv",
-                "size" : 2883375978,
-                "videoProfile" : "main 10"
+                "audioProfile": "lc",
+                "container": "mkv",
+                "duration": 7171292,
+                "file": "/media/Movies/Ray Gunn (2026)/Ray Gunn (2026).mkv",
+                "id": 26594,
+                "key": "/library/parts/26594/1797724200/file.mkv",
+                "size": 2883375978,
+                "videoProfile": "main 10"
               }
             ],
-            "videoCodec" : "hevc",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main 10",
-            "videoResolution" : "4k",
-            "width" : 3840
+            "aspectRatio": 2.35,
+            "audioChannels": 6,
+            "audioCodec": "aac",
+            "audioProfile": "lc",
+            "bitrate": 3217,
+            "container": "mkv",
+            "duration": 7171292,
+            "hasVoiceActivity": false,
+            "height": 1594,
+            "id": 26594,
+            "videoCodec": "hevc",
+            "videoFrameRate": "24p",
+            "videoProfile": "main 10",
+            "videoResolution": "4k",
+            "width": 3840
           }
         ],
-        "originallyAvailableAt" : "2026-12-03",
-        "primaryExtraKey" : "\/library\/metadata\/20083",
-        "ratingKey" : "20082",
-        "studio" : "Skydance Animation",
-        "summary" : "The film is a passion project of Bird's that he's being trying to make for nearly 30 years. Originally created alongside Matthew Robbins, it's reportedly the story of the last human private detective, Raymund Gunn, in a future world full of both humans and aliens.",
-        "thumb" : "\/library\/metadata\/20082\/thumb\/1797598817",
-        "title" : "Ray Gunn",
-        "type" : "movie",
-        "UltraBlurColors" : {
-          "bottomLeft" : "5c2209",
-          "bottomRight" : "963f25",
-          "topLeft" : "501a0d",
-          "topRight" : "461c0b"
+        "UltraBlurColors": {
+          "bottomLeft": "5c2209",
+          "bottomRight": "963f25",
+          "topLeft": "501a0d",
+          "topRight": "461c0b"
         },
-        "updatedAt" : 1797598817,
-        "viewOffset" : 138348,
-        "year" : 2026
+        "addedAt": 1797583838,
+        "contentRating": "PG",
+        "duration": 7171292,
+        "guid": "plex://movie/621209778b8e4dbd9345e531",
+        "includedAt": 1797647702,
+        "key": "/library/metadata/20082",
+        "lastViewedAt": 1797647702,
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "librarySectionTitle": "Movies",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2026-12-03",
+        "primaryExtraKey": "/library/metadata/20083",
+        "ratingKey": "20082",
+        "studio": "Skydance Animation",
+        "summary": "The film is a passion project of Bird's that he's being trying to make for nearly 30 years. Originally created alongside Matthew Robbins, it's reportedly the story of the last human private detective, Raymund Gunn, in a future world full of both humans and aliens.",
+        "thumb": "/library/metadata/20082/thumb/1797598817",
+        "title": "Ray Gunn",
+        "type": "movie",
+        "updatedAt": 1797598817,
+        "viewOffset": 138348,
+        "year": 2026
       },
       {
-        "addedAt" : 1788150292,
-        "art" : "\/library\/metadata\/1823\/art\/1795789151",
-        "audienceRating" : 8.6999999999999993,
-        "audienceRatingImage" : "rottentomatoes:\/\/image.rating.upright",
-        "contentRating" : "PG-13",
-        "contentRatingAge" : 11,
-        "Country" : [
+        "Country": [
           {
-            "tag" : "United Kingdom"
+            "tag": "United Kingdom"
           },
           {
-            "tag" : "United States of America"
+            "tag": "United States of America"
           }
         ],
-        "Director" : [
+        "Director": [
           {
-            "tag" : "Christopher Nolan"
+            "tag": "Christopher Nolan"
           }
         ],
-        "duration" : 10144224,
-        "Genre" : [
+        "Genre": [
           {
-            "tag" : "Science Fiction"
+            "tag": "Science Fiction"
           },
           {
-            "tag" : "Adventure"
+            "tag": "Adventure"
           }
         ],
-        "guid" : "plex:\/\/movie\/5d7769cefb0d55001f530acd",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Interstellar",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/1823\/thumb\/1795789151"
+            "alt": "Interstellar",
+            "type": "coverPoster",
+            "url": "/library/metadata/1823/thumb/1795789151"
           },
           {
-            "alt" : "Interstellar",
-            "type" : "background",
-            "url" : "\/library\/metadata\/1823\/art\/1795789151"
+            "alt": "Interstellar",
+            "type": "background",
+            "url": "/library/metadata/1823/art/1795789151"
           },
           {
-            "alt" : "Interstellar",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/1823\/clearLogo\/1795789151"
+            "alt": "Interstellar",
+            "type": "clearLogo",
+            "url": "/library/metadata/1823/clearLogo/1795789151"
           },
           {
-            "alt" : "Interstellar",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/1823\/squareArt\/1795789151"
+            "alt": "Interstellar",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/1823/squareArt/1795789151"
           }
         ],
-        "includedAt" : 1796427743,
-        "key" : "\/library\/metadata\/1823",
-        "lastViewedAt" : 1796427743,
-        "librarySectionID" : 1,
-        "librarySectionKey" : "\/library\/sections\/1",
-        "librarySectionTitle" : "Movies",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "audioProfile" : "ma",
-            "bitrate" : 7207,
-            "container" : "mkv",
-            "duration" : 10144224,
-            "hasVoiceActivity" : true,
-            "height" : 2160,
-            "id" : 2347,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "ma",
-                "container" : "mkv",
-                "duration" : 10144224,
-                "file" : "\/media\/Movies\/Interstellar (2014)\/Interstellar (2014).mkv",
-                "id" : 2347,
-                "key" : "\/library\/parts\/2347\/1788393746\/file.mkv",
-                "size" : 9144055230,
-                "videoProfile" : "main"
+                "audioProfile": "ma",
+                "container": "mkv",
+                "duration": 10144224,
+                "file": "/media/Movies/Interstellar (2014)/Interstellar (2014).mkv",
+                "id": 2347,
+                "key": "/library/parts/2347/1788393746/file.mkv",
+                "size": 9144055230,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "4k",
-            "width" : 3840
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "audioProfile": "ma",
+            "bitrate": 7207,
+            "container": "mkv",
+            "duration": 10144224,
+            "hasVoiceActivity": true,
+            "height": 2160,
+            "id": 2347,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "4k",
+            "width": 3840
           }
         ],
-        "originallyAvailableAt" : "2014-11-05",
-        "primaryExtraKey" : "\/library\/metadata\/1824",
-        "rating" : 7.2999999999999998,
-        "ratingImage" : "rottentomatoes:\/\/image.rating.ripe",
-        "ratingKey" : "1823",
-        "Role" : [
+        "Role": [
           {
-            "tag" : "Matthew McConaughey"
+            "tag": "Matthew McConaughey"
           },
           {
-            "tag" : "Anne Hathaway"
+            "tag": "Anne Hathaway"
           },
           {
-            "tag" : "Michael Caine"
+            "tag": "Michael Caine"
           }
         ],
-        "slug" : "interstellar-2014",
-        "studio" : "Legendary Pictures",
-        "summary" : "In a dystopian future where Earth has become near-uninhabitable, a team of astronauts embark on a mission to find a new home for humanity.",
-        "tagline" : "Mankind was born on Earth. It was never meant to die here.",
-        "thumb" : "\/library\/metadata\/1823\/thumb\/1795789151",
-        "title" : "Interstellar",
-        "type" : "movie",
-        "UltraBlurColors" : {
-          "bottomLeft" : "2d6484",
-          "bottomRight" : "295e78",
-          "topLeft" : "12323f",
-          "topRight" : "03030f"
+        "UltraBlurColors": {
+          "bottomLeft": "2d6484",
+          "bottomRight": "295e78",
+          "topLeft": "12323f",
+          "topRight": "03030f"
         },
-        "updatedAt" : 1795789151,
-        "viewOffset" : 4502000,
-        "Writer" : [
+        "Writer": [
           {
-            "tag" : "Jonathan Nolan"
+            "tag": "Jonathan Nolan"
           },
           {
-            "tag" : "Christopher Nolan"
+            "tag": "Christopher Nolan"
           }
         ],
-        "year" : 2014
+        "addedAt": 1788150292,
+        "art": "/library/metadata/1823/art/1795789151",
+        "audienceRating": 8.7,
+        "audienceRatingImage": "rottentomatoes://image.rating.upright",
+        "contentRating": "PG-13",
+        "contentRatingAge": 11,
+        "duration": 10144224,
+        "guid": "plex://movie/5d7769cefb0d55001f530acd",
+        "includedAt": 1796427743,
+        "key": "/library/metadata/1823",
+        "lastViewedAt": 1796427743,
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "librarySectionTitle": "Movies",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2014-11-05",
+        "primaryExtraKey": "/library/metadata/1824",
+        "rating": 7.3,
+        "ratingImage": "rottentomatoes://image.rating.ripe",
+        "ratingKey": "1823",
+        "slug": "interstellar-2014",
+        "studio": "Legendary Pictures",
+        "summary": "In a dystopian future where Earth has become near-uninhabitable, a team of astronauts embark on a mission to find a new home for humanity.",
+        "tagline": "Mankind was born on Earth. It was never meant to die here.",
+        "thumb": "/library/metadata/1823/thumb/1795789151",
+        "title": "Interstellar",
+        "type": "movie",
+        "updatedAt": 1795789151,
+        "viewOffset": 4502000,
+        "year": 2014
       },
       {
-        "addedAt" : 1789273693,
-        "art" : "\/library\/metadata\/6443\/art\/1797086943",
-        "audienceRating" : 7.0999999999999996,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-14",
-        "Director" : [
+        "Director": [
           {
-            "filter" : "director=53713",
-            "id" : 53713,
-            "tag" : "Peter Sollett",
-            "tagKey" : "5d776838961905001eb94d00",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/4\/people\/430cf3ec7ca38fe97e11b415d7f9f741.jpg"
+            "filter": "director=53713",
+            "id": 53713,
+            "tag": "Peter Sollett",
+            "tagKey": "5d776838961905001eb94d00",
+            "thumb": "https://metadata-static.plex.tv/4/people/430cf3ec7ca38fe97e11b415d7f9f741.jpg"
           }
         ],
-        "duration" : 2961788,
-        "grandparentArt" : "\/library\/metadata\/6443\/art\/1797086943",
-        "grandparentGuid" : "plex:\/\/show\/5d9c091de98e47001eb1b6a2",
-        "grandparentKey" : "\/library\/metadata\/6443",
-        "grandparentRatingKey" : "6443",
-        "grandparentSlug" : "evil",
-        "grandparentTheme" : "\/library\/metadata\/6443\/theme\/1797086943",
-        "grandparentThumb" : "\/library\/metadata\/6443\/thumb\/1797086943",
-        "grandparentTitle" : "Evil",
-        "guid" : "plex:\/\/episode\/62b9c454319db31b7a0b829f",
-        "Guid" : [
+        "Guid": [
           {
-            "id" : "imdb:\/\/tt21037478"
+            "id": "imdb://tt21037478"
           },
           {
-            "id" : "tmdb:\/\/3806723"
+            "id": "tmdb://3806723"
           },
           {
-            "id" : "tvdb:\/\/9201797"
+            "id": "tvdb://9201797"
           }
         ],
-        "Image" : [
+        "Image": [
           {
-            "alt" : "The Demon of the Road",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/6443\/thumb\/1797086943"
+            "alt": "The Demon of the Road",
+            "type": "coverPoster",
+            "url": "/library/metadata/6443/thumb/1797086943"
           },
           {
-            "alt" : "The Demon of the Road",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/11476\/thumb\/1789291893"
+            "alt": "The Demon of the Road",
+            "type": "snapshot",
+            "url": "/library/metadata/11476/thumb/1789291893"
           },
           {
-            "alt" : "The Demon of the Road",
-            "type" : "background",
-            "url" : "\/library\/metadata\/6443\/art\/1797086943"
+            "alt": "The Demon of the Road",
+            "type": "background",
+            "url": "/library/metadata/6443/art/1797086943"
           },
           {
-            "alt" : "The Demon of the Road",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/6443\/clearLogo\/1797086943"
+            "alt": "The Demon of the Road",
+            "type": "clearLogo",
+            "url": "/library/metadata/6443/clearLogo/1797086943"
           },
           {
-            "alt" : "The Demon of the Road",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/6443\/squareArt\/1797086943"
+            "alt": "The Demon of the Road",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/6443/squareArt/1797086943"
           }
         ],
-        "includedAt" : 1793304904,
-        "index" : 4,
-        "key" : "\/library\/metadata\/11476",
-        "lastViewedAt" : 1793304904,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "bitrate" : 3863,
-            "container" : "mkv",
-            "duration" : 2961788,
-            "hasVoiceActivity" : false,
-            "height" : 2160,
-            "id" : 15175,
-            "Part" : [
+            "Part": [
               {
-                "container" : "mkv",
-                "duration" : 2961788,
-                "file" : "\/media\/TV Shows\/Evil\/Season 3\/Evil - S03E04 - The Demon of the Road.mkv",
-                "id" : 15175,
-                "key" : "\/library\/parts\/15175\/1790455876\/file.mkv",
-                "size" : 1430267121,
-                "Stream" : [
+                "Stream": [
                   {
-                    "bitDepth" : 10,
-                    "bitrate" : 3863,
-                    "chromaLocation" : "topleft",
-                    "chromaSubsampling" : "4:2:0",
-                    "codec" : "av1",
-                    "codedHeight" : 2160,
-                    "codedWidth" : 3840,
-                    "colorPrimaries" : "bt2020",
-                    "colorRange" : "tv",
-                    "colorSpace" : "bt2020nc",
-                    "colorTrc" : "smpte2084",
-                    "default" : true,
-                    "displayTitle" : "4K HDR10",
-                    "extendedDisplayTitle" : "4K HDR10 (AV1)",
-                    "frameRate" : 23.975999999999999,
-                    "height" : 2160,
-                    "id" : 119886,
-                    "index" : 0,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "level" : 12,
-                    "profile" : "main",
-                    "refFrames" : 1,
-                    "scanType" : "progressive",
-                    "streamType" : 1,
-                    "width" : 3840
+                    "bitDepth": 10,
+                    "bitrate": 3863,
+                    "chromaLocation": "topleft",
+                    "chromaSubsampling": "4:2:0",
+                    "codec": "av1",
+                    "codedHeight": 2160,
+                    "codedWidth": 3840,
+                    "colorPrimaries": "bt2020",
+                    "colorRange": "tv",
+                    "colorSpace": "bt2020nc",
+                    "colorTrc": "smpte2084",
+                    "default": true,
+                    "displayTitle": "4K HDR10",
+                    "extendedDisplayTitle": "4K HDR10 (AV1)",
+                    "frameRate": 23.976,
+                    "height": 2160,
+                    "id": 119886,
+                    "index": 0,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "level": 12,
+                    "profile": "main",
+                    "refFrames": 1,
+                    "scanType": "progressive",
+                    "streamType": 1,
+                    "width": 3840
                   },
                   {
-                    "audioChannelLayout" : "5.1",
-                    "bitrate" : 640,
-                    "canNormalizeLoudness" : false,
-                    "channels" : 6,
-                    "codec" : "opus",
-                    "default" : true,
-                    "displayTitle" : "English (OPUS 5.1)",
-                    "extendedDisplayTitle" : "English (OPUS 5.1)",
-                    "id" : 119887,
-                    "index" : 1,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "original" : true,
-                    "samplingRate" : 48000,
-                    "selected" : true,
-                    "streamType" : 2
+                    "audioChannelLayout": "5.1",
+                    "bitrate": 640,
+                    "canNormalizeLoudness": false,
+                    "channels": 6,
+                    "codec": "opus",
+                    "default": true,
+                    "displayTitle": "English (OPUS 5.1)",
+                    "extendedDisplayTitle": "English (OPUS 5.1)",
+                    "id": 119887,
+                    "index": 1,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "original": true,
+                    "samplingRate": 48000,
+                    "selected": true,
+                    "streamType": 2
                   },
                   {
-                    "bitrate" : 0,
-                    "canAutoSync" : false,
-                    "codec" : "srt",
-                    "default" : true,
-                    "displayTitle" : "English",
-                    "extendedDisplayTitle" : "English (SRT)",
-                    "id" : 119888,
-                    "index" : 2,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "original" : true,
-                    "streamType" : 3
+                    "bitrate": 0,
+                    "canAutoSync": false,
+                    "codec": "srt",
+                    "default": true,
+                    "displayTitle": "English",
+                    "extendedDisplayTitle": "English (SRT)",
+                    "id": 119888,
+                    "index": 2,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "original": true,
+                    "streamType": 3
                   },
                   {
-                    "bitrate" : 0,
-                    "canAutoSync" : false,
-                    "codec" : "srt",
-                    "displayTitle" : "English SDH",
-                    "extendedDisplayTitle" : "SDH (English SRT)",
-                    "hearingImpaired" : true,
-                    "id" : 119889,
-                    "index" : 3,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "original" : true,
-                    "streamType" : 3,
-                    "title" : "SDH"
+                    "bitrate": 0,
+                    "canAutoSync": false,
+                    "codec": "srt",
+                    "displayTitle": "English SDH",
+                    "extendedDisplayTitle": "SDH (English SRT)",
+                    "hearingImpaired": true,
+                    "id": 119889,
+                    "index": 3,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "original": true,
+                    "streamType": 3,
+                    "title": "SDH"
                   },
                   {
-                    "bitrate" : 0,
-                    "canAutoSync" : false,
-                    "codec" : "srt",
-                    "displayTitle" : "English SDH",
-                    "extendedDisplayTitle" : "SDH (English SRT)",
-                    "hearingImpaired" : true,
-                    "id" : 119890,
-                    "index" : 4,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "original" : true,
-                    "streamType" : 3,
-                    "title" : "SDH"
+                    "bitrate": 0,
+                    "canAutoSync": false,
+                    "codec": "srt",
+                    "displayTitle": "English SDH",
+                    "extendedDisplayTitle": "SDH (English SRT)",
+                    "hearingImpaired": true,
+                    "id": 119890,
+                    "index": 4,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "original": true,
+                    "streamType": 3,
+                    "title": "SDH"
                   }
                 ],
-                "videoProfile" : "main"
+                "container": "mkv",
+                "duration": 2961788,
+                "file": "/media/TV Shows/Evil/Season 3/Evil - S03E04 - The Demon of the Road.mkv",
+                "id": 15175,
+                "key": "/library/parts/15175/1790455876/file.mkv",
+                "size": 1430267121,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "4k",
-            "width" : 3840
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "bitrate": 3863,
+            "container": "mkv",
+            "duration": 2961788,
+            "hasVoiceActivity": false,
+            "height": 2160,
+            "id": 15175,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "4k",
+            "width": 3840
           }
         ],
-        "originallyAvailableAt" : "2022-07-03",
-        "parentGuid" : "plex:\/\/season\/6245b4b7ab7780e3ef2e5114",
-        "parentIndex" : 3,
-        "parentKey" : "\/library\/metadata\/11472",
-        "parentRatingKey" : "11472",
-        "parentThumb" : "\/library\/metadata\/11472\/thumb\/1789273381",
-        "parentTitle" : "Season 3",
-        "Producer" : [
+        "Producer": [
           {
-            "filter" : "producer=74509",
-            "id" : 74509,
-            "tag" : "Fran Giblin",
-            "tagKey" : "5dce6af5a13a24001f413e3b"
+            "filter": "producer=74509",
+            "id": 74509,
+            "tag": "Fran Giblin",
+            "tagKey": "5dce6af5a13a24001f413e3b"
           },
           {
-            "filter" : "producer=84720",
-            "id" : 84720,
-            "tag" : "Louisa Hill",
-            "tagKey" : "5e8453eea45d0100443afe8b"
+            "filter": "producer=84720",
+            "id": 84720,
+            "tag": "Louisa Hill",
+            "tagKey": "5e8453eea45d0100443afe8b"
           }
         ],
-        "Rating" : [
+        "Rating": [
           {
-            "image" : "imdb:\/\/image.rating",
-            "type" : "audience",
-            "value" : 7.9000000000000004
+            "image": "imdb://image.rating",
+            "type": "audience",
+            "value": 7.9
           },
           {
-            "image" : "themoviedb:\/\/image.rating",
-            "type" : "audience",
-            "value" : 7.0999999999999996
+            "image": "themoviedb://image.rating",
+            "type": "audience",
+            "value": 7.1
           }
         ],
-        "ratingKey" : "11476",
-        "Role" : [
+        "Role": [
           {
-            "filter" : "actor=25564",
-            "id" : 25564,
-            "role" : "Dr Kristen Bouchard",
-            "tag" : "Katja Herbers",
-            "tagKey" : "5d7768488a7581001f12fc01",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/7\/people\/7724396438faca040d3e2bec7ba3cb0c.jpg"
+            "filter": "actor=25564",
+            "id": 25564,
+            "role": "Dr Kristen Bouchard",
+            "tag": "Katja Herbers",
+            "tagKey": "5d7768488a7581001f12fc01",
+            "thumb": "https://metadata-static.plex.tv/7/people/7724396438faca040d3e2bec7ba3cb0c.jpg"
           },
           {
-            "filter" : "actor=53567",
-            "id" : 53567,
-            "role" : "David Acosta",
-            "tag" : "Mike Colter",
-            "tagKey" : "5d776824151a60001f24a31e",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/6ebfc256767c4f40b6fdeebe3716da6b.jpg"
+            "filter": "actor=53567",
+            "id": 53567,
+            "role": "David Acosta",
+            "tag": "Mike Colter",
+            "tagKey": "5d776824151a60001f24a31e",
+            "thumb": "https://metadata-static.plex.tv/6/people/6ebfc256767c4f40b6fdeebe3716da6b.jpg"
           },
           {
-            "filter" : "actor=24254",
-            "id" : 24254,
-            "role" : "Ben Shakir",
-            "tag" : "Aasif Mandvi",
-            "tagKey" : "5d776828a091de001f2e6399",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/7\/people\/78e63fbd79919d3f56c49a8c2ca3fcfc.jpg"
+            "filter": "actor=24254",
+            "id": 24254,
+            "role": "Ben Shakir",
+            "tag": "Aasif Mandvi",
+            "tagKey": "5d776828a091de001f2e6399",
+            "thumb": "https://metadata-static.plex.tv/7/people/78e63fbd79919d3f56c49a8c2ca3fcfc.jpg"
           },
           {
-            "filter" : "actor=27520",
-            "id" : 27520,
-            "role" : "Dr Leland Townsend",
-            "tag" : "Michael Emerson",
-            "tagKey" : "5d776826a091de001f2e60f0",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/e\/people\/e34d5e9588ecd0da8c45552ad48d3bbf.jpg"
+            "filter": "actor=27520",
+            "id": 27520,
+            "role": "Dr Leland Townsend",
+            "tag": "Michael Emerson",
+            "tagKey": "5d776826a091de001f2e60f0",
+            "thumb": "https://metadata-static.plex.tv/e/people/e34d5e9588ecd0da8c45552ad48d3bbf.jpg"
           },
           {
-            "filter" : "actor=44406",
-            "id" : 44406,
-            "role" : "Lynn Bouchard",
-            "tag" : "Brooklyn Shuck",
-            "tagKey" : "5d776aa1594b2b001e6c1a68",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/c\/people\/c103424b9152cb4a329f1a5590a73c36.jpg"
+            "filter": "actor=44406",
+            "id": 44406,
+            "role": "Lynn Bouchard",
+            "tag": "Brooklyn Shuck",
+            "tagKey": "5d776aa1594b2b001e6c1a68",
+            "thumb": "https://metadata-static.plex.tv/c/people/c103424b9152cb4a329f1a5590a73c36.jpg"
           },
           {
-            "filter" : "actor=53568",
-            "id" : 53568,
-            "role" : "Lila Bouchard",
-            "tag" : "Skylar Gray",
-            "tagKey" : "5d77708896b655001fe9875c",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/c\/people\/c4cc4f4cbc65a9e13ad310650a5648ae.jpg"
+            "filter": "actor=53568",
+            "id": 53568,
+            "role": "Lila Bouchard",
+            "tag": "Skylar Gray",
+            "tagKey": "5d77708896b655001fe9875c",
+            "thumb": "https://metadata-static.plex.tv/c/people/c4cc4f4cbc65a9e13ad310650a5648ae.jpg"
           },
           {
-            "filter" : "actor=53569",
-            "id" : 53569,
-            "role" : "Lexis Bouchard",
-            "tag" : "Maddy Crocco",
-            "tagKey" : "5ddba938223520001da37d02",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/591adb722ce5810f149d78f2fc77e701.jpg"
+            "filter": "actor=53569",
+            "id": 53569,
+            "role": "Lexis Bouchard",
+            "tag": "Maddy Crocco",
+            "tagKey": "5ddba938223520001da37d02",
+            "thumb": "https://metadata-static.plex.tv/5/people/591adb722ce5810f149d78f2fc77e701.jpg"
           },
           {
-            "filter" : "actor=53570",
-            "id" : 53570,
-            "role" : "Laura Bouchard",
-            "tag" : "Dalya Knapp",
-            "tagKey" : "5ddba938223520001da37d13",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/6509c6188b97c1297fdfe7196db87491.jpg"
+            "filter": "actor=53570",
+            "id": 53570,
+            "role": "Laura Bouchard",
+            "tag": "Dalya Knapp",
+            "tagKey": "5ddba938223520001da37d13",
+            "thumb": "https://metadata-static.plex.tv/6/people/6509c6188b97c1297fdfe7196db87491.jpg"
           },
           {
-            "filter" : "actor=35256",
-            "id" : 35256,
-            "role" : "Sister Andrea",
-            "tag" : "Andrea Martin",
-            "tagKey" : "5d776828a091de001f2e641b",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/611fd84941e09c62ceb15b748c248c78.jpg"
+            "filter": "actor=35256",
+            "id": 35256,
+            "role": "Sister Andrea",
+            "tag": "Andrea Martin",
+            "tagKey": "5d776828a091de001f2e641b",
+            "thumb": "https://metadata-static.plex.tv/6/people/611fd84941e09c62ceb15b748c248c78.jpg"
           },
           {
-            "filter" : "actor=7878",
-            "id" : 7878,
-            "role" : "Dr. Kurt Boggs",
-            "tag" : "Kurt Fuller",
-            "tagKey" : "5d776828999c64001ec2cc1b",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/8\/people\/8deda060a57405689b5a0256515f71cd.jpg"
+            "filter": "actor=7878",
+            "id": 7878,
+            "role": "Dr. Kurt Boggs",
+            "tag": "Kurt Fuller",
+            "tagKey": "5d776828999c64001ec2cc1b",
+            "thumb": "https://metadata-static.plex.tv/8/people/8deda060a57405689b5a0256515f71cd.jpg"
           },
           {
-            "filter" : "actor=28269",
-            "id" : 28269,
-            "role" : "Sheryl Luria",
-            "tag" : "Christine Lahti",
-            "tagKey" : "5d776839999c64001ec30260",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/1f083aa52c91806307de5bc25ef885bf.jpg"
+            "filter": "actor=28269",
+            "id": 28269,
+            "role": "Sheryl Luria",
+            "tag": "Christine Lahti",
+            "tagKey": "5d776839999c64001ec30260",
+            "thumb": "https://metadata-static.plex.tv/1/people/1f083aa52c91806307de5bc25ef885bf.jpg"
           },
           {
-            "filter" : "actor=25576",
-            "id" : 25576,
-            "role" : "George \/ The Marriage Demon \/ Bat Demon \/ The Manager",
-            "tag" : "Marti Matulis",
-            "tagKey" : "5d7768422ec6b5001f6be463",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/e\/people\/e5505e7dd5fa1045ee6e0a6e31394494.jpg"
+            "filter": "actor=25576",
+            "id": 25576,
+            "role": "George / The Marriage Demon / Bat Demon / The Manager",
+            "tag": "Marti Matulis",
+            "tagKey": "5d7768422ec6b5001f6be463",
+            "thumb": "https://metadata-static.plex.tv/e/people/e5505e7dd5fa1045ee6e0a6e31394494.jpg"
           },
           {
-            "filter" : "actor=30922",
-            "id" : 30922,
-            "role" : "Traci",
-            "tag" : "Annie Golden",
-            "tagKey" : "5d77682b999c64001ec2d653",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/b\/people\/b5bf55fdf2ef8bde255e23d7eb245da7.jpg"
+            "filter": "actor=30922",
+            "id": 30922,
+            "role": "Traci",
+            "tag": "Annie Golden",
+            "tagKey": "5d77682b999c64001ec2d653",
+            "thumb": "https://metadata-static.plex.tv/b/people/b5bf55fdf2ef8bde255e23d7eb245da7.jpg"
           },
           {
-            "filter" : "actor=42817",
-            "id" : 42817,
-            "role" : "Jason Moss",
-            "tag" : "KeiLyn Durrel Jones",
-            "tagKey" : "5e17c2a3275947003dcf6a0a",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/5\/people\/5128d2edee3a4997f5e858907030865d.jpg"
+            "filter": "actor=42817",
+            "id": 42817,
+            "role": "Jason Moss",
+            "tag": "KeiLyn Durrel Jones",
+            "tagKey": "5e17c2a3275947003dcf6a0a",
+            "thumb": "https://metadata-static.plex.tv/5/people/5128d2edee3a4997f5e858907030865d.jpg"
           },
           {
-            "filter" : "actor=53641",
-            "id" : 53641,
-            "role" : "Jacqueline Moss",
-            "tag" : "Jennean Farmer",
-            "tagKey" : "5e1651b410faa500400f68bd",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/a\/people\/af7492de5dab6979d7f1bbca4e1cf414.jpg"
+            "filter": "actor=53641",
+            "id": 53641,
+            "role": "Jacqueline Moss",
+            "tag": "Jennean Farmer",
+            "tagKey": "5e1651b410faa500400f68bd",
+            "thumb": "https://metadata-static.plex.tv/a/people/af7492de5dab6979d7f1bbca4e1cf414.jpg"
           },
           {
-            "filter" : "actor=53593",
-            "id" : 53593,
-            "role" : "Contractor Pete",
-            "tag" : "Joe Cassidy",
-            "tagKey" : "62fb7cc9aa71b877e94f7a16",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/e\/people\/e1bd3d66544b8a2c3f9c5e75a74df6f4.jpg"
+            "filter": "actor=53593",
+            "id": 53593,
+            "role": "Contractor Pete",
+            "tag": "Joe Cassidy",
+            "tagKey": "62fb7cc9aa71b877e94f7a16",
+            "thumb": "https://metadata-static.plex.tv/e/people/e1bd3d66544b8a2c3f9c5e75a74df6f4.jpg"
           },
           {
-            "filter" : "actor=53584",
-            "id" : 53584,
-            "role" : "Male Shopper \/ Fry Guy",
-            "tag" : "Stephen Dexter",
-            "tagKey" : "5d776e00594b2b001e717b5c",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/9\/people\/91d3f7e0b9a95ab814b3b5574c2a84c0.jpg"
+            "filter": "actor=53584",
+            "id": 53584,
+            "role": "Male Shopper / Fry Guy",
+            "tag": "Stephen Dexter",
+            "tagKey": "5d776e00594b2b001e717b5c",
+            "thumb": "https://metadata-static.plex.tv/9/people/91d3f7e0b9a95ab814b3b5574c2a84c0.jpg"
           },
           {
-            "filter" : "actor=53642",
-            "id" : 53642,
-            "role" : "Dan Williams",
-            "tag" : "Evan Harrington",
-            "tagKey" : "5f3fed78ce2564003f89033f"
+            "filter": "actor=53642",
+            "id": 53642,
+            "role": "Dan Williams",
+            "tag": "Evan Harrington",
+            "tagKey": "5f3fed78ce2564003f89033f"
           },
           {
-            "filter" : "actor=53643",
-            "id" : 53643,
-            "role" : "Russ Owlman",
-            "tag" : "Benjamin Magnuson",
-            "tagKey" : "5f4006d3c63b480040dc16bc",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/c\/people\/ce41877ec6287f2c013d25027cea7aab.jpg"
+            "filter": "actor=53643",
+            "id": 53643,
+            "role": "Russ Owlman",
+            "tag": "Benjamin Magnuson",
+            "tagKey": "5f4006d3c63b480040dc16bc",
+            "thumb": "https://metadata-static.plex.tv/c/people/ce41877ec6287f2c013d25027cea7aab.jpg"
           },
           {
-            "filter" : "actor=53644",
-            "id" : 53644,
-            "role" : "Nicole",
-            "tag" : "Ciara Monique",
-            "tagKey" : "61bc4580c795d4532ac86cd8"
+            "filter": "actor=53644",
+            "id": 53644,
+            "role": "Nicole",
+            "tag": "Ciara Monique",
+            "tagKey": "61bc4580c795d4532ac86cd8"
           },
           {
-            "filter" : "actor=46863",
-            "id" : 46863,
-            "role" : "Father Rodrigo Katagas",
-            "tag" : "Anthony DeSando",
-            "tagKey" : "5d77683b6f4521001ea9d412",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/d\/people\/d4262a8d6b4bcba9414b8696ddb94b20.jpg"
+            "filter": "actor=46863",
+            "id": 46863,
+            "role": "Father Rodrigo Katagas",
+            "tag": "Anthony DeSando",
+            "tagKey": "5d77683b6f4521001ea9d412",
+            "thumb": "https://metadata-static.plex.tv/d/people/d4262a8d6b4bcba9414b8696ddb94b20.jpg"
           },
           {
-            "filter" : "actor=46650",
-            "id" : 46650,
-            "role" : "Victor LeConte",
-            "tag" : "Brian d'Arcy James",
-            "tagKey" : "5d7768612e80df001ebe2a3b",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/people\/5d7768612e80df001ebe2a3b.jpg"
+            "filter": "actor=46650",
+            "id": 46650,
+            "role": "Victor LeConte",
+            "tag": "Brian d'Arcy James",
+            "tagKey": "5d7768612e80df001ebe2a3b",
+            "thumb": "https://metadata-static.plex.tv/people/5d7768612e80df001ebe2a3b.jpg"
           },
           {
-            "filter" : "actor=53572",
-            "id" : 53572,
-            "role" : "Karima Shakir",
-            "tag" : "Sohina Sidhu",
-            "tagKey" : "5ddba964997dac001dcf16fb",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/0\/people\/00d904e5fa31d951a0d2371e05d42af7.jpg"
+            "filter": "actor=53572",
+            "id": 53572,
+            "role": "Karima Shakir",
+            "tag": "Sohina Sidhu",
+            "tagKey": "5ddba964997dac001dcf16fb",
+            "thumb": "https://metadata-static.plex.tv/0/people/00d904e5fa31d951a0d2371e05d42af7.jpg"
           }
         ],
-        "skipCount" : 1,
-        "summary" : "The team encounters a truck driver whose wife thinks he is possessed and explores the possibility of a demon haunting the highway.",
-        "thumb" : "\/library\/metadata\/11476\/thumb\/1789291893",
-        "title" : "The Demon of the Road",
-        "titleSort" : "Demon of the Road",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "0f5571",
-          "bottomRight" : "09687e",
-          "topLeft" : "2f2356",
-          "topRight" : "2b6776"
+        "UltraBlurColors": {
+          "bottomLeft": "0f5571",
+          "bottomRight": "09687e",
+          "topLeft": "2f2356",
+          "topRight": "2b6776"
         },
-        "updatedAt" : 1789291893,
-        "Writer" : [
+        "Writer": [
           {
-            "filter" : "writer=53720",
-            "id" : 53720,
-            "tag" : "Dewayne Darian Jones",
-            "tagKey" : "5dd2c28e8ca927001ffc3b12"
+            "filter": "writer=53720",
+            "id": 53720,
+            "tag": "Dewayne Darian Jones",
+            "tagKey": "5dd2c28e8ca927001ffc3b12"
           }
         ],
-        "year" : 2022
+        "addedAt": 1789273693,
+        "art": "/library/metadata/6443/art/1797086943",
+        "audienceRating": 7.1,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-14",
+        "duration": 2961788,
+        "grandparentArt": "/library/metadata/6443/art/1797086943",
+        "grandparentGuid": "plex://show/5d9c091de98e47001eb1b6a2",
+        "grandparentKey": "/library/metadata/6443",
+        "grandparentRatingKey": "6443",
+        "grandparentSlug": "evil",
+        "grandparentTheme": "/library/metadata/6443/theme/1797086943",
+        "grandparentThumb": "/library/metadata/6443/thumb/1797086943",
+        "grandparentTitle": "Evil",
+        "guid": "plex://episode/62b9c454319db31b7a0b829f",
+        "includedAt": 1793304904,
+        "index": 4,
+        "key": "/library/metadata/11476",
+        "lastViewedAt": 1793304904,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "originallyAvailableAt": "2022-07-03",
+        "parentGuid": "plex://season/6245b4b7ab7780e3ef2e5114",
+        "parentIndex": 3,
+        "parentKey": "/library/metadata/11472",
+        "parentRatingKey": "11472",
+        "parentThumb": "/library/metadata/11472/thumb/1789273381",
+        "parentTitle": "Season 3",
+        "ratingKey": "11476",
+        "skipCount": 1,
+        "summary": "The team encounters a truck driver whose wife thinks he is possessed and explores the possibility of a demon haunting the highway.",
+        "thumb": "/library/metadata/11476/thumb/1789291893",
+        "title": "The Demon of the Road",
+        "titleSort": "Demon of the Road",
+        "type": "episode",
+        "updatedAt": 1789291893,
+        "year": 2022
       },
       {
-        "addedAt" : 1787659586,
-        "art" : "\/library\/metadata\/171\/art\/1787659586",
-        "audienceRating" : 7.9000000000000004,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-14",
-        "Director" : [
+        "Director": [
           {
-            "tag" : "Fill Marc Sagadraca"
+            "tag": "Fill Marc Sagadraca"
           }
         ],
-        "duration" : 1586208,
-        "grandparentArt" : "\/library\/metadata\/171\/art\/1787659586",
-        "grandparentGuid" : "plex:\/\/show\/5d9c091b02391c001f595877",
-        "grandparentKey" : "\/library\/metadata\/171",
-        "grandparentRatingKey" : "171",
-        "grandparentSlug" : "star-trek-lower-decks",
-        "grandparentTheme" : "\/library\/metadata\/171\/theme\/1787659586",
-        "grandparentThumb" : "\/library\/metadata\/171\/thumb\/1787659586",
-        "grandparentTitle" : "Star Trek: Lower Decks",
-        "guid" : "plex:\/\/episode\/632f1fd349ddbcbf7d82452e",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Hear All, Trust Nothing",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/171\/thumb\/1787659586"
+            "alt": "Hear All, Trust Nothing",
+            "type": "coverPoster",
+            "url": "/library/metadata/171/thumb/1787659586"
           },
           {
-            "alt" : "Hear All, Trust Nothing",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/328\/thumb\/1788776602"
+            "alt": "Hear All, Trust Nothing",
+            "type": "snapshot",
+            "url": "/library/metadata/328/thumb/1788776602"
           },
           {
-            "alt" : "Hear All, Trust Nothing",
-            "type" : "background",
-            "url" : "\/library\/metadata\/171\/art\/1787659586"
+            "alt": "Hear All, Trust Nothing",
+            "type": "background",
+            "url": "/library/metadata/171/art/1787659586"
           },
           {
-            "alt" : "Hear All, Trust Nothing",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/171\/clearLogo\/1787659586"
+            "alt": "Hear All, Trust Nothing",
+            "type": "clearLogo",
+            "url": "/library/metadata/171/clearLogo/1787659586"
           },
           {
-            "alt" : "Hear All, Trust Nothing",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/171\/squareArt\/1787659586"
+            "alt": "Hear All, Trust Nothing",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/171/squareArt/1787659586"
           }
         ],
-        "includedAt" : 1790912354,
-        "index" : 6,
-        "key" : "\/library\/metadata\/328",
-        "lastViewedAt" : 1790912354,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.78,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "audioProfile" : "ma",
-            "bitrate" : 2204,
-            "container" : "mkv",
-            "duration" : 1586208,
-            "hasVoiceActivity" : false,
-            "height" : 1080,
-            "id" : 3555,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "ma",
-                "container" : "mkv",
-                "duration" : 1586208,
-                "file" : "\/media\/TV Shows\/Star Trek - Lower Decks\/Season 3\/Star Trek - Lower Decks - S03E06 - Hear All, Trust Nothing.mkv",
-                "id" : 3555,
-                "key" : "\/library\/parts\/3555\/1788706567\/file.mkv",
-                "size" : 437089861,
-                "videoProfile" : "main"
+                "audioProfile": "ma",
+                "container": "mkv",
+                "duration": 1586208,
+                "file": "/media/TV Shows/Star Trek - Lower Decks/Season 3/Star Trek - Lower Decks - S03E06 - Hear All, Trust Nothing.mkv",
+                "id": 3555,
+                "key": "/library/parts/3555/1788706567/file.mkv",
+                "size": 437089861,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "1080",
-            "width" : 1920
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "audioProfile": "ma",
+            "bitrate": 2204,
+            "container": "mkv",
+            "duration": 1586208,
+            "hasVoiceActivity": false,
+            "height": 1080,
+            "id": 3555,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "1080",
+            "width": 1920
           }
         ],
-        "originallyAvailableAt" : "2022-09-29",
-        "parentGuid" : "plex:\/\/season\/6252ed825a259f490272a9c3",
-        "parentIndex" : 3,
-        "parentKey" : "\/library\/metadata\/322",
-        "parentRatingKey" : "322",
-        "parentThumb" : "\/library\/metadata\/322\/thumb\/1787659401",
-        "parentTitle" : "Season 3",
-        "ratingKey" : "328",
-        "Role" : [
+        "Role": [
           {
-            "tag" : "Tawny Newsome"
+            "tag": "Tawny Newsome"
           },
           {
-            "tag" : "Jack Quaid"
+            "tag": "Jack Quaid"
           },
           {
-            "tag" : "Noël Wells"
+            "tag": "No\u00ebl Wells"
           }
         ],
-        "studio" : "Roddenberry Entertainment",
-        "summary" : "The Cerritos crew unexpectedly spends a day on Deep Space Nine.",
-        "thumb" : "\/library\/metadata\/328\/thumb\/1788776602",
-        "title" : "Hear All, Trust Nothing",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "210f30",
-          "bottomRight" : "9b3738",
-          "topLeft" : "050405",
-          "topRight" : "0b0312"
+        "UltraBlurColors": {
+          "bottomLeft": "210f30",
+          "bottomRight": "9b3738",
+          "topLeft": "050405",
+          "topRight": "0b0312"
         },
-        "updatedAt" : 1788776602,
-        "viewOffset" : 492270,
-        "Writer" : [
+        "Writer": [
           {
-            "tag" : "Grace Parra Janney"
+            "tag": "Grace Parra Janney"
           }
         ],
-        "year" : 2022
+        "addedAt": 1787659586,
+        "art": "/library/metadata/171/art/1787659586",
+        "audienceRating": 7.9,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-14",
+        "duration": 1586208,
+        "grandparentArt": "/library/metadata/171/art/1787659586",
+        "grandparentGuid": "plex://show/5d9c091b02391c001f595877",
+        "grandparentKey": "/library/metadata/171",
+        "grandparentRatingKey": "171",
+        "grandparentSlug": "star-trek-lower-decks",
+        "grandparentTheme": "/library/metadata/171/theme/1787659586",
+        "grandparentThumb": "/library/metadata/171/thumb/1787659586",
+        "grandparentTitle": "Star Trek: Lower Decks",
+        "guid": "plex://episode/632f1fd349ddbcbf7d82452e",
+        "includedAt": 1790912354,
+        "index": 6,
+        "key": "/library/metadata/328",
+        "lastViewedAt": 1790912354,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "2022-09-29",
+        "parentGuid": "plex://season/6252ed825a259f490272a9c3",
+        "parentIndex": 3,
+        "parentKey": "/library/metadata/322",
+        "parentRatingKey": "322",
+        "parentThumb": "/library/metadata/322/thumb/1787659401",
+        "parentTitle": "Season 3",
+        "ratingKey": "328",
+        "studio": "Roddenberry Entertainment",
+        "summary": "The Cerritos crew unexpectedly spends a day on Deep Space Nine.",
+        "thumb": "/library/metadata/328/thumb/1788776602",
+        "title": "Hear All, Trust Nothing",
+        "type": "episode",
+        "updatedAt": 1788776602,
+        "viewOffset": 492270,
+        "year": 2022
       },
       {
-        "addedAt" : 1787623543,
-        "art" : "\/library\/metadata\/1\/art\/1795789208",
-        "audienceRating" : 7,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-PG",
-        "Director" : [
+        "Director": [
           {
-            "filter" : "director=461",
-            "id" : 461,
-            "tag" : "Cliff Bole",
-            "tagKey" : "5d776d2e594b2b001e7031b0",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/c\/people\/ccbe3d3012c2264a2d613b1f84187e08.jpg"
+            "filter": "director=461",
+            "id": 461,
+            "tag": "Cliff Bole",
+            "tagKey": "5d776d2e594b2b001e7031b0",
+            "thumb": "https://metadata-static.plex.tv/c/people/ccbe3d3012c2264a2d613b1f84187e08.jpg"
           }
         ],
-        "duration" : 2740121,
-        "grandparentArt" : "\/library\/metadata\/1\/art\/1795789208",
-        "grandparentGuid" : "plex:\/\/show\/5d9c0819705e7a001e6d2a1a",
-        "grandparentKey" : "\/library\/metadata\/1",
-        "grandparentRatingKey" : "1",
-        "grandparentSlug" : "star-trek-the-next-generation",
-        "grandparentTheme" : "\/library\/metadata\/1\/theme\/1795789208",
-        "grandparentThumb" : "\/library\/metadata\/1\/thumb\/1795789208",
-        "grandparentTitle" : "Star Trek: The Next Generation",
-        "guid" : "plex:\/\/episode\/5d9c0e393c3f87001f38a8de",
-        "Guid" : [
+        "Guid": [
           {
-            "id" : "imdb:\/\/tt0708774"
+            "id": "imdb://tt0708774"
           },
           {
-            "id" : "tmdb:\/\/37135"
+            "id": "tmdb://37135"
           },
           {
-            "id" : "tvdb:\/\/46611"
+            "id": "tvdb://46611"
           }
         ],
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Silicon Avatar",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/1\/thumb\/1795789208"
+            "alt": "Silicon Avatar",
+            "type": "coverPoster",
+            "url": "/library/metadata/1/thumb/1795789208"
           },
           {
-            "alt" : "Silicon Avatar",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/119\/thumb\/1792701988"
+            "alt": "Silicon Avatar",
+            "type": "snapshot",
+            "url": "/library/metadata/119/thumb/1792701988"
           },
           {
-            "alt" : "Silicon Avatar",
-            "type" : "background",
-            "url" : "\/library\/metadata\/1\/art\/1795789208"
+            "alt": "Silicon Avatar",
+            "type": "background",
+            "url": "/library/metadata/1/art/1795789208"
           },
           {
-            "alt" : "Silicon Avatar",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/1\/clearLogo\/1795789208"
+            "alt": "Silicon Avatar",
+            "type": "clearLogo",
+            "url": "/library/metadata/1/clearLogo/1795789208"
           },
           {
-            "alt" : "Silicon Avatar",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/1\/squareArt\/1795789208"
+            "alt": "Silicon Avatar",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/1/squareArt/1795789208"
           }
         ],
-        "includedAt" : 1790488502,
-        "index" : 4,
-        "key" : "\/library\/metadata\/119",
-        "lastViewedAt" : 1790488502,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.3300000000000001,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "audioProfile" : "dts",
-            "bitrate" : 6052,
-            "container" : "mkv",
-            "duration" : 2740121,
-            "hasVoiceActivity" : true,
-            "height" : 1080,
-            "id" : 3685,
-            "Part" : [
+            "Part": [
               {
-                "audioProfile" : "dts",
-                "container" : "mkv",
-                "duration" : 2740121,
-                "file" : "\/media\/TV Shows\/Star Trek - The Next Generation\/Season 5\/Star Trek - The Next Generation - S05E04 - Silicon Avatar.mkv",
-                "id" : 3685,
-                "key" : "\/library\/parts\/3685\/1792747316\/file.mkv",
-                "size" : 2075331937,
-                "Stream" : [
+                "Stream": [
                   {
-                    "bitDepth" : 10,
-                    "bitrate" : 5575,
-                    "chromaLocation" : "left",
-                    "chromaSubsampling" : "4:2:0",
-                    "codec" : "av1",
-                    "codedHeight" : 1080,
-                    "codedWidth" : 1440,
-                    "colorRange" : "tv",
-                    "default" : true,
-                    "displayTitle" : "1080p",
-                    "extendedDisplayTitle" : "1080p (AV1)",
-                    "frameRate" : 23.975999999999999,
-                    "height" : 1080,
-                    "id" : 30748,
-                    "index" : 0,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "level" : 8,
-                    "profile" : "main",
-                    "refFrames" : 1,
-                    "scanType" : "progressive",
-                    "streamType" : 1,
-                    "width" : 1440
+                    "bitDepth": 10,
+                    "bitrate": 5575,
+                    "chromaLocation": "left",
+                    "chromaSubsampling": "4:2:0",
+                    "codec": "av1",
+                    "codedHeight": 1080,
+                    "codedWidth": 1440,
+                    "colorRange": "tv",
+                    "default": true,
+                    "displayTitle": "1080p",
+                    "extendedDisplayTitle": "1080p (AV1)",
+                    "frameRate": 23.976,
+                    "height": 1080,
+                    "id": 30748,
+                    "index": 0,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "level": 8,
+                    "profile": "main",
+                    "refFrames": 1,
+                    "scanType": "progressive",
+                    "streamType": 1,
+                    "width": 1440
                   },
                   {
-                    "audioChannelLayout" : "5.1",
-                    "bitrate" : 238,
-                    "canNormalizeLoudness" : true,
-                    "channels" : 6,
-                    "codec" : "opus",
-                    "default" : true,
-                    "displayTitle" : "English (OPUS 5.1)",
-                    "extendedDisplayTitle" : "DTS (English OPUS 5.1)",
-                    "gainOffset" : "2.30",
-                    "id" : 30749,
-                    "index" : 1,
-                    "language" : "English",
-                    "languageCode" : "eng",
-                    "languageTag" : "en",
-                    "loudness" : "-25.76",
-                    "loudnessAnalysisVersion" : "0.02",
-                    "lra" : "19.40",
-                    "peak" : "-2.33",
-                    "samplingRate" : 48000,
-                    "selected" : true,
-                    "streamType" : 2,
-                    "threshold" : "-37.30",
-                    "title" : "DTS"
+                    "audioChannelLayout": "5.1",
+                    "bitrate": 238,
+                    "canNormalizeLoudness": true,
+                    "channels": 6,
+                    "codec": "opus",
+                    "default": true,
+                    "displayTitle": "English (OPUS 5.1)",
+                    "extendedDisplayTitle": "DTS (English OPUS 5.1)",
+                    "gainOffset": "2.30",
+                    "id": 30749,
+                    "index": 1,
+                    "language": "English",
+                    "languageCode": "eng",
+                    "languageTag": "en",
+                    "loudness": "-25.76",
+                    "loudnessAnalysisVersion": "0.02",
+                    "lra": "19.40",
+                    "peak": "-2.33",
+                    "samplingRate": 48000,
+                    "selected": true,
+                    "streamType": 2,
+                    "threshold": "-37.30",
+                    "title": "DTS"
                   },
                   {
-                    "audioChannelLayout" : "stereo",
-                    "bitrate" : 240,
-                    "canNormalizeLoudness" : true,
-                    "channels" : 2,
-                    "codec" : "opus",
-                    "default" : true,
-                    "displayTitle" : "German (OPUS Stereo)",
-                    "extendedDisplayTitle" : "AC3 (German OPUS Stereo)",
-                    "gainOffset" : "0.59",
-                    "id" : 197408,
-                    "index" : 2,
-                    "language" : "German",
-                    "languageCode" : "deu",
-                    "languageTag" : "de",
-                    "loudness" : "-19.96",
-                    "loudnessAnalysisVersion" : "0.02",
-                    "lra" : "11.90",
-                    "peak" : "-5.82",
-                    "samplingRate" : 48000,
-                    "streamType" : 2,
-                    "threshold" : "-30.87",
-                    "title" : "AC3"
+                    "audioChannelLayout": "stereo",
+                    "bitrate": 240,
+                    "canNormalizeLoudness": true,
+                    "channels": 2,
+                    "codec": "opus",
+                    "default": true,
+                    "displayTitle": "German (OPUS Stereo)",
+                    "extendedDisplayTitle": "AC3 (German OPUS Stereo)",
+                    "gainOffset": "0.59",
+                    "id": 197408,
+                    "index": 2,
+                    "language": "German",
+                    "languageCode": "deu",
+                    "languageTag": "de",
+                    "loudness": "-19.96",
+                    "loudnessAnalysisVersion": "0.02",
+                    "lra": "11.90",
+                    "peak": "-5.82",
+                    "samplingRate": 48000,
+                    "streamType": 2,
+                    "threshold": "-30.87",
+                    "title": "AC3"
                   }
                 ],
-                "videoProfile" : "main"
+                "audioProfile": "dts",
+                "container": "mkv",
+                "duration": 2740121,
+                "file": "/media/TV Shows/Star Trek - The Next Generation/Season 5/Star Trek - The Next Generation - S05E04 - Silicon Avatar.mkv",
+                "id": 3685,
+                "key": "/library/parts/3685/1792747316/file.mkv",
+                "size": 2075331937,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "1080",
-            "width" : 1440
+            "aspectRatio": 1.33,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "audioProfile": "dts",
+            "bitrate": 6052,
+            "container": "mkv",
+            "duration": 2740121,
+            "hasVoiceActivity": true,
+            "height": 1080,
+            "id": 3685,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "1080",
+            "width": 1440
           }
         ],
-        "originallyAvailableAt" : "1991-10-14",
-        "parentGuid" : "plex:\/\/season\/602e5ebb2d6795002c550c12",
-        "parentIndex" : 5,
-        "parentKey" : "\/library\/metadata\/115",
-        "parentRatingKey" : "115",
-        "parentThumb" : "\/library\/metadata\/115\/thumb\/1787623529",
-        "parentTitle" : "Season 5",
-        "Producer" : [
+        "Producer": [
           {
-            "filter" : "producer=449",
-            "id" : 449,
-            "tag" : "David Livingston",
-            "tagKey" : "5d7768426f4521001ea9e8e6"
+            "filter": "producer=449",
+            "id": 449,
+            "tag": "David Livingston",
+            "tagKey": "5d7768426f4521001ea9e8e6"
           }
         ],
-        "Rating" : [
+        "Rating": [
           {
-            "image" : "imdb:\/\/image.rating",
-            "type" : "audience",
-            "value" : 7.2000000000000002
+            "image": "imdb://image.rating",
+            "type": "audience",
+            "value": 7.2
           },
           {
-            "image" : "themoviedb:\/\/image.rating",
-            "type" : "audience",
-            "value" : 7
+            "image": "themoviedb://image.rating",
+            "type": "audience",
+            "value": 7
           }
         ],
-        "ratingKey" : "119",
-        "Role" : [
+        "Role": [
           {
-            "filter" : "actor=228",
-            "id" : 228,
-            "role" : "Jean-Luc Picard",
-            "tag" : "Patrick Stewart",
-            "tagKey" : "5d776824151a60001f24a384",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/a\/people\/aa8d46ba35bd46e08a8a01da307fe113.jpg"
+            "filter": "actor=228",
+            "id": 228,
+            "role": "Jean-Luc Picard",
+            "tag": "Patrick Stewart",
+            "tagKey": "5d776824151a60001f24a384",
+            "thumb": "https://metadata-static.plex.tv/a/people/aa8d46ba35bd46e08a8a01da307fe113.jpg"
           },
           {
-            "filter" : "actor=229",
-            "id" : 229,
-            "role" : "William T. Riker",
-            "tag" : "Jonathan Frakes",
-            "tagKey" : "5d776824151a60001f24a385",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/9\/people\/9f3ace2186d4a279b072b7a388a5989d.jpg"
+            "filter": "actor=229",
+            "id": 229,
+            "role": "William T. Riker",
+            "tag": "Jonathan Frakes",
+            "tagKey": "5d776824151a60001f24a385",
+            "thumb": "https://metadata-static.plex.tv/9/people/9f3ace2186d4a279b072b7a388a5989d.jpg"
           },
           {
-            "filter" : "actor=230",
-            "id" : 230,
-            "role" : "Data",
-            "tag" : "Brent Spiner",
-            "tagKey" : "5d776824151a60001f24a386",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/63f6305e1490ee4e286e2cd23cbdf3b5.jpg"
+            "filter": "actor=230",
+            "id": 230,
+            "role": "Data",
+            "tag": "Brent Spiner",
+            "tagKey": "5d776824151a60001f24a386",
+            "thumb": "https://metadata-static.plex.tv/6/people/63f6305e1490ee4e286e2cd23cbdf3b5.jpg"
           },
           {
-            "filter" : "actor=231",
-            "id" : 231,
-            "role" : "Geordi La Forge",
-            "tag" : "LeVar Burton",
-            "tagKey" : "5d776824151a60001f24a387",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/17aa4dd22c40dd19db7205937a83d392.jpg"
+            "filter": "actor=231",
+            "id": 231,
+            "role": "Geordi La Forge",
+            "tag": "LeVar Burton",
+            "tagKey": "5d776824151a60001f24a387",
+            "thumb": "https://metadata-static.plex.tv/1/people/17aa4dd22c40dd19db7205937a83d392.jpg"
           },
           {
-            "filter" : "actor=232",
-            "id" : 232,
-            "role" : "Worf",
-            "tag" : "Michael Dorn",
-            "tagKey" : "5d776824151a60001f24a388",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/d\/people\/d92f4587492870d5c5aa0d765a3d6611.jpg"
+            "filter": "actor=232",
+            "id": 232,
+            "role": "Worf",
+            "tag": "Michael Dorn",
+            "tagKey": "5d776824151a60001f24a388",
+            "thumb": "https://metadata-static.plex.tv/d/people/d92f4587492870d5c5aa0d765a3d6611.jpg"
           },
           {
-            "filter" : "actor=233",
-            "id" : 233,
-            "role" : "Deanna Troi",
-            "tag" : "Marina Sirtis",
-            "tagKey" : "5d776824151a60001f24a38a",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/1baee9066c5213fd97fc8d847dd8b36f.jpg"
+            "filter": "actor=233",
+            "id": 233,
+            "role": "Deanna Troi",
+            "tag": "Marina Sirtis",
+            "tagKey": "5d776824151a60001f24a38a",
+            "thumb": "https://metadata-static.plex.tv/1/people/1baee9066c5213fd97fc8d847dd8b36f.jpg"
           },
           {
-            "filter" : "actor=234",
-            "id" : 234,
-            "role" : "Beverly Crusher",
-            "tag" : "Gates McFadden",
-            "tagKey" : "5d776824151a60001f24a389",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/9\/people\/959b493fda559532d81907700b47601d.jpg"
+            "filter": "actor=234",
+            "id": 234,
+            "role": "Beverly Crusher",
+            "tag": "Gates McFadden",
+            "tagKey": "5d776824151a60001f24a389",
+            "thumb": "https://metadata-static.plex.tv/9/people/959b493fda559532d81907700b47601d.jpg"
           },
           {
-            "filter" : "actor=397",
-            "id" : 397,
-            "role" : "Dr. Kila Marr",
-            "tag" : "Ellen Geer",
-            "tagKey" : "5d776826999c64001ec2c36b",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/9\/people\/9a493e692e4464f3f5328b4ef982bc8f.jpg"
+            "filter": "actor=397",
+            "id": 397,
+            "role": "Dr. Kila Marr",
+            "tag": "Ellen Geer",
+            "tagKey": "5d776826999c64001ec2c36b",
+            "thumb": "https://metadata-static.plex.tv/9/people/9a493e692e4464f3f5328b4ef982bc8f.jpg"
           },
           {
-            "filter" : "actor=1249",
-            "id" : 1249,
-            "role" : "Carmen Davila",
-            "tag" : "Susan Diol",
-            "tagKey" : "5d77688bebdf2200209c1f60",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/6\/people\/6ac3ce07190586ace199d3f26df95c2d.jpg"
+            "filter": "actor=1249",
+            "id": 1249,
+            "role": "Carmen Davila",
+            "tag": "Susan Diol",
+            "tagKey": "5d77688bebdf2200209c1f60",
+            "thumb": "https://metadata-static.plex.tv/6/people/6ac3ce07190586ace199d3f26df95c2d.jpg"
           },
           {
-            "filter" : "actor=1250",
-            "id" : 1250,
-            "role" : "Raymond “Renny” Marr (voice\/uncredited)",
-            "tag" : "Jason Marsden",
-            "tagKey" : "5d776834a091de001f2e7b8f",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/1\/people\/15bdedc8d16ccfc68ed9ba278c91366b.jpg"
+            "filter": "actor=1250",
+            "id": 1250,
+            "role": "Raymond \u201cRenny\u201d Marr (voice/uncredited)",
+            "tag": "Jason Marsden",
+            "tagKey": "5d776834a091de001f2e7b8f",
+            "thumb": "https://metadata-static.plex.tv/1/people/15bdedc8d16ccfc68ed9ba278c91366b.jpg"
           },
           {
-            "filter" : "actor=236",
-            "id" : 236,
-            "role" : "Jae (uncredited)",
-            "tag" : "Tracee Cocco",
-            "tagKey" : "5ea3f75b51a04c003ff2fe40",
-            "thumb" : "https:\/\/metadata-static.plex.tv\/a\/people\/a94c2ee3804e4c86d40093e0afe66599.jpg"
+            "filter": "actor=236",
+            "id": 236,
+            "role": "Jae (uncredited)",
+            "tag": "Tracee Cocco",
+            "tagKey": "5ea3f75b51a04c003ff2fe40",
+            "thumb": "https://metadata-static.plex.tv/a/people/a94c2ee3804e4c86d40093e0afe66599.jpg"
           }
         ],
-        "summary" : "Stardate: 45122.3. Picard attempts communications with the Crystalline Entity - a life form responsible for hundreds of deaths throughout the Alpha Quadrant. However, a scientist on board the Enterprise has plans of revenge over the death of her only son at the hands of the Entity.",
-        "thumb" : "\/library\/metadata\/119\/thumb\/1792701988",
-        "title" : "Silicon Avatar",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "66030e",
-          "bottomRight" : "690c13",
-          "topLeft" : "511716",
-          "topRight" : "9e352c"
+        "UltraBlurColors": {
+          "bottomLeft": "66030e",
+          "bottomRight": "690c13",
+          "topLeft": "511716",
+          "topRight": "9e352c"
         },
-        "updatedAt" : 1792701988,
-        "Writer" : [
+        "Writer": [
           {
-            "filter" : "writer=1078",
-            "id" : 1078,
-            "tag" : "Jeri Taylor",
-            "tagKey" : "5d776d95fb0d55001f5a490a"
+            "filter": "writer=1078",
+            "id": 1078,
+            "tag": "Jeri Taylor",
+            "tagKey": "5d776d95fb0d55001f5a490a"
           }
         ],
-        "year" : 1991
+        "addedAt": 1787623543,
+        "art": "/library/metadata/1/art/1795789208",
+        "audienceRating": 7,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-PG",
+        "duration": 2740121,
+        "grandparentArt": "/library/metadata/1/art/1795789208",
+        "grandparentGuid": "plex://show/5d9c0819705e7a001e6d2a1a",
+        "grandparentKey": "/library/metadata/1",
+        "grandparentRatingKey": "1",
+        "grandparentSlug": "star-trek-the-next-generation",
+        "grandparentTheme": "/library/metadata/1/theme/1795789208",
+        "grandparentThumb": "/library/metadata/1/thumb/1795789208",
+        "grandparentTitle": "Star Trek: The Next Generation",
+        "guid": "plex://episode/5d9c0e393c3f87001f38a8de",
+        "includedAt": 1790488502,
+        "index": 4,
+        "key": "/library/metadata/119",
+        "lastViewedAt": 1790488502,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "1991-10-14",
+        "parentGuid": "plex://season/602e5ebb2d6795002c550c12",
+        "parentIndex": 5,
+        "parentKey": "/library/metadata/115",
+        "parentRatingKey": "115",
+        "parentThumb": "/library/metadata/115/thumb/1787623529",
+        "parentTitle": "Season 5",
+        "ratingKey": "119",
+        "summary": "Stardate: 45122.3. Picard attempts communications with the Crystalline Entity - a life form responsible for hundreds of deaths throughout the Alpha Quadrant. However, a scientist on board the Enterprise has plans of revenge over the death of her only son at the hands of the Entity.",
+        "thumb": "/library/metadata/119/thumb/1792701988",
+        "title": "Silicon Avatar",
+        "type": "episode",
+        "updatedAt": 1792701988,
+        "year": 1991
       },
       {
-        "addedAt" : 1788561543,
-        "art" : "\/library\/metadata\/4487\/art\/1788561543",
-        "audienceRating" : 7.0999999999999996,
-        "audienceRatingImage" : "themoviedb:\/\/image.rating",
-        "chapterSource" : "media",
-        "contentRating" : "TV-PG",
-        "Director" : [
+        "Director": [
           {
-            "tag" : "Winrich Kolbe"
+            "tag": "Winrich Kolbe"
           }
         ],
-        "duration" : 5455563,
-        "grandparentArt" : "\/library\/metadata\/4487\/art\/1788561543",
-        "grandparentGuid" : "plex:\/\/show\/5d9c0819ba6eb9001fb9bde2",
-        "grandparentKey" : "\/library\/metadata\/4487",
-        "grandparentRatingKey" : "4487",
-        "grandparentSlug" : "star-trek-deep-space-nine",
-        "grandparentTheme" : "\/library\/metadata\/4487\/theme\/1788561543",
-        "grandparentThumb" : "\/library\/metadata\/4487\/thumb\/1788561543",
-        "grandparentTitle" : "Star Trek: Deep Space Nine",
-        "guid" : "plex:\/\/episode\/5d9c0e304eefaa001f6116f5",
-        "Image" : [
+        "Image": [
           {
-            "alt" : "Past Prologue",
-            "type" : "coverPoster",
-            "url" : "\/library\/metadata\/4487\/thumb\/1788561543"
+            "alt": "Past Prologue",
+            "type": "coverPoster",
+            "url": "/library/metadata/4487/thumb/1788561543"
           },
           {
-            "alt" : "Past Prologue",
-            "type" : "snapshot",
-            "url" : "\/library\/metadata\/4490\/thumb\/1789201271"
+            "alt": "Past Prologue",
+            "type": "snapshot",
+            "url": "/library/metadata/4490/thumb/1789201271"
           },
           {
-            "alt" : "Past Prologue",
-            "type" : "background",
-            "url" : "\/library\/metadata\/4487\/art\/1788561543"
+            "alt": "Past Prologue",
+            "type": "background",
+            "url": "/library/metadata/4487/art/1788561543"
           },
           {
-            "alt" : "Past Prologue",
-            "type" : "clearLogo",
-            "url" : "\/library\/metadata\/4487\/clearLogo\/1788561543"
+            "alt": "Past Prologue",
+            "type": "clearLogo",
+            "url": "/library/metadata/4487/clearLogo/1788561543"
           },
           {
-            "alt" : "Past Prologue",
-            "type" : "backgroundSquare",
-            "url" : "\/library\/metadata\/4487\/squareArt\/1788561543"
+            "alt": "Past Prologue",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/4487/squareArt/1788561543"
           }
         ],
-        "includedAt" : 1789201416,
-        "index" : 2,
-        "key" : "\/library\/metadata\/4490",
-        "lastViewedAt" : 1789201416,
-        "librarySectionID" : 2,
-        "librarySectionKey" : "\/library\/sections\/2",
-        "librarySectionTitle" : "TV Shows",
-        "loudnessAnalysisVersion" : "0.02",
-        "Media" : [
+        "Media": [
           {
-            "aspectRatio" : 1.3300000000000001,
-            "audioChannels" : 6,
-            "audioCodec" : "opus",
-            "bitrate" : 2017,
-            "container" : "mkv",
-            "duration" : 5455563,
-            "hasVoiceActivity" : false,
-            "height" : 720,
-            "id" : 7704,
-            "Part" : [
+            "Part": [
               {
-                "container" : "mkv",
-                "duration" : 5455563,
-                "file" : "\/media\/TV Shows\/Star Trek - Deep Space Nine\/Season 1\/Star Trek - Deep Space Nine - S01E01-E02 - Emissary.mkv",
-                "id" : 7704,
-                "key" : "\/library\/parts\/7704\/1789079865\/file.mkv",
-                "size" : 1375579536,
-                "videoProfile" : "main"
+                "container": "mkv",
+                "duration": 5455563,
+                "file": "/media/TV Shows/Star Trek - Deep Space Nine/Season 1/Star Trek - Deep Space Nine - S01E01-E02 - Emissary.mkv",
+                "id": 7704,
+                "key": "/library/parts/7704/1789079865/file.mkv",
+                "size": 1375579536,
+                "videoProfile": "main"
               }
             ],
-            "videoCodec" : "av1",
-            "videoFrameRate" : "24p",
-            "videoProfile" : "main",
-            "videoResolution" : "720",
-            "width" : 1280
+            "aspectRatio": 1.33,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "bitrate": 2017,
+            "container": "mkv",
+            "duration": 5455563,
+            "hasVoiceActivity": false,
+            "height": 720,
+            "id": 7704,
+            "videoCodec": "av1",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "videoResolution": "720",
+            "width": 1280
           }
         ],
-        "originallyAvailableAt" : "1993-01-10",
-        "parentGuid" : "plex:\/\/season\/61a4ac6cc23402f99c228153",
-        "parentIndex" : 1,
-        "parentKey" : "\/library\/metadata\/4488",
-        "parentRatingKey" : "4488",
-        "parentThumb" : "\/library\/metadata\/4488\/thumb\/1788565745",
-        "parentTitle" : "Season 1",
-        "ratingKey" : "4490",
-        "Role" : [
+        "Role": [
           {
-            "tag" : "Avery Brooks"
+            "tag": "Avery Brooks"
           },
           {
-            "tag" : "Nana Visitor"
+            "tag": "Nana Visitor"
           },
           {
-            "tag" : "Colm Meaney"
+            "tag": "Colm Meaney"
           }
         ],
-        "studio" : "Paramount Television",
-        "summary" : "Tahna Los, a former Bajoran terrorist during the Occupation, asks Sisko for asylum on DS9. Meanwhile, the station's last Cardassian inhabitant, Garak, possibly a former spy for the Cardassian government, proves an interesting mystery to Dr. Bashir.",
-        "thumb" : "\/library\/metadata\/4490\/thumb\/1789201271",
-        "title" : "Past Prologue",
-        "type" : "episode",
-        "UltraBlurColors" : {
-          "bottomLeft" : "403734",
-          "bottomRight" : "111411",
-          "topLeft" : "1c1413",
-          "topRight" : "373d33"
+        "UltraBlurColors": {
+          "bottomLeft": "403734",
+          "bottomRight": "111411",
+          "topLeft": "1c1413",
+          "topRight": "373d33"
         },
-        "updatedAt" : 1789201271,
-        "viewCount" : 2,
-        "viewOffset" : 448000,
-        "Writer" : [
+        "Writer": [
           {
-            "tag" : "Katharyn Powers"
+            "tag": "Katharyn Powers"
           }
         ],
-        "year" : 1993
+        "addedAt": 1788561543,
+        "art": "/library/metadata/4487/art/1788561543",
+        "audienceRating": 7.1,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "contentRating": "TV-PG",
+        "duration": 5455563,
+        "grandparentArt": "/library/metadata/4487/art/1788561543",
+        "grandparentGuid": "plex://show/5d9c0819ba6eb9001fb9bde2",
+        "grandparentKey": "/library/metadata/4487",
+        "grandparentRatingKey": "4487",
+        "grandparentSlug": "star-trek-deep-space-nine",
+        "grandparentTheme": "/library/metadata/4487/theme/1788561543",
+        "grandparentThumb": "/library/metadata/4487/thumb/1788561543",
+        "grandparentTitle": "Star Trek: Deep Space Nine",
+        "guid": "plex://episode/5d9c0e304eefaa001f6116f5",
+        "includedAt": 1789201416,
+        "index": 2,
+        "key": "/library/metadata/4490",
+        "lastViewedAt": 1789201416,
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "librarySectionTitle": "TV Shows",
+        "loudnessAnalysisVersion": "0.02",
+        "originallyAvailableAt": "1993-01-10",
+        "parentGuid": "plex://season/61a4ac6cc23402f99c228153",
+        "parentIndex": 1,
+        "parentKey": "/library/metadata/4488",
+        "parentRatingKey": "4488",
+        "parentThumb": "/library/metadata/4488/thumb/1788565745",
+        "parentTitle": "Season 1",
+        "ratingKey": "4490",
+        "studio": "Paramount Television",
+        "summary": "Tahna Los, a former Bajoran terrorist during the Occupation, asks Sisko for asylum on DS9. Meanwhile, the station's last Cardassian inhabitant, Garak, possibly a former spy for the Cardassian government, proves an interesting mystery to Dr. Bashir.",
+        "thumb": "/library/metadata/4490/thumb/1789201271",
+        "title": "Past Prologue",
+        "type": "episode",
+        "updatedAt": 1789201271,
+        "viewCount": 2,
+        "viewOffset": 448000,
+        "year": 1993
       }
     ],
-    "size" : 10
+    "allowSync": true,
+    "identifier": "com.plexapp.plugins.library",
+    "size": 10
   }
 }

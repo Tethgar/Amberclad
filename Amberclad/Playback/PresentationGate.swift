@@ -17,7 +17,7 @@ import PlexKit
 /// PiP start/stop rounds. It finishes with an ordinary quit-path teardown
 /// (final `stopped`, bounded sync flush) and quits.
 ///
-/// Design choice (documented in `docs/phase-5/gate-evidence/README.md`):
+/// Design choice:
 /// this gate drives the app's REAL `AppState` / `PlaybackCoordinator` /
 /// `PlayerPresentationController` session (`app.play`, `app.minimizePlayer`,
 /// `app.restorePlayer`, `presentation.toggleFullscreenStage`, PiP on the
@@ -27,9 +27,7 @@ import PlexKit
 /// position 0 with `startFromBeginning: true`, is hard-capped well below the
 /// 95 % watched threshold (25 % of duration or 600 s, whichever is lower),
 /// never reaches it and therefore never scrobbles; normal bounded timeline
-/// progress and one final `stopped` are sent. Use ep 1142 with the
-/// pre/post capture + restore protocol in
-/// `docs/phase-2/scripts/smoke-watch-state.py`.
+/// progress and one final `stopped` are sent. Capture and restore watch state before and after running the gate.
 ///
 /// This is a developer smoke trigger, not a shipping feature: compiled out
 /// of Release, and it refuses to run when the app already has a playback

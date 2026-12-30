@@ -1,87 +1,87 @@
 {
-  "MediaContainer" : {
-    "allowSync" : false,
-    "Directory" : [
+  "MediaContainer": {
+    "Directory": [
       {
-        "agent" : "tv.plex.agents.movie",
-        "allowSync" : true,
-        "content" : true,
-        "contentChangedAt" : 3584210,
-        "createdAt" : 1787607038,
-        "directory" : true,
-        "filters" : true,
-        "hidden" : 0,
-        "key" : "1",
-        "language" : "en-US",
-        "Location" : [
+        "Location": [
           {
-            "id" : 1,
-            "path" : "\/media\/Movies"
+            "id": 1,
+            "path": "/media/Movies"
           }
         ],
-        "metadataAgentProviderGroupId" : 1,
-        "refreshing" : false,
-        "scannedAt" : 1798112924,
-        "scanner" : "Plex Movie",
-        "title" : "Movies",
-        "type" : "movie",
-        "updatedAt" : 1798112979,
-        "uuid" : "<redacted-section-uuid>"
+        "agent": "tv.plex.agents.movie",
+        "allowSync": true,
+        "content": true,
+        "contentChangedAt": 3584210,
+        "createdAt": 1700000000,
+        "directory": true,
+        "filters": true,
+        "hidden": 0,
+        "key": "1",
+        "language": "en-US",
+        "metadataAgentProviderGroupId": 1,
+        "refreshing": false,
+        "scannedAt": 1700000000,
+        "scanner": "Plex Movie",
+        "title": "Movies",
+        "type": "movie",
+        "updatedAt": 1700000000,
+        "uuid": "<redacted-section-uuid>"
       },
       {
-        "agent" : "tv.plex.agents.series",
-        "allowSync" : true,
-        "content" : true,
-        "contentChangedAt" : 3586262,
-        "createdAt" : 1787607096,
-        "directory" : true,
-        "filters" : true,
-        "hidden" : 0,
-        "key" : "2",
-        "language" : "en-US",
-        "Location" : [
+        "Location": [
           {
-            "id" : 2,
-            "path" : "\/media\/TV Shows"
+            "id": 2,
+            "path": "/media/TV Shows"
           }
         ],
-        "metadataAgentProviderGroupId" : 2,
-        "refreshing" : false,
-        "scannedAt" : 1798112935,
-        "scanner" : "Plex TV Series",
-        "title" : "TV Shows",
-        "type" : "show",
-        "updatedAt" : 1798124986,
-        "uuid" : "<redacted-section-uuid>"
+        "agent": "tv.plex.agents.series",
+        "allowSync": true,
+        "content": true,
+        "contentChangedAt": 3586262,
+        "createdAt": 1700000000,
+        "directory": true,
+        "filters": true,
+        "hidden": 0,
+        "key": "2",
+        "language": "en-US",
+        "metadataAgentProviderGroupId": 2,
+        "refreshing": false,
+        "scannedAt": 1700000000,
+        "scanner": "Plex TV Series",
+        "title": "TV Shows",
+        "type": "show",
+        "updatedAt": 1700000000,
+        "uuid": "<redacted-section-uuid>"
       },
       {
-        "agent" : "tv.plex.agents.music",
-        "allowSync" : true,
-        "content" : true,
-        "contentChangedAt" : -1,
-        "createdAt" : 1787607109,
-        "directory" : true,
-        "filters" : true,
-        "hidden" : 0,
-        "key" : "3",
-        "language" : "en-US",
-        "Location" : [
+        "Location": [
           {
-            "id" : 3,
-            "path" : "\/media\/Music"
+            "id": 3,
+            "path": "/media/Music"
           }
         ],
-        "metadataAgentProviderGroupId" : 3,
-        "refreshing" : false,
-        "scannedAt" : 1798112925,
-        "scanner" : "Plex Music",
-        "title" : "Music",
-        "type" : "artist",
-        "updatedAt" : 1797192236,
-        "uuid" : "<redacted-section-uuid>"
+        "agent": "tv.plex.agents.music",
+        "allowSync": true,
+        "content": true,
+        "contentChangedAt": -1,
+        "createdAt": 1700000000,
+        "directory": true,
+        "filters": true,
+        "hidden": 0,
+        "key": "3",
+        "language": "en-US",
+        "metadataAgentProviderGroupId": 3,
+        "refreshing": false,
+        "scannedAt": 1700000000,
+        "scanner": "Plex Music",
+        "title": "Music",
+        "type": "artist",
+        "updatedAt": 1700000000,
+        "uuid": "<redacted-section-uuid>"
       }
     ],
-    "size" : 3,
-    "title1" : "Plex Library"
+    "allowSync": false,
+    "size": 3,
+    "title1": "Plex Library"
   }
 }

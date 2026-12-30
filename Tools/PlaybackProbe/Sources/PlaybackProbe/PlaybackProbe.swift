@@ -42,10 +42,9 @@ struct ProbeOptions {
     /// Mirror the app's stage host: player view inside a layer-backed,
     /// masksToBounds, rounded hero container (PlayerStageContainerView).
     var appStage = false
-    /// Reproduce the gate-instance state where CPS denies Amberclad frontmost
-    /// status: before the deferred stop, activate a specified app (that was
-    /// frontmost during the failed gate run) so the probe is background/inactive.
-    var bgBeforeStop = false
+    /// Reproduce the backgrounded/inactive state before the deferred stop by
+    /// activating the specified bundle identifier (if running).
+    var backgroundAppBundleID: String?
 
     static func parse(_ args: [String]) -> ProbeOptions {
         var options = ProbeOptions()
@@ -72,8 +71,8 @@ struct ProbeOptions {
                 options.appEngine = true
             case "--app-stage":
                 options.appStage = true
-            case "--bg-before-stop":
-                options.bgBeforeStop = true
+            case "--background-app":
+                if index + 1 < raw.count { options.backgroundAppBundleID = raw[index + 1]; index += 1 }
             default:
                 if !arg.hasPrefix("--"), options.ratingKey == "20082" { options.ratingKey = arg }
             }
@@ -287,13 +286,13 @@ final class ProbeModel {
                 pipSession?.stop()
             case "deferred" where pipStopRequestedAtWillStart:
                 pipStopRequestedAtWillStart = false
-                if options.bgBeforeStop {
-                    log.write("pip t=+\(pipElapsed()) backgrounding the probe before deferred stop() (activate background app)")
+                if let bundleID = options.backgroundAppBundleID {
+                    log.write("pip t=+\(pipElapsed()) backgrounding the probe before deferred stop() (activate \(bundleID))")
                     Task { @MainActor [weak self] in
                         guard let self else { return }
-                        let other = NSRunningApplication.runningApplications(withBundleIdentifier: "").first
+                        let other = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first
                         let ok = other?.activate(options: []) ?? false
-                        self.log.write("pip t=+\(self.pipElapsed()) activate backgroundApp=\(ok) NSApp.isActive=\(NSApp.isActive)")
+                        self.log.write("pip t=+\(self.pipElapsed()) activate \(bundleID)=\(ok) NSApp.isActive=\(NSApp.isActive)")
                         try? await Task.sleep(for: .milliseconds(500))
                         self.log.write("pip t=+\(self.pipElapsed()) before stop(): NSApp.isActive=\(NSApp.isActive) keyWindow=\(NSApp.keyWindow?.title ?? "nil")")
                         self.pipSession?.stop()
