@@ -41,6 +41,13 @@ struct RootView: View {
         // window-content container (Dynamic Theater protection) never cancels
         // the launch restore mid-flight.
         .onAppear {
+            // Seed the native-full-screen flag from the window's real state
+            // (a system-restored full-screen window may not re-post the enter
+            // notification; a window closed while full screen must not leave
+            // the flag stale for a re-opened windowed one). The enter/exit
+            // notifications keep it current afterwards.
+            app.isWindowFullScreen =
+                (NSApp.keyWindow ?? NSApp.mainWindow)?.styleMask.contains(.fullScreen) ?? false
             Task { @MainActor in await app.restoreSession() }
         }
         // Activation/sleep/wake lifecycle is single-sourced in AppDelegate
@@ -148,6 +155,47 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
             isTopAreaHovering = false
             backHovering = false
+        }
+        // Native full-screen tracking + stage carry-over guard: the
+        // full-screen stage is a full-screen-mode-only presentation, so
+        // leaving native full screen must not carry the stage into the
+        // windowed window (user bug report 2026-12-29) — exit it to inline.
+        // A stage morph still in flight when the exit notification lands is
+        // armed via `pendingStageExitOnSettledFullscreen` and fires from the
+        // phase-change handler below; only the window notification arms it,
+        // so the windowed-by-design DEBUG presentation gate is unaffected.
+        // (Single-window assumption: WindowGroup shares one AppState and the
+        // notifications are window-agnostic.)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
+            app.isWindowFullScreen = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in
+            app.isWindowFullScreen = false
+            switch app.presentation.output.phase {
+            case .fullscreen:
+                app.presentation.toggleFullscreenStage()
+            case .inline, .mini, .hidden, .closing:
+                break
+            default:
+                // .tracking / .settling / .awaitingAnchor: a morph is in
+                // flight — fire the exit when it lands, or clear the flag if
+                // it lands somewhere else (an exit flight lands inline).
+                app.pendingStageExitOnSettledFullscreen = true
+            }
+        }
+        .onChange(of: app.presentation.output.phase) { _, phase in
+            guard app.pendingStageExitOnSettledFullscreen else { return }
+            switch phase {
+            case .fullscreen:
+                if !app.isWindowFullScreen {
+                    app.pendingStageExitOnSettledFullscreen = false
+                    app.presentation.toggleFullscreenStage()
+                }
+            case .inline, .mini, .hidden, .closing:
+                app.pendingStageExitOnSettledFullscreen = false
+            default:
+                break
+            }
         }
         // Hoisted player shortcuts (Step 13): transport + mini toggle work
         // while inline, in the full-screen stage, AND while docked as mini

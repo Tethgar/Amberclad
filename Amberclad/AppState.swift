@@ -413,6 +413,31 @@ final class AppState {
         }
     }
 
+    /// Native window full screen (F / green button). Updated from the
+    /// NSWindow enter/exit full-screen notifications in RootView.
+    var isWindowFullScreen = false
+
+    /// Set when a native full-screen exit notification lands while a stage
+    /// morph is still in flight; RootView's phase-change handler then exits
+    /// the stage once the flight commits `.fullscreen` in a windowed window
+    /// (and clears the flag on an inline/mini/hidden landing — an exit
+    /// flight also passes through `.settling(.fullscreen, …)`). Only the
+    /// window notification arms this, so the DEBUG presentation gate — which
+    /// never enters native full screen — is unaffected.
+    var pendingStageExitOnSettledFullscreen = false
+
+    /// View-menu / ⇧⌘F gate for the full-screen stage. Stricter than
+    /// `canToggleStagePresentation` (which the DEBUG presentation gate also
+    /// drives from a windowed window): the stage is a full-screen-mode-only
+    /// presentation — hidden in the windowed chrome per the 2026-12-29 user
+    /// decision, and the menu/shortcut match it. Offered only while the
+    /// window is natively full screen, or while the stage itself is active
+    /// (as its exit control).
+    var canToggleStageFromMenu: Bool {
+        canToggleStagePresentation
+            && (isWindowFullScreen || presentation.output.phase == .fullscreen)
+    }
+
     private(set) var routeStack: [Route] = [.home]
     private(set) var forwardStack: [Route] = []
 

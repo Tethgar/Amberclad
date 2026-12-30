@@ -160,7 +160,10 @@ struct ViewPresentationCommands: Commands {
                 app.presentation.toggleFullscreenStage()
             }
             .keyboardShortcut("f", modifiers: [.command, .shift])
-            .disabled(!app.canToggleStagePresentation)
+            // Full-screen-mode-only presentation (user decisions 2026-12-29):
+            // inert while the player is windowed; offered in native full
+            // screen and as the stage's exit control while the stage is up.
+            .disabled(!app.canToggleStageFromMenu)
         }
     }
 }
