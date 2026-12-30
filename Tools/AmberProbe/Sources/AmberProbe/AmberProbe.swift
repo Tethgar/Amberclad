@@ -2503,6 +2503,7 @@ final class Probe {
               amberprobe as-user <ratingKey> --user <name|id-prefix> [host:port] [--out dir]  (switch to a home user + GET one item as them; restricted-item evidence for D14; tokens memory-only)
               amberprobe discover-search --query "<text>" [--limit N] [--providers discover,PLEXAVOD] [--types movies,tv] [--no-token] [--container-start N] [--include-metadata] [--roundtrip [--user <name|id-prefix>]] [--out dir]  (global catalog search contract evidence; --roundtrip proves a search ratingKey drives addToWatchlist/removeFromWatchlist net-zero; tokens header-only)
               amberprobe projection [host:port] [--section <id>] [--size N] [--out dir]   (payload projection probe: excludeElements/excludeFields effect on a section page + /hubs; read-only, sanitized summary only)
+              amberprobe provider-decode [--query "<text>"]   (live single-pass decode verification: runs the shipping watchlist + catalog-search clients against Discover; read-only, sanitized structural counts only)
             """)
             return
         }

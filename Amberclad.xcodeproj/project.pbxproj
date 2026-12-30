@@ -21,7 +21,7 @@
 		22BFB43ECB90E6824EBCE235 /* PlexSyncTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC3C05D2F4C691A28236659 /* PlexSyncTransport.swift */; };
 		32DFFCDC8859B29C8B3A70A6 /* PlaybackFailureCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF95836827864E5A031FD202 /* PlaybackFailureCard.swift */; };
 		34C9011F1C2BC21D9F9B7B62 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C92A09873DCF0060BEAA5A5 /* SignInView.swift */; };
-		36C0A68DB3F95C181BA28164 /* AetherEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 54642ED0CB9699F3CE64B7CB /* AetherEngine */; };
+		36C0A68DB3F95C181BA28164 /* ArtworkCacheKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0EC8D6A8E5AA63A044493787 /* ArtworkCacheKit */; };
 		3BF38369CD1C34F1D7E7AF7C /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F7D89149BB44AB85DD9E94 /* SyncCoordinator.swift */; };
 		3CF70C4DFE40AC33D71BE784 /* WatchlistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6987FA61F552922988177B /* WatchlistView.swift */; };
 		3DEB7CB3A1B87BBE3F121FC7 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0216E4065F4C26ADE2A21E8F /* ActivityView.swift */; };
@@ -62,11 +62,12 @@
 		B94BE07289A0C3056A431C57 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C699D7124D8B3BBCB4D43E /* AppState.swift */; };
 		CE8E4B6A1673CDEE656DABB7 /* PlexKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4687AD3E584BB0740B8B9F42 /* PlexKit */; };
 		D02841CB3E9EB7782BCF9F54 /* TopSearchControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831F57A268691E344B9A9C17 /* TopSearchControl.swift */; };
-		D9D1CD29FC2CE34A09D7C595 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B860C27220414F15D4EBA9A1 /* Sparkle */; };
+		D9D1CD29FC2CE34A09D7C595 /* AetherEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 54642ED0CB9699F3CE64B7CB /* AetherEngine */; };
 		E51A45D24D1C0BFCC4CB66FC /* DynamicTheaterWindowMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05FFFE81FFBDA95E3833AFDB /* DynamicTheaterWindowMonitor.swift */; };
 		E618E17DD150305698E8F66C /* AmbercladApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278309FF6E355F18D1419304 /* AmbercladApp.swift */; };
 		E770F8B4C31C2F98CB3B64C6 /* SyncStatusModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACFCE2FDF45E5C931E4794B /* SyncStatusModel.swift */; };
 		E853930F13790EC1C3B015CA /* TopAreaHoverMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6045CE90B02D75D4F60A80CB /* TopAreaHoverMonitor.swift */; };
+		EC9141C89E84B8B7FEC51524 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B860C27220414F15D4EBA9A1 /* Sparkle */; };
 		F5AB65D222B3137BCBCA20FC /* AmbercladStore in Frameworks */ = {isa = PBXBuildFile; productRef = 22E230EF15BC05CC31704BC7 /* AmbercladStore */; };
 		F90472394161B1914B0924B8 /* PlayerChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66CD73BD8C92E2094BCB7F44 /* PlayerChrome.swift */; };
 		F92E29042205CB322AAF46F6 /* PlayerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A822CD0ADA5F909C6A5134 /* PlayerPage.swift */; };
@@ -149,8 +150,9 @@
 				6D861F5B7DD0B41690BF7F5D /* SyncKit in Frameworks */,
 				F5AB65D222B3137BCBCA20FC /* AmbercladStore in Frameworks */,
 				FE92D96091A09209BE36BA42 /* DownloadsKit in Frameworks */,
-				36C0A68DB3F95C181BA28164 /* AetherEngine in Frameworks */,
-				D9D1CD29FC2CE34A09D7C595 /* Sparkle in Frameworks */,
+				36C0A68DB3F95C181BA28164 /* ArtworkCacheKit in Frameworks */,
+				D9D1CD29FC2CE34A09D7C595 /* AetherEngine in Frameworks */,
+				EC9141C89E84B8B7FEC51524 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +321,7 @@
 				7DE09AC9B07156423B2A496B /* SyncKit */,
 				22E230EF15BC05CC31704BC7 /* AmbercladStore */,
 				B19D38912CC624DE73716B3D /* DownloadsKit */,
+				0EC8D6A8E5AA63A044493787 /* ArtworkCacheKit */,
 				54642ED0CB9699F3CE64B7CB /* AetherEngine */,
 				B860C27220414F15D4EBA9A1 /* Sparkle */,
 			);
@@ -662,6 +665,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0EC8D6A8E5AA63A044493787 /* ArtworkCacheKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ArtworkCacheKit;
+		};
 		22E230EF15BC05CC31704BC7 /* AmbercladStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AmbercladStore;

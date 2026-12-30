@@ -52,6 +52,8 @@ targets:
         product: AmbercladStore
       - package: AmbercladCore
         product: DownloadsKit
+      - package: AmbercladCore
+        product: ArtworkCacheKit
       - package: AetherEngine
         product: AetherEngine
       - package: Sparkle

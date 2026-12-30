@@ -19,18 +19,21 @@ let package = Package(
         .library(name: "SyncKit", targets: ["SyncKit"]),
         .library(name: "DownloadsKit", targets: ["DownloadsKit"]),
         .library(name: "AmbercladStore", targets: ["AmbercladStore"]),
+        .library(name: "ArtworkCacheKit", targets: ["ArtworkCacheKit"]),
     ],
     targets: [
         .target(name: "PlexKit"),
         .target(name: "PlaybackKit", dependencies: ["PlexKit"]),
         .target(name: "SyncKit", dependencies: ["PlexKit", "PlaybackKit"]),
         .target(name: "DownloadsKit", dependencies: ["PlexKit"]),
+        .target(name: "ArtworkCacheKit"),
         .target(name: "AmbercladStore", dependencies: ["SyncKit", "PlexKit", "DownloadsKit"],
                 linkerSettings: [.linkedLibrary("sqlite3")]),
         .testTarget(name: "PlexKitTests", dependencies: ["PlexKit"]),
         .testTarget(name: "PlaybackKitTests", dependencies: ["PlaybackKit", "PlexKit"]),
         .testTarget(name: "SyncKitTests", dependencies: ["SyncKit", "PlexKit"]),
         .testTarget(name: "DownloadsKitTests", dependencies: ["DownloadsKit", "PlexKit"]),
+        .testTarget(name: "ArtworkCacheKitTests", dependencies: ["ArtworkCacheKit"]),
         .testTarget(name: "AmbercladStoreTests", dependencies: ["AmbercladStore", "SyncKit", "PlexKit", "DownloadsKit"]),
     ]
 )

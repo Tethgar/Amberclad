@@ -13,6 +13,12 @@ struct SettingsView: View {
     @Environment(\.theme) private var theme
     /// Phase 6: the downloads card's "Clear finished" confirmation gate.
     @State private var clearConfirming = false
+    /// Disk-cache cap in MB (disk-cache increment, 2026-12-30). The loader
+    /// reads the same key at launch; the picker pushes live changes.
+    @AppStorage(PlexImageLoader.diskLimitDefaultsKey)
+    private var artworkCacheLimitMB: Int = PlexImageLoader.defaultDiskLimitMB
+    /// Disk-tier usage for the Artwork Cache card's "On disk" caption.
+    @State private var artworkCacheUsageBytes: Int? = nil
 
     var body: some View {
         ScrollView {
@@ -26,6 +32,7 @@ struct SettingsView: View {
                 playbackCard
                 syncCard
                 downloadsCard
+                artworkCacheCard
                 updatesCard
                 aboutCard
             }
@@ -748,6 +755,56 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(theme.chip)
         )
+    }
+
+    // MARK: - Artwork Cache
+
+    private var artworkCacheCard: some View {
+        settingsCard(title: "Artwork Cache") {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Disk cache limit")
+                        .font(.system(size: 13.5))
+                        .foregroundStyle(theme.textPrimary)
+                    Text("Downsampled poster artwork kept on this Mac so pages render without refetching. Off disables the disk tier; lowering evicts the least-recently-used artwork first.")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.textTertiary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    Picker("", selection: Binding(
+                        get: { artworkCacheLimitMB },
+                        set: { newValue in
+                            artworkCacheLimitMB = newValue
+                            Task {
+                                await PlexImageLoader.shared.updateDiskLimit(megabytes: newValue)
+                                artworkCacheUsageBytes =
+                                    await PlexImageLoader.shared.diskUsageBytes()
+                            }
+                        }
+                    )) {
+                        Text("Off").tag(0)
+                        Text("128 MB").tag(128)
+                        Text("256 MB").tag(256)
+                        Text("512 MB").tag(512)
+                        Text("1 GB").tag(1024)
+                    }
+                    .labelsHidden()
+                    .frame(width: 130)
+                    Text(artworkCacheUsageText)
+                        .font(.system(size: 11))
+                        .foregroundStyle(theme.textTertiary)
+                }
+            }
+            .task {
+                artworkCacheUsageBytes = await PlexImageLoader.shared.diskUsageBytes()
+            }
+        }
+    }
+
+    private var artworkCacheUsageText: String {
+        guard let bytes = artworkCacheUsageBytes else { return "—" }
+        return String(format: "On disk: %.1f MB", Double(bytes) / 1_048_576)
     }
 
     // MARK: - Updates (Sparkle)

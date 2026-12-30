@@ -1,3 +1,4 @@
+import ArtworkCacheKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -23,19 +24,62 @@ actor PlexImageLoader {
     /// cost under pressure.
     private static let cacheCostLimit = 64 * 1024 * 1024
 
+    /// UserDefaults key for the user-configured disk-cache cap in MB
+    /// (Settings → Artwork Cache); `0` disables the disk tier. The picker
+    /// writes this key and pushes live changes via `updateDiskLimit`.
+    static let diskLimitDefaultsKey = "amberclad.artworkCacheLimitMB"
+    static let defaultDiskLimitMB = 256
+
     private var cache = NSCache<NSString, NSData>()
     private let session: URLSession
+    /// L2 disk tier (disk-cache increment, 2026-12-30): SHA256-keyed,
+    /// LRU-evicted, byte-capped artwork bytes under the container's Caches
+    /// directory. nil when the directory cannot be created — the loader
+    /// then degrades to memory-only, exactly like before the increment.
+    private let diskCache: ArtworkDiskCache?
 
     init(session: URLSession = PlexURLSession.ephemeral) {
         cache.totalCostLimit = Self.cacheCostLimit
         self.session = session
+        let limitMB = (UserDefaults.standard.object(
+            forKey: Self.diskLimitDefaultsKey) as? Int) ?? Self.defaultDiskLimitMB
+        let directory = FileManager.default.urls(
+            for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("AmbercladArtwork", isDirectory: true)
+        if let directory,
+           let disk = try? ArtworkDiskCache(directory: directory,
+                                            maxBytes: limitMB * 1024 * 1024) {
+            diskCache = disk
+            Log.note("artwork: disk cache ready — \(limitMB) MB cap, "
+                     + "\(directory.lastPathComponent)")
+        } else {
+            diskCache = nil
+            Log.note("artwork: disk cache unavailable — memory-only")
+        }
+    }
+
+    /// Applies a Settings change to the disk tier (megabytes; `0` = off,
+    /// which clears the directory).
+    func updateDiskLimit(megabytes: Int) async {
+        await diskCache?.setLimit(max(0, megabytes) * 1024 * 1024)
+    }
+
+    /// Current cached bytes on the disk tier (Settings usage display).
+    func diskUsageBytes() async -> Int {
+        await diskCache?.currentBytes() ?? 0
     }
 
     func data(baseURL: URL, path: String, token: String,
               width: Int? = nil, height: Int? = nil) async -> Data? {
-        let cacheKey = "\(baseURL.absoluteString)|\(path)|\(width ?? 0)x\(height ?? 0)" as NSString
+        let keyString = "\(baseURL.absoluteString)|\(path)|\(width ?? 0)x\(height ?? 0)"
+        let cacheKey = keyString as NSString
         if let cached = cache.object(forKey: cacheKey) {
             return cached as Data
+        }
+        // L2: a disk hit skips the network entirely and repopulates L1.
+        if let disk = await diskCache?.data(forKey: keyString) {
+            cache.setObject(disk as NSData, forKey: cacheKey, cost: disk.count)
+            return disk
         }
 
         var components = URLComponents()
@@ -65,6 +109,7 @@ actor PlexImageLoader {
         // downsample is the safety net for sources that ignore the params.
         let processed = await Self.downsampleIfNeeded(data, maxPixel: max(width ?? 0, height ?? 0))
         cache.setObject(processed as NSData, forKey: cacheKey, cost: processed.count)
+        await diskCache?.store(processed, forKey: keyString)
         return processed
     }
 
@@ -76,9 +121,14 @@ actor PlexImageLoader {
     /// `maxPixel` is enforced by local downsampling only (URL untouched).
     func remoteArtworkData(url: URL, maxPixel: Int? = nil) async -> Data? {
         guard PlexArtworkPolicy.isAllowedRemoteURL(url) else { return nil }
-        let cacheKey = "remote|\(url.absoluteString)|\(maxPixel ?? 0)" as NSString
+        let keyString = "remote|\(url.absoluteString)|\(maxPixel ?? 0)"
+        let cacheKey = keyString as NSString
         if let cached = cache.object(forKey: cacheKey) {
             return cached as Data
+        }
+        if let disk = await diskCache?.data(forKey: keyString) {
+            cache.setObject(disk as NSData, forKey: cacheKey, cost: disk.count)
+            return disk
         }
         var request = URLRequest(url: url)
         request.timeoutInterval = 20
@@ -88,6 +138,7 @@ actor PlexImageLoader {
               !data.isEmpty else { return nil }
         let processed = await Self.downsampleIfNeeded(data, maxPixel: maxPixel ?? 0)
         cache.setObject(processed as NSData, forKey: cacheKey, cost: processed.count)
+        await diskCache?.store(processed, forKey: keyString)
         return processed
     }
 
@@ -101,9 +152,14 @@ actor PlexImageLoader {
     /// picks up new artwork. Token (when supplied) rides in the header only;
     /// public avatars fall back to an unauthenticated retry.
     func avatarData(url: URL, token: String?) async -> Data? {
-        let cacheKey = "avatar|\(url.absoluteString)" as NSString
+        let keyString = "avatar|\(url.absoluteString)"
+        let cacheKey = keyString as NSString
         if let cached = cache.object(forKey: cacheKey) {
             return cached as Data
+        }
+        if let disk = await diskCache?.data(forKey: keyString) {
+            cache.setObject(disk as NSData, forKey: cacheKey, cost: disk.count)
+            return disk
         }
         func fetch(withToken: Bool) async -> (Int, Data)? {
             var request = URLRequest(url: url)
@@ -121,6 +177,7 @@ actor PlexImageLoader {
         }
         guard (200..<300).contains(result.0), !result.1.isEmpty else { return nil }
         cache.setObject(result.1 as NSData, forKey: cacheKey, cost: result.1.count)
+        await diskCache?.store(result.1, forKey: keyString)
         return result.1
     }
 
