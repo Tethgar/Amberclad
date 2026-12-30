@@ -3,23 +3,19 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.5</title>
-            <pubDate>Tue, 29 Dec 2026 13:46:39 -0500</pubDate>
-            <sparkle:version>6</sparkle:version>
-            <sparkle:shortVersionString>0.1.5</sparkle:shortVersionString>
+            <title>0.1.6</title>
+            <pubDate>Tue, 29 Dec 2026 20:49:33 -0500</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.4**
-- Watchlist: new account-scoped Watchlist tab below Home with Plex Discover sync, active-server matching, sort options, a grid-size slider, add/remove actions on detail pages and poster menus, and an offline read-only cache.
-- Player chrome: restyled scrub rail and glass control capsule, video preview stills while scrubbing, click-anywhere-on-video to play/pause, hover tooltips and accent highlights, clearer aspect-ratio lock state, Playback Info moved into the More menu, and windowed-only chrome buttons cleaned up.
-- Skip controls: Skip Intro / Skip Credits / Next Episode pills and undo banners now sit above the scrub rail instead of behind the player controls.
-- Finished screen: Next Episode now matches the glass pill style of Play Again and Back, with Back moved to the leading position.
-- Refreshed app icon.
-- Window chrome: traffic lights hide during video playback and reveal when hovering the top-left title bar; sidebar glass color matching is now focus-invariant.
-- Database: schema v3 adds the per-profile watchlist cache.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.5**
+- Search: results now also cover Plex's global catalog. The search dropdown and full Search view show a "Plex Catalog" section with titles that are not on your server, listed after your library results.
+- Watchlist from search: a bookmark button adds or removes catalog titles to your account watchlist — the same list as the Watchlist tab.
+- Catalog search talks to Plex Discover directly, so it keeps working while your server is offline. Catalog rows are watchlist-only; playback needs the title on your server.
 
 **Install**
-1. Open `Amberclad-0.1.5.dmg`.
+1. Open `Amberclad-0.1.6.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -27,8 +23,12 @@
 - Requires macOS 26.4 or later on Apple silicon.
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
+
+- SHA-256: `c202873a97beaf53a5d635fba375701746f94c9931c7c0be9a5ac522f88c716d`
+
+Existing installs receive this release through the signed Sparkle appcast via Check for Updates.
 ]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.5/Amberclad-0.1.5.dmg" length="24580096" type="application/octet-stream" sparkle:edSignature="LNc1dVsJbnUwe9ZTfdtV54Z+yfZR2Loidg6OCtD8wUlqXh3srHHoy31wEUapibtoX4jvSJk/lDlLzydF51rPAA=="/>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.6/Amberclad-0.1.6.dmg" length="24615936" type="application/octet-stream" sparkle:edSignature="6zGOkOoAEiFeGkk/jn2KMXIAZyfLncVJoQzhIF7EcluaP0vOUHHswX/xtDz5d6EFOjPXUfMDrvfDPXqOs67/DQ=="/>
         </item>
     </channel>
 </rss>
