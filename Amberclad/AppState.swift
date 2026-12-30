@@ -489,20 +489,63 @@ final class AppState {
     private(set) var searchError: String?
     private var searchTask: Task<Void, Never>?
 
-    /// Debounced entry point: each keystroke cancels the pending search task.
+    // MARK: - Catalog search state (Plex global Discover search, 2026-12-29)
+    //
+    // Runs alongside the library search and never touches the server: the
+    // Discover provider answers even when the active PMS is offline.
+
+    private(set) var catalogSearchResults: [PlexDiscoverSearchClient.Result] = []
+    private(set) var catalogSearchLoading = false
+    private(set) var catalogSearchError: String?
+    private var catalogSearchTask: Task<Void, Never>?
+    /// The query the current result sets belong to; a changed query clears
+    /// stale rows so the panel falls back to its loading state (verifier
+    /// fix 2026-12-29).
+    private var resultsQuery = ""
+
+    /// Catalog hits minus titles the library search already returned (matched
+    /// by Discover key), so "Plex Catalog" lists only what the server search
+    /// did not find.
+    var catalogSearchDisplay: [PlexDiscoverSearchClient.Result] {
+        let libraryKeys = Set(searchResults.compactMap { PlexWatchlistClient.discoverKey(for: $0) })
+        guard !libraryKeys.isEmpty else { return catalogSearchResults }
+        return catalogSearchResults.filter { result in
+            guard let key = result.discoverKey else { return true }
+            return !libraryKeys.contains(key)
+        }
+    }
+
+    /// Debounced entry point: each keystroke cancels the pending search tasks.
     func searchDebounced() {
         searchTask?.cancel()
+        catalogSearchTask?.cancel()
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else {
             searchResults = []
             searchError = nil
+            catalogSearchResults = []
+            catalogSearchError = nil
+            resultsQuery = ""
             return
+        }
+        if q != resultsQuery {
+            resultsQuery = q
+            searchResults = []
+            searchError = nil
+            catalogSearchResults = []
+            catalogSearchError = nil
         }
         searchTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
             await self.runSearch(q)
+        }
+        catalogSearchTask = Task { [weak self] in
+            guard let self else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            await self.runCatalogSearch(q)
         }
     }
 
@@ -521,6 +564,30 @@ final class AppState {
             guard !Task.isCancelled else { return }
             searchResults = []
             searchError = error.localizedDescription
+        }
+    }
+
+    /// Runs the global catalog search on discover.provider.plex.tv (contract:
+    /// private brain `specs/discover-search.md`). Independent of
+    /// `serverRequest` — no PMS required. The provider allows anonymous
+    /// reads, but the active profile's account token is sent for consistency
+    /// with the watchlist client.
+    func runCatalogSearch(_ query: String) async {
+        catalogSearchLoading = true
+        defer { catalogSearchLoading = false }
+        let start = Date()
+        do {
+            let token = await watchlistAccountToken() ?? ""
+            let client = PlexDiscoverSearchClient(identity: auth.currentIdentity)
+            let found = try await client.search(token: token, query: query)
+            guard !Task.isCancelled else { return }
+            catalogSearchResults = found
+            catalogSearchError = nil
+            Log.note("catalog search finished in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(found.count) result(s)")
+        } catch {
+            guard !Task.isCancelled else { return }
+            catalogSearchResults = []
+            catalogSearchError = error.localizedDescription
         }
     }
 
@@ -972,6 +1039,13 @@ final class AppState {
         searchQuery = ""
         searchResults = []
         searchError = nil
+        resultsQuery = ""
+        searchTask?.cancel()
+        searchLoading = false
+        catalogSearchTask?.cancel()
+        catalogSearchResults = []
+        catalogSearchError = nil
+        catalogSearchLoading = false
         let target = resolved.servers.first { $0.id == activeServer?.id } ?? resolved.servers[0]
         watchlist.resetForSessionChange()
         await selectServer(target)
@@ -1558,6 +1632,12 @@ final class AppState {
         searchQuery = ""
         searchResults = []
         searchError = nil
+        resultsQuery = ""
+        searchLoading = false
+        catalogSearchTask?.cancel()
+        catalogSearchResults = []
+        catalogSearchError = nil
+        catalogSearchLoading = false
         if !keepDeviceIdentity {
             try? await auth.signOut()
         }

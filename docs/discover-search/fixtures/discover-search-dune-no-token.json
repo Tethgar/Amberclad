@@ -1,0 +1,1162 @@
+{
+  "anonymous" : true,
+  "capturedAt" : "2026-12-30T00:55:35Z",
+  "command" : "discover-search",
+  "containerIdentifier" : "tv.plex.provider.discover",
+  "containerSize" : 1,
+  "httpStatus" : 200,
+  "includeMetadata" : false,
+  "limitRequested" : 20,
+  "lowercaseGuidPresentCount" : 20,
+  "query" : "dune",
+  "ratingKey24HexCount" : 20,
+  "response" : {
+    "identifier" : "tv.plex.provider.discover",
+    "SearchResults" : [
+      {
+        "id" : "external",
+        "SearchResult" : [
+          {
+            "Metadata" : {
+              "addedAt" : 471830400,
+              "art" : "https:\/\/metadata-static.plex.tv\/8\/gracenote\/898ffb62345221423bd42da5a0d6b17e.jpg",
+              "duration" : 8160000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d7768273c3c2a001fbcb51a",
+              "key" : "\/library\/metadata\/5d7768273c3c2a001fbcb51a",
+              "originallyAvailableAt" : "1984-12-14",
+              "ratingKey" : "5d7768273c3c2a001fbcb51a",
+              "slug" : "dune-1984",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/ngUaHgSZGkKy1Izwjk7qwZLOC5A.jpg",
+              "title" : "Dune",
+              "type" : "movie",
+              "year" : 1984
+            },
+            "score" : 0.93000000000000005
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1631664000,
+              "art" : "https:\/\/metadata-static.plex.tv\/4\/gracenote\/4e6cbb4ed793f3afa9add250e54a302a.jpg",
+              "duration" : 9324000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776cac47dd6e001f6ee059",
+              "key" : "\/library\/metadata\/5d776cac47dd6e001f6ee059",
+              "originallyAvailableAt" : "2021-09-15",
+              "ratingKey" : "5d776cac47dd6e001f6ee059",
+              "slug" : "dune-2021",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/8\/gracenote\/8a557d3d98fe2d8969bfd17e5c21cadc.jpg",
+              "title" : "Dune",
+              "type" : "movie",
+              "year" : 2021
+            },
+            "score" : 0.93000000000000005
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1731801600,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/lBoHzOgft2QfpjkVVvZCqeM4ttT.jpg",
+              "childCount" : 2,
+              "duration" : 3600000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c07e808fddd001f28de45",
+                  "id" : "5d9c07e808fddd001f28de45",
+                  "key" : "\/library\/categories\/sci-fi-and-fantasy",
+                  "ratingKey" : "genre_5d9c07e808fddd001f28de45",
+                  "slug" : "sci-fi-and-fantasy",
+                  "tag" : "Sci-Fi & Fantasy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8daa",
+                  "id" : "5d9c046c705e7a001e6c8daa",
+                  "key" : "\/library\/categories\/fantasy",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8daa",
+                  "slug" : "fantasy",
+                  "tag" : "Fantasy",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/show\/5e161279168f3f001e447a5c",
+              "key" : "\/library\/metadata\/5e161279168f3f001e447a5c\/children",
+              "leafCount" : 31,
+              "originallyAvailableAt" : "2024-11-17",
+              "ratingKey" : "5e161279168f3f001e447a5c",
+              "slug" : "dune-prophecy",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/oWVohNsxkxA3u92EzRo8fTuXIS0.jpg",
+              "title" : "Dune: Prophecy",
+              "type" : "show",
+              "year" : 2024
+            },
+            "score" : 0.79000000000000004
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1797292800,
+              "art" : "https:\/\/metadata-static.plex.tv\/9\/gracenote\/91f9126506a5e4f63287a54dcba47c0c.jpg",
+              "duration" : 9060000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/65d514b7e0e20b8c84ece2f6",
+              "key" : "\/library\/metadata\/65d514b7e0e20b8c84ece2f6",
+              "originallyAvailableAt" : "2026-12-15",
+              "ratingKey" : "65d514b7e0e20b8c84ece2f6",
+              "slug" : "dune-part-three-2026",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/3\/gracenote\/3a82e5242ad73bc6ff04ac6ed1dbcb5e.jpg",
+              "title" : "Dune: Part Three",
+              "type" : "movie",
+              "year" : 2026
+            },
+            "score" : 0.77000000000000002
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1708992000,
+              "art" : "https:\/\/metadata-static.plex.tv\/b\/gracenote\/bbb5522b03dff5ecd8c996a8d8196f08.jpg",
+              "duration" : 9947040,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5eb8f22237ccbe0041723253",
+              "key" : "\/library\/metadata\/5eb8f22237ccbe0041723253",
+              "originallyAvailableAt" : "2024-02-27",
+              "ratingKey" : "5eb8f22237ccbe0041723253",
+              "slug" : "dune-part-two-2024",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/1\/gracenote\/1fd7606a9c43aeacfaf86b9731039afb.jpg",
+              "title" : "Dune: Part Two",
+              "type" : "movie",
+              "year" : 2024
+            },
+            "score" : 0.77000000000000002
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 725673600,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/fSULrsLQA4IDLxXZBxA5OBO8iBa.jpg",
+              "duration" : 3420000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8da3",
+                  "id" : "5d9c046c705e7a001e6c8da3",
+                  "key" : "\/library\/categories\/documentary",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8da3",
+                  "slug" : "documentary",
+                  "tag" : "Documentary",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776cc0ad5437001f7c8207",
+              "key" : "\/library\/metadata\/5d776cc0ad5437001f7c8207",
+              "originallyAvailableAt" : "1992-12-30",
+              "ratingKey" : "5d776cc0ad5437001f7c8207",
+              "slug" : "chronique-dune-banlieue-ordinaire-1992",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/rCXYbG3eowWjq8UAswpKZpozvAx.jpg",
+              "title" : "Chronique d'une banlieue ordinaire",
+              "type" : "movie",
+              "year" : 1992
+            },
+            "score" : 0.57999999999999996
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1381708800,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/iXoy57CUyJDILLLNsITI3OcIjwH.jpg",
+              "duration" : 5340000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c08fddd001f28ab90",
+                  "id" : "5d9c046c08fddd001f28ab90",
+                  "key" : "\/library\/categories\/crime",
+                  "ratingKey" : "genre_5d9c046c08fddd001f28ab90",
+                  "slug" : "crime",
+                  "tag" : "Crime",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776a627a53e9001e703bc2",
+              "key" : "\/library\/metadata\/5d776a627a53e9001e703bc2",
+              "originallyAvailableAt" : "2013-10-14",
+              "ratingKey" : "5d776a627a53e9001e703bc2",
+              "slug" : "mord-in-den-dunen-2013",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/vHMuetel2RLmqXs3jb0X80Tl8sb.jpg",
+              "title" : "Mord in den Dünen",
+              "type" : "movie",
+              "year" : 2013
+            },
+            "score" : 0.56000000000000005
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 975801600,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/4TpDp2hueKimqgC8hXweZW0T0yW.jpg",
+              "childCount" : 1,
+              "duration" : 5700000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c07e808fddd001f28de45",
+                  "id" : "5d9c07e808fddd001f28de45",
+                  "key" : "\/library\/categories\/sci-fi-and-fantasy",
+                  "ratingKey" : "genre_5d9c07e808fddd001f28de45",
+                  "slug" : "sci-fi-and-fantasy",
+                  "tag" : "Sci-Fi & Fantasy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c07ebcb3ffa001f1b0904",
+                  "id" : "5d9c07ebcb3ffa001f1b0904",
+                  "key" : "\/library\/categories\/mini-series",
+                  "ratingKey" : "genre_5d9c07ebcb3ffa001f1b0904",
+                  "slug" : "mini-series",
+                  "tag" : "Mini-Series",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/show\/5d9c08444eefaa001f5d9359",
+              "key" : "\/library\/metadata\/5d9c08444eefaa001f5d9359\/children",
+              "leafCount" : 12,
+              "originallyAvailableAt" : "2000-12-03",
+              "ratingKey" : "5d9c08444eefaa001f5d9359",
+              "skipChildren" : true,
+              "slug" : "dune",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "subtype" : "miniSeries",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/iIf5XeuuBKPtG6H7MfWLirbJGrQ.jpg",
+              "title" : "Dune",
+              "type" : "show",
+              "year" : 2000
+            },
+            "score" : 0.53000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1047772800,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/eXUaXcwvuqzWcMNA2Uh1Qfljlfx.jpg",
+              "childCount" : 1,
+              "duration" : 5220000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c07e808fddd001f28de45",
+                  "id" : "5d9c07e808fddd001f28de45",
+                  "key" : "\/library\/categories\/sci-fi-and-fantasy",
+                  "ratingKey" : "genre_5d9c07e808fddd001f28de45",
+                  "slug" : "sci-fi-and-fantasy",
+                  "tag" : "Sci-Fi & Fantasy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c07ebcb3ffa001f1b0904",
+                  "id" : "5d9c07ebcb3ffa001f1b0904",
+                  "key" : "\/library\/categories\/mini-series",
+                  "ratingKey" : "genre_5d9c07ebcb3ffa001f1b0904",
+                  "slug" : "mini-series",
+                  "tag" : "Mini-Series",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/show\/5d9c07fae98e47001eb0462c",
+              "key" : "\/library\/metadata\/5d9c07fae98e47001eb0462c\/children",
+              "leafCount" : 9,
+              "originallyAvailableAt" : "2003-03-16",
+              "ratingKey" : "5d9c07fae98e47001eb0462c",
+              "skipChildren" : true,
+              "slug" : "children-of-dune",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "subtype" : "miniSeries",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/A3Q3R7UjSuzIHc9bd6IgRjfdvyn.jpg",
+              "title" : "Children of Dune",
+              "type" : "show",
+              "year" : 2003
+            },
+            "score" : 0.46000000000000002
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1592179200,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/vnd5yDWhO2KH4zsZQ88hxjtZwXt.jpg",
+              "duration" : 240000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c3c3f87001f33fbfc",
+                  "id" : "5d9c046c3c3f87001f33fbfc",
+                  "key" : "\/library\/categories\/animation",
+                  "ratingKey" : "genre_5d9c046c3c3f87001f33fbfc",
+                  "slug" : "animation",
+                  "tag" : "Animation",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c0501ba6eb9001fb9475f",
+                  "id" : "5d9c0501ba6eb9001fb9475f",
+                  "key" : "\/library\/categories\/short",
+                  "ratingKey" : "genre_5d9c0501ba6eb9001fb9475f",
+                  "slug" : "short",
+                  "tag" : "Short",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9e",
+                  "id" : "5d9c046c705e7a001e6c8d9e",
+                  "key" : "\/library\/categories\/mystery",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9e",
+                  "slug" : "mystery",
+                  "tag" : "Mystery",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5eb8f26b6658cc0041c29f7d",
+              "key" : "\/library\/metadata\/5eb8f26b6658cc0041c29f7d",
+              "originallyAvailableAt" : "2020-06-15",
+              "ratingKey" : "5eb8f26b6658cc0041c29f7d",
+              "slug" : "dune-2020",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "subtype" : "short",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/CecUPdnnP22wV1NoRFQaG231zj.jpg",
+              "title" : "Dune",
+              "type" : "movie",
+              "year" : 2020
+            },
+            "score" : 0.42999999999999999
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1407888000,
+              "art" : "https:\/\/metadata-static.plex.tv\/7\/gracenote\/7979b81b3f849f245087f957f9c0dbc9.jpg",
+              "duration" : 5160000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776ade7a53e9001e712410",
+              "key" : "\/library\/metadata\/5d776ade7a53e9001e712410",
+              "originallyAvailableAt" : "2014-08-13",
+              "ratingKey" : "5d776ade7a53e9001e712410",
+              "slug" : "the-dune-2014",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/f\/gracenote\/fd528049f284fba42b21d60ab1765068.jpg",
+              "title" : "The Dune",
+              "type" : "movie",
+              "year" : 2014
+            },
+            "score" : 0.40999999999999998
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1377820800,
+              "art" : "https:\/\/metadata-static.plex.tv\/0\/gracenote\/034d111eb2764e44cc6a9de258d6daa0.jpg",
+              "duration" : 5220000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8da3",
+                  "id" : "5d9c046c705e7a001e6c8da3",
+                  "key" : "\/library\/categories\/documentary",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8da3",
+                  "slug" : "documentary",
+                  "tag" : "Documentary",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5da05bf5af32ed001e0f5563",
+                  "id" : "5da05bf5af32ed001e0f5563",
+                  "key" : "\/library\/categories\/history",
+                  "ratingKey" : "genre_5da05bf5af32ed001e0f5563",
+                  "slug" : "history",
+                  "tag" : "History",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776a14594b2b001e6b2a62",
+              "key" : "\/library\/metadata\/5d776a14594b2b001e6b2a62",
+              "originallyAvailableAt" : "2013-08-30",
+              "ratingKey" : "5d776a14594b2b001e6b2a62",
+              "slug" : "jodorowskys-dune-2013",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/f\/gracenote\/f5a5047ac986d293491dcb3887867710.jpg",
+              "title" : "Jodorowsky's Dune",
+              "type" : "movie",
+              "year" : 2013
+            },
+            "score" : 0.34000000000000002
+          },
+          {
+            "Metadata" : {
+              "addedAt" : -163641600,
+              "art" : "https:\/\/metadata-static.plex.tv\/4\/gracenote\/42bf228b23d18cf2b75c4f6fcd441819.jpg",
+              "duration" : 8820000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776d117a53e9001e750057",
+              "key" : "\/library\/metadata\/5d776d117a53e9001e750057",
+              "originallyAvailableAt" : "1964-10-25",
+              "ratingKey" : "5d776d117a53e9001e750057",
+              "slug" : "woman-in-the-dunes-1964",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/e\/gracenote\/ee1a6c86a888cd6b03c37ab49688163e.jpg",
+              "title" : "Woman in the Dunes",
+              "type" : "movie",
+              "year" : 1964
+            },
+            "score" : 0.29999999999999999
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1606780800,
+              "art" : "https:\/\/metadata-static.plex.tv\/1\/gracenote\/1e3a52d10794e29112461e30982ab015.jpg",
+              "duration" : 5707953,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c7b5c2e001e64c612",
+                  "id" : "5d9c046c7b5c2e001e64c612",
+                  "key" : "\/library\/categories\/horror",
+                  "ratingKey" : "genre_5d9c046c7b5c2e001e64c612",
+                  "slug" : "horror",
+                  "tag" : "Horror",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5f677caa4b4dd900426b410a",
+              "key" : "\/library\/metadata\/5f677caa4b4dd900426b410a",
+              "originallyAvailableAt" : "2020-12-01",
+              "playableKey" : "provider:\/\/tv.plex.provider.vod\/library\/metadata\/5f677caa4b4dd900426b410a",
+              "ratingKey" : "5f677caa4b4dd900426b410a",
+              "slug" : "dune-drifter-2020",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/e\/gracenote\/e0e6ae4ec38c63fafc15b1e13614a21f.jpg",
+              "title" : "Dune Drifter",
+              "type" : "movie",
+              "year" : 2020
+            },
+            "score" : 0.28999999999999998
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1639180800,
+              "art" : "https:\/\/metadata-static.plex.tv\/a\/gracenote\/a98880387ca5fa8a0dd81fe59d9ef8e7.jpg",
+              "duration" : 5040000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776efaf617c90020197fd2",
+              "key" : "\/library\/metadata\/5d776efaf617c90020197fd2",
+              "originallyAvailableAt" : "2021-12-11",
+              "ratingKey" : "5d776efaf617c90020197fd2",
+              "slug" : "the-dunes-2021",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/5\/gracenote\/5ccb958dab2b590ddfd0ddf5b578134d.jpg",
+              "title" : "The Dunes",
+              "type" : "movie",
+              "year" : 2021
+            },
+            "score" : 0.28000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1635465600,
+              "art" : "https:\/\/metadata-static.plex.tv\/a\/gracenote\/a506146db6ff01afddbb765ae0e8f147.jpg",
+              "duration" : 5485229,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c7b5c2e001e64c612",
+                  "id" : "5d9c046c7b5c2e001e64c612",
+                  "key" : "\/library\/categories\/horror",
+                  "ratingKey" : "genre_5d9c046c7b5c2e001e64c612",
+                  "slug" : "horror",
+                  "tag" : "Horror",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/613c7a68c87f250197d893f9",
+              "key" : "\/library\/metadata\/613c7a68c87f250197d893f9",
+              "originallyAvailableAt" : "2021-10-29",
+              "playableKey" : "provider:\/\/tv.plex.provider.vod\/library\/metadata\/613c7a68c87f250197d893f9",
+              "ratingKey" : "613c7a68c87f250197d893f9",
+              "slug" : "planet-dune-2021",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/3\/gracenote\/39f0142e4b23b367d0542fede7cf219d.jpg",
+              "title" : "Planet Dune",
+              "type" : "movie",
+              "year" : 2021
+            },
+            "score" : 0.28000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 664156800,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/5K04yOfWvjN4KCYLJz7hLXeNqqo.jpg",
+              "duration" : 5617653,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8daa",
+                  "id" : "5d9c046c705e7a001e6c8daa",
+                  "key" : "\/library\/categories\/fantasy",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8daa",
+                  "slug" : "fantasy",
+                  "tag" : "Fantasy",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776a57ad5437001f77aa80",
+              "key" : "\/library\/metadata\/5d776a57ad5437001f77aa80",
+              "originallyAvailableAt" : "1991-01-18",
+              "playableKey" : "provider:\/\/tv.plex.provider.vod\/library\/metadata\/5d776a57ad5437001f77aa80",
+              "ratingKey" : "5d776a57ad5437001f77aa80",
+              "slug" : "dune-warriors-1991",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/kkFtT7MzOipbxB5wvJlHTZlB0vB.jpg",
+              "title" : "Dune Warriors",
+              "type" : "movie",
+              "year" : 1991
+            },
+            "score" : 0.28000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1628380800,
+              "art" : "https:\/\/metadata-static.plex.tv\/7\/gracenote\/7521e70d283e00e03e95da0f902bee6f.jpg",
+              "duration" : 4200000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c2",
+                  "id" : "5d9c046c2192ba001f2ff6c2",
+                  "key" : "\/library\/categories\/action",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c2",
+                  "slug" : "action",
+                  "tag" : "Action",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c3",
+                  "id" : "5d9c046c2192ba001f2ff6c3",
+                  "key" : "\/library\/categories\/adventure",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c3",
+                  "slug" : "adventure",
+                  "tag" : "Adventure",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8daa",
+                  "id" : "5d9c046c705e7a001e6c8daa",
+                  "key" : "\/library\/categories\/fantasy",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8daa",
+                  "slug" : "fantasy",
+                  "tag" : "Fantasy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c4",
+                  "id" : "5d9c046c2192ba001f2ff6c4",
+                  "key" : "\/library\/categories\/sci-fi",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c4",
+                  "slug" : "sci-fi",
+                  "tag" : "Sci-Fi",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/6077fd151bc3690036e668a9",
+              "key" : "\/library\/metadata\/6077fd151bc3690036e668a9",
+              "originallyAvailableAt" : "2021-08-08",
+              "ratingKey" : "6077fd151bc3690036e668a9",
+              "slug" : "dune-world-2021",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/metadata-static.plex.tv\/3\/gracenote\/3dc914541cedd6d44434c72c5f8a1a0a.jpg",
+              "title" : "Dune World",
+              "type" : "movie",
+              "year" : 2021
+            },
+            "score" : 0.28000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : -5529600,
+              "duration" : 360000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c3c3f87001f33fbfc",
+                  "id" : "5d9c046c3c3f87001f33fbfc",
+                  "key" : "\/library\/categories\/animation",
+                  "ratingKey" : "genre_5d9c046c3c3f87001f33fbfc",
+                  "slug" : "animation",
+                  "tag" : "Animation",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c0501ba6eb9001fb9475f",
+                  "id" : "5d9c0501ba6eb9001fb9475f",
+                  "key" : "\/library\/categories\/short",
+                  "ratingKey" : "genre_5d9c0501ba6eb9001fb9475f",
+                  "slug" : "short",
+                  "tag" : "Short",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d99",
+                  "id" : "5d9c046c705e7a001e6c8d99",
+                  "key" : "\/library\/categories\/comedy",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d99",
+                  "slug" : "comedy",
+                  "tag" : "Comedy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c08fddd001f28ab9e",
+                  "id" : "5d9c046c08fddd001f28ab9e",
+                  "key" : "\/library\/categories\/family",
+                  "ratingKey" : "genre_5d9c046c08fddd001f28ab9e",
+                  "slug" : "family",
+                  "tag" : "Family",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5d776c0fad5437001f7b2864",
+              "key" : "\/library\/metadata\/5d776c0fad5437001f7b2864",
+              "originallyAvailableAt" : "1969-10-29",
+              "ratingKey" : "5d776c0fad5437001f7b2864",
+              "slug" : "dune-bug-1969",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "subtype" : "short",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/hHzaFNSH03hRWjER1FnyuBFBEp6.jpg",
+              "title" : "Dune Bug",
+              "type" : "movie",
+              "year" : 1969
+            },
+            "score" : 0.28000000000000003
+          },
+          {
+            "Metadata" : {
+              "addedAt" : 1622592000,
+              "art" : "https:\/\/image.tmdb.org\/t\/p\/original\/nWiKdO1ZQVJ1N6NhAhjhrF6mVTB.jpg",
+              "duration" : 6180000,
+              "Genre" : [
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9a",
+                  "id" : "5d9c046c705e7a001e6c8d9a",
+                  "key" : "\/library\/categories\/drama",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9a",
+                  "slug" : "drama",
+                  "tag" : "Drama",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8daa",
+                  "id" : "5d9c046c705e7a001e6c8daa",
+                  "key" : "\/library\/categories\/fantasy",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8daa",
+                  "slug" : "fantasy",
+                  "tag" : "Fantasy",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c705e7a001e6c8d9e",
+                  "id" : "5d9c046c705e7a001e6c8d9e",
+                  "key" : "\/library\/categories\/mystery",
+                  "ratingKey" : "genre_5d9c046c705e7a001e6c8d9e",
+                  "slug" : "mystery",
+                  "tag" : "Mystery",
+                  "type" : "hub"
+                },
+                {
+                  "context" : "tag.genre",
+                  "filter" : "genre=5d9c046c2192ba001f2ff6c5",
+                  "id" : "5d9c046c2192ba001f2ff6c5",
+                  "key" : "\/library\/categories\/thriller",
+                  "ratingKey" : "genre_5d9c046c2192ba001f2ff6c5",
+                  "slug" : "thriller",
+                  "tag" : "Thriller",
+                  "type" : "hub"
+                }
+              ],
+              "guid" : "plex:\/\/movie\/5f409553ce2564003f9e2aee",
+              "key" : "\/library\/metadata\/5f409553ce2564003f9e2aee",
+              "originallyAvailableAt" : "2021-06-02",
+              "ratingKey" : "5f409553ce2564003f9e2aee",
+              "slug" : "dune-dreams-2021",
+              "source" : "provider:\/\/tv.plex.provider.discover",
+              "thumb" : "https:\/\/image.tmdb.org\/t\/p\/original\/5UI57QaaKArOx7vUrmHQ8symLPj.jpg",
+              "title" : "Dune Dreams",
+              "type" : "movie",
+              "year" : 2021
+            },
+            "score" : 0.28000000000000003
+          }
+        ],
+        "size" : 20,
+        "title" : "More Ways To Watch"
+      }
+    ],
+    "size" : 1,
+    "suggestedTerms" : [
+      "Dune: Part Three",
+      "Dune: Part Two",
+      "Dune: Prophecy",
+      "dunes",
+      "Jodorowsky's Dune",
+      "Woman in the Dunes",
+      "Children of Dune"
+    ]
+  },
+  "resultCount" : 20,
+  "searchProviders" : "discover,PLEXAVOD",
+  "searchTypes" : "movies,tv"
+}

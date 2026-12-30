@@ -167,54 +167,84 @@ struct TopSearchControl: View {
                     Spacer(minLength: 0)
                 }
             }
-        } else if app.searchLoading {
-            panelRow {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text("Searching…")
-                        .font(.system(size: 13))
-                        .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
-                    Spacer(minLength: 0)
+        } else if app.searchResults.isEmpty && app.catalogSearchDisplay.isEmpty {
+            if app.searchLoading || app.catalogSearchLoading {
+                panelRow {
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        Text("Searching…")
+                            .font(.system(size: 13))
+                            .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
+                        Spacer(minLength: 0)
+                    }
                 }
-            }
-        } else if let error = app.searchError {
-            panelRow {
-                HStack(spacing: 10) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 13))
-                        .foregroundStyle(theme.warning)
-                    Text(error)
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
-                        .lineLimit(3)
-                    Spacer(minLength: 0)
-                    Button("Retry") { app.searchDebounced() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+            } else if let error = app.searchError ?? app.catalogSearchError {
+                panelRow {
+                    HStack(spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.system(size: 13))
+                            .foregroundStyle(theme.warning)
+                        Text(error)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
+                            .lineLimit(3)
+                        Spacer(minLength: 0)
+                        Button("Retry") { app.searchDebounced() }
+                            .buttonStyle(.plain)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
                 }
-            }
-        } else if app.searchResults.isEmpty {
-            panelRow {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 14, weight: .light))
-                        .foregroundStyle(theme.textTertiary)
-                    Text("No results for “\(app.trimmedSearchQuery)”")
-                        .font(.system(size: 13))
-                        .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
-                    Spacer(minLength: 0)
+            } else {
+                panelRow {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 14, weight: .light))
+                            .foregroundStyle(theme.textTertiary)
+                        Text("No results for “\(app.trimmedSearchQuery)”")
+                            .font(.system(size: 13))
+                            .foregroundStyle(theme.isDark ? Color.white.opacity(0.88) : theme.textSecondary)
+                        Spacer(minLength: 0)
+                    }
                 }
             }
         } else {
             VStack(spacing: 0) {
                 ScrollView {
-                    LazyVStack(spacing: 2) {
+                    LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(app.searchResults) { item in
                             SearchResultRow(item: item, compact: true) {
                                 app.push(.item(ratingKey: item.ratingKey))
                                 collapse()
                             }
+                        }
+                        if !app.catalogSearchDisplay.isEmpty {
+                            HStack(spacing: 6) {
+                                Text("Plex Catalog")
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                    .foregroundStyle(theme.isDark ? Color.white.opacity(0.75) : theme.textSecondary)
+                                Text("may not be on this server")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(theme.isDark ? Color.white.opacity(0.55) : theme.textTertiary)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.top, 8)
+                            .padding(.bottom, 2)
+                            ForEach(app.catalogSearchDisplay) { result in
+                                CatalogSearchRow(result: result, compact: true)
+                            }
+                        }
+                        if app.searchLoading || app.catalogSearchLoading {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Searching…")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(theme.isDark ? Color.white.opacity(0.8) : theme.textSecondary)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
                         }
                     }
                     .padding(6)

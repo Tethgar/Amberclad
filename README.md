@@ -21,7 +21,7 @@ Sandboxed, hardened macOS Plex client built with SwiftUI, AppKit, and Swift 6. A
 
 ## Features
 
-- **Browse**: Home (Continue Watching + promoted hubs), account **Watchlist** (Plex Discover list matched to the active server, sortable, adjustable poster grid, cached offline read-only), paged/filterable Library grid (including Available Offline), live Search, media Detail pages with watch toggles, and server Activity (live sessions + per-user history).
+- **Browse**: Home (Continue Watching + promoted hubs), account **Watchlist** (Plex Discover list matched to the active server, sortable, adjustable poster grid, cached offline read-only), paged/filterable Library grid (including Available Offline), live Search (library results plus Plex's global catalog with watchlist add/remove), media Detail pages with watch toggles, and server Activity (live sessions + per-user history).
 - **Persistent player**: Inline, floating mini player, and in-window full-screen stage share one AetherEngine surface without restarting playback. Includes Liquid Glass scrub rail + control capsule, video scrub previews, click-video-to-play/pause, hover tooltips and accent highlights, skip intro/credits, Next Episode, PiP, Now Playing, Reduce Motion, and redacted Playback Info (More menu) / diagnostics export.
 - **Native playback**: Originals play via loopback remux or software decode (MKV and modern codecs). Native HDR10/HLG and Dolby Vision P5/P8.1/P8.4; P7 plays as P8.1 (MEL lossless, FEL dropped). Plex never transcodes DV video.
 - **Audio & subtitles**: E-AC-3 JOC/Atmos copy, TrueHD/DTS bridging and decode, PGS/ASS subtitles, and adjustable overlay styling.
@@ -74,12 +74,12 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 | Path | Purpose |
 | --- | --- |
 | `Amberclad/` | App target: `Views/` (incl. `Views/Player/`), `Playback/` (AetherEngine host, presentation, Dynamic Theater, gates), `Sync/`, `Downloads/`, `Watchlist/`, and `AppState` |
-| `Packages/AmbercladCore/Sources/PlexKit/` | Auth, cloud/server clients, typed models, session cache, Keychain vault, activity, watchlist, and `/downloadQueue` |
+| `Packages/AmbercladCore/Sources/PlexKit/` | Auth, cloud/server clients, typed models, session cache, Keychain vault, activity, watchlist, Discover catalog search, and `/downloadQueue` |
 | `Packages/AmbercladCore/Sources/PlaybackKit/` | Playback planner, presentation state machine, Dynamic Theater core, scrubber/skip/PiP models |
 | `Packages/AmbercladCore/Sources/SyncKit/` | Durable outbox, reconciler, explicit intents, and exactly-once completion tracker |
 | `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resume download engine, Compatible queue lifecycle, integrity, and storage policies |
 | `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema (v3), migrations, and stores for sync, history, downloads, and the watchlist cache |
-| `Packages/AmbercladCore/Tests/` | 698 unit tests across all five core modules |
+| `Packages/AmbercladCore/Tests/` | 705 unit tests across all five core modules |
 | `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`), DV fixture verification script, and `update-appcast.sh` |
 | `docs/` | Phase notes, smoke matrices, and sanitized API fixtures |
 

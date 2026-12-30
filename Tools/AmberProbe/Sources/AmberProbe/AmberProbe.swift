@@ -1462,19 +1462,12 @@ final class Probe {
         }, name: "home-users.json", directory: outDirectory)
     }
 
-    /// `as-user` — switch to a home user and GET one library item as them.
-    /// This is the D14 restricted-item probe: an item the admin can see but a
-    /// restricted user gets 403 for is exactly the entitlement signal the app
-    /// maps to `.restricted`. The switch yields a short-lived user token that
-    /// is kept IN MEMORY ONLY (Phase 0 precedent): never printed, logged,
-    /// written to probe state, or included in fixtures. The per-user server
-    /// token follows the same discipline. The switch creates a transient user
-    /// session that expires server-side; nothing is persisted.
-    func asUser(ratingKey: String, userQuery: String, target: String, outDirectory: URL) async throws {
-        try requireLiveProbe(command: "as-user")
-        guard !userQuery.isEmpty else {
-            throw CommandError("Usage: amberprobe as-user <ratingKey> --user <name|id-prefix> [host:port] [--out dir]")
-        }
+    /// Resolve a home-user profile by exact title or unique title/id prefix,
+    /// switch to it with the admin account JWT, and return its short-lived
+    /// user token. The token stays IN MEMORY ONLY (Phase 0 precedent, D14):
+    /// never printed, logged, written to probe state, or included in fixtures.
+    /// Shared by `as-user` and `discover-search --roundtrip --user`.
+    func switchToHomeUser(_ userQuery: String) async throws -> (profile: HomeUserProfile, token: String, switchStatus: Int) {
         let profiles = try await fetchHomeUsers()
         let q = userQuery.lowercased()
         let exact = profiles.first(where: { $0.title.lowercased() == q })
@@ -1486,9 +1479,7 @@ final class Probe {
         else if prefixMatches.count == 1 { chosen = prefixMatches[0] }
         else if prefixMatches.isEmpty { throw CommandError("No home user matches \"\(userQuery)\". Run `home-users` to list profiles.") }
         else { throw CommandError("Ambiguous user \"\(userQuery)\": \(prefixMatches.map(\.title).joined(separator: ", "))") }
-        print("as-user: \"\(chosen.summary)\"")
 
-        // 1. Switch → short-lived user token (memory only, never printed).
         guard let accountToken = state.authToken, !accountToken.isEmpty else { throw CommandError("Not signed in. Run `login` first.") }
         var switchHeaders = identityHeaders()
         switchHeaders["X-Plex-Token"] = accountToken
@@ -1504,7 +1495,41 @@ final class Probe {
             // shape manually if this ever fires.
             throw CommandError("switch -> HTTP \(switchHTTP.statusCode) but no plausible user token located; response shape may have changed — inspect manually (body withheld: it may contain the user token)")
         }
-        print("  switch -> HTTP \(switchHTTP.statusCode); user token acquired (memory-only, never printed)")
+        return (chosen, userToken, switchHTTP.statusCode)
+    }
+
+    /// Discover ratingKeys are 24-character hex (MongoDB ObjectID shape);
+    /// PMS numeric ratingKeys never match, so the shape test safely
+    /// discriminates watchlist-consumable keys (specs/watchlist.md).
+    static func is24Hex(_ value: String) -> Bool {
+        value.count == 24 && value.allSatisfy { $0.isHexDigit }
+    }
+
+    /// Filename-safe slug for fixture names derived from a search query.
+    static func fixtureSlug(_ query: String) -> String {
+        var slug = String(query.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" })
+        while slug.contains("--") { slug = slug.replacingOccurrences(of: "--", with: "-") }
+        slug = slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return slug.isEmpty ? "query" : String(slug.prefix(40))
+    }
+
+    /// `as-user` — switch to a home user and GET one library item as them.
+    /// This is the D14 restricted-item probe: an item the admin can see but a
+    /// restricted user gets 403 for is exactly the entitlement signal the app
+    /// maps to `.restricted`. The switch yields a short-lived user token that
+    /// is kept IN MEMORY ONLY (Phase 0 precedent): never printed, logged,
+    /// written to probe state, or included in fixtures. The per-user server
+    /// token follows the same discipline. The switch creates a transient user
+    /// session that expires server-side; nothing is persisted.
+    func asUser(ratingKey: String, userQuery: String, target: String, outDirectory: URL) async throws {
+        try requireLiveProbe(command: "as-user")
+        guard !userQuery.isEmpty else {
+            throw CommandError("Usage: amberprobe as-user <ratingKey> --user <name|id-prefix> [host:port] [--out dir]")
+        }
+        // 1. Switch → short-lived user token (memory only, never printed).
+        let (chosen, userToken, switchStatus) = try await switchToHomeUser(userQuery)
+        print("as-user: \"\(chosen.summary)\"")
+        print("  switch -> HTTP \(switchStatus); user token acquired (memory-only, never printed)")
 
         // 2. Identify the target server unauthenticated (mirrors findServer).
         let base = parseTarget(target)
@@ -1911,6 +1936,286 @@ final class Probe {
         print(text.prefix(6000))
     }
 
+    // MARK: - Discover catalog search live probe (2026-12-29)
+
+    /// `discover-search` — validates the global catalog (Discover) search wire
+    /// contract researched 2026-12-29 (private brain: specs/discover-search.md)
+    /// against `https://discover.provider.plex.tv/library/search`: required
+    /// `searchTypes`, `searchProviders` groups (AVOD `plex` vs `external`),
+    /// `limit` floor, container-pagination ignore, and the decision-critical
+    /// fact whether `Metadata.ratingKey` is the 24-char-hex Discover key the
+    /// watchlist actions consume directly. `--roundtrip` proves it end-to-end
+    /// (addToWatchlist → userState → removeFromWatchlist, net-zero). Tokens
+    /// are header-only; `--no-token` runs test the anonymous-read claim.
+    /// Fixtures are sanitized by `writeFixture`; stage outside the repo,
+    /// token-scan, then copy into docs.
+    func discoverSearch(query: String, outDirectory: URL, limit: Int, providers: String,
+                        searchTypes: String, anonymous: Bool, containerStart: Int?,
+                        roundtrip: Bool, roundtripUser: String?, includeMetadata: Bool) async throws {
+        try requireLiveProbe(command: "discover-search")
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedQuery.isEmpty else {
+            throw CommandError("Usage: amberprobe discover-search --query \"<text>\" [--limit N] [--providers discover,PLEXAVOD] [--types movies,tv] [--no-token] [--container-start N] [--include-metadata] [--roundtrip [--user <name|id-prefix>]] [--out dir]")
+        }
+
+        var headers = identityHeaders()
+        if !anonymous {
+            guard let accountToken = state.authToken, !accountToken.isEmpty else {
+                throw CommandError("Not signed in. Run `login` first (or pass --no-token to test the anonymous-read claim).")
+            }
+            headers["X-Plex-Token"] = accountToken
+        }
+
+        var components = URLComponents(string: "https://discover.provider.plex.tv/library/search")!
+        var queryItems = [
+            URLQueryItem(name: "query", value: trimmedQuery),
+            URLQueryItem(name: "searchTypes", value: searchTypes),
+            URLQueryItem(name: "searchProviders", value: providers),
+            URLQueryItem(name: "limit", value: "\(max(1, limit))"),
+        ]
+        if let containerStart {
+            queryItems.append(URLQueryItem(name: "X-Plex-Container-Start", value: "\(containerStart)"))
+        }
+        if includeMetadata {
+            queryItems.append(URLQueryItem(name: "includeMetadata", value: "1"))
+        }
+        components.queryItems = queryItems
+        guard let url = components.url else { throw CommandError("Could not build the discover-search URL") }
+
+        print("discover-search: GET /library/search query=\"\(trimmedQuery)\" types=\(searchTypes) providers=\(providers) limit=\(limit) metadata=\(includeMetadata ? "yes" : "no") token=\(anonymous ? "NO (--no-token)" : "yes (header-only)")\(containerStart.map { " containerStart=\($0)" } ?? "")")
+        let (data, http) = try await rawRequest(url, headers: headers, label: "discover search")
+        print("  -> HTTP \(http.statusCode)")
+        guard (200..<300).contains(http.statusCode) else {
+            throw CommandError("search -> HTTP \(http.statusCode): \(redactedBodyPreview(data, limit: 300))")
+        }
+        guard let root = JSON.object(data) else {
+            throw CommandError("search response was not a JSON object (Accept: application/json may have been ignored): \(redactedBodyPreview(data, limit: 200))")
+        }
+        let container = (root["MediaContainer"] as? [String: Any]) ?? root
+        let groups = (container["SearchResults"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }
+        print("  container identifier=\(container["identifier"] as? String ?? "?") size=\(container["size"] as? Int ?? -1) groups=\(groups.count)")
+
+        var flat: [(groupID: String, groupTitle: String, metadata: [String: Any])] = []
+        for group in groups {
+            let groupID = (group["id"] as? String) ?? "?"
+            let groupTitle = (group["title"] as? String) ?? ""
+            print("  group \"\(groupID)\" (\(groupTitle)) size=\(group["size"] as? Int ?? -1)")
+            for entry in (group["SearchResult"] as? [Any] ?? []) {
+                guard let obj = entry as? [String: Any], let metadata = obj["Metadata"] as? [String: Any] else { continue }
+                flat.append((groupID, groupTitle, metadata))
+            }
+        }
+
+        // Decision-critical validation: watchlist-consumable results must carry
+        // a 24-char-hex discover ratingKey (specs/watchlist.md key shape).
+        var hexCount = 0
+        var guidPresentCount = 0
+        for item in flat {
+            if Self.is24Hex(item.metadata["ratingKey"] as? String ?? "") { hexCount += 1 }
+            if item.metadata["guid"] != nil { guidPresentCount += 1 }
+        }
+        print("  results: \(flat.count) total | ratingKey 24-hex: \(hexCount)/\(flat.count) | lowercase guid present: \(guidPresentCount)")
+        for (index, item) in flat.prefix(10).enumerated() {
+            let meta = item.metadata
+            let ratingKey = meta["ratingKey"] as? String ?? ""
+            let keyShape = ratingKey.isEmpty ? "MISSING" : "\(ratingKey.count)ch/\(Self.is24Hex(ratingKey) ? "hex" : "NOT-hex")"
+            print("    [\(index + 1)] (\(item.groupID)) \(meta["type"] as? String ?? "?") \"\(meta["title"] as? String ?? "?")\" year=\(meta["year"].map { String(describing: $0) } ?? "—") ratingKey=\(keyShape)")
+        }
+
+        var fixture: [String: Any] = [
+            "command": "discover-search",
+            "capturedAt": iso8601(Date()),
+            "query": trimmedQuery,
+            "searchTypes": searchTypes,
+            "searchProviders": providers,
+            "limitRequested": limit,
+            "anonymous": anonymous,
+            "includeMetadata": includeMetadata,
+            "httpStatus": http.statusCode,
+            "containerIdentifier": container["identifier"] as? String ?? "",
+            "containerSize": container["size"] as? Int ?? 0,
+            "resultCount": flat.count,
+            "ratingKey24HexCount": hexCount,
+            "lowercaseGuidPresentCount": guidPresentCount,
+            "response": container,
+        ]
+        if let containerStart { fixture["containerStartSent"] = containerStart }
+
+        if roundtrip {
+            guard let target = flat.first(where: { Self.is24Hex($0.metadata["ratingKey"] as? String ?? "") }),
+                  let ratingKey = target.metadata["ratingKey"] as? String else {
+                throw CommandError("--roundtrip: no search result carries a 24-hex discover ratingKey; contract not confirmed")
+            }
+            let title = (target.metadata["title"] as? String) ?? "?"
+            print("  roundtrip: \"\(title)\" ratingKey=\(ratingKey) (\(target.groupID) group)")
+            fixture["roundtrip"] = try await watchlistRoundtrip(ratingKey: ratingKey, title: title, groupID: target.groupID, roundtripUser: roundtripUser)
+        }
+
+        var nameSuffix = ""
+        if anonymous { nameSuffix += "-no-token" }
+        if let containerStart { nameSuffix += "-container-start\(containerStart)" }
+        if limit != 20 { nameSuffix += "-limit\(limit)" }
+        if includeMetadata { nameSuffix += "-include-metadata" }
+        if roundtrip { nameSuffix += "-roundtrip" }
+        try Self.writeFixture(fixture, name: "discover-search-\(Self.fixtureSlug(trimmedQuery))\(nameSuffix).json", directory: outDirectory)
+    }
+
+    /// Watchlist add → userState → remove round trip on one search-result
+    /// ratingKey (net-zero on the chosen profile). Default: the admin account
+    /// token; `--user` switches to a managed profile (memory-only token, D14
+    /// precedent). Never prints or persists any token.
+    func watchlistRoundtrip(ratingKey: String, title: String, groupID: String, roundtripUser: String?) async throws -> [String: Any] {
+        var token = state.authToken ?? ""
+        var profile = "admin account token"
+        var switchStatus: Int?
+        if let userQuery = roundtripUser, !userQuery.isEmpty {
+            let switched = try await switchToHomeUser(userQuery)
+            token = switched.token
+            switchStatus = switched.switchStatus
+            profile = "managed profile \"\(switched.profile.title)\" (memory-only token)"
+        }
+        guard !token.isEmpty else { throw CommandError("--roundtrip requires a signed-in account token (run `login` first)") }
+
+        var watchlistHeaders = identityHeaders()
+        watchlistHeaders["X-Plex-Token"] = token
+
+        func countWatchlist() async throws -> Int {
+            var c = URLComponents(string: "https://discover.provider.plex.tv/library/sections/watchlist/all")!
+            c.queryItems = [
+                URLQueryItem(name: "includeCollections", value: "1"),
+                URLQueryItem(name: "X-Plex-Container-Start", value: "0"),
+                URLQueryItem(name: "X-Plex-Container-Size", value: "1"),
+            ]
+            guard let url = c.url else { throw CommandError("Invalid watchlist count URL") }
+            let (d, h) = try await rawRequest(url, headers: watchlistHeaders, label: "watchlist count")
+            guard (200..<300).contains(h.statusCode), let obj = JSON.object(d) else {
+                throw CommandError("watchlist count -> HTTP \(h.statusCode) (expected 2xx + totalSize)")
+            }
+            let mc = (obj["MediaContainer"] as? [String: Any]) ?? obj
+            guard let total = mc["totalSize"] as? Int else {
+                throw CommandError("watchlist count response missing totalSize (HTTP \(h.statusCode))")
+            }
+            return total
+        }
+
+        func userState() async throws -> (status: Int, watchlisted: Bool?, preview: String) {
+            guard let url = URL(string: "https://discover.provider.plex.tv/library/metadata/\(ratingKey)/userState") else {
+                throw CommandError("Invalid userState URL")
+            }
+            let (d, h) = try await rawRequest(url, headers: watchlistHeaders, label: "userState")
+            var watchlisted: Bool?
+            if let obj = JSON.object(d) {
+                let mc = (obj["MediaContainer"] as? [String: Any]) ?? obj
+                if let states = mc["UserState"] as? [Any],
+                   let first = states.first as? [String: Any] {
+                    // watchlistedAt is a numeric epoch-seconds value when the
+                    // item is listed and the key is absent when not (live
+                    // fixture 2026-12-29); tolerate a String shape defensively.
+                    if let value = first["watchlistedAt"] {
+                        switch value {
+                        case let string as String: watchlisted = !string.isEmpty
+                        case let number as NSNumber: watchlisted = number.intValue > 0
+                        default: watchlisted = false
+                        }
+                    } else {
+                        watchlisted = false
+                    }
+                }
+            }
+            return (h.statusCode, watchlisted, redactedBodyPreview(d, limit: 240))
+        }
+
+        let beforeCount = try await countWatchlist()
+        print("    watchlist before: \(beforeCount) item(s)")
+
+        // Net-zero guard (verifier fix 2026-12-29): never remove an item this
+        // run did not add. If the catalog item is already watchlisted, skip
+        // both mutations instead of leaving the account net-negative.
+        let preAdd = try await userState()
+        // Unknown pre-state must not fall through to mutations: a failed or
+        // odd-shape userState read could hide an existing membership and make
+        // the remove net-negative (verifier nit 2026-12-29).
+        guard (200..<300).contains(preAdd.status), preAdd.watchlisted != nil else {
+            throw CommandError("pre-add userState unreadable (HTTP \(preAdd.status)) — refusing to mutate")
+        }
+        let alreadyWatchlisted = preAdd.watchlisted == true
+        print("    userState before add: HTTP \(preAdd.status), watchlistedAt=\(preAdd.watchlisted.map { $0 ? "yes" : "no" } ?? "unknown")")
+
+        var addStatus = 0
+        var addPreview = ""
+        var removeStatus = 0
+        var removePreview = ""
+        if alreadyWatchlisted {
+            print("    item already watchlisted — skipping add and remove (net-zero preserved)")
+        } else {
+            guard let addURL = URL(string: "https://discover.provider.plex.tv/actions/addToWatchlist?ratingKey=\(ratingKey)") else {
+                throw CommandError("Invalid addToWatchlist URL")
+            }
+            let (addData, addHTTP) = try await rawRequest(addURL, method: "PUT", headers: watchlistHeaders, label: "addToWatchlist")
+            addStatus = addHTTP.statusCode
+            addPreview = redactedBodyPreview(addData, limit: 120)
+            print("    addToWatchlist -> HTTP \(addStatus): \(addPreview)")
+        }
+        // Read membership BETWEEN the two mutations (verifier follow-up
+        // 2026-12-29): an after-add read taken post-remove sees the removed
+        // state and mis-verdicts a healthy round trip.
+        let afterAdd = try await userState()
+        let afterAddCount = try await countWatchlist()
+        print("    userState after add: HTTP \(afterAdd.status), watchlistedAt=\(afterAdd.watchlisted.map { $0 ? "yes" : "no" } ?? "unknown") | count \(beforeCount) → \(afterAddCount)")
+        print("    userState body: \(afterAdd.preview)")
+
+        if !alreadyWatchlisted {
+            guard let removeURL = URL(string: "https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=\(ratingKey)") else {
+                throw CommandError("Invalid removeFromWatchlist URL")
+            }
+            let (removeData, removeHTTP) = try await rawRequest(removeURL, method: "PUT", headers: watchlistHeaders, label: "removeFromWatchlist")
+            removeStatus = removeHTTP.statusCode
+            removePreview = redactedBodyPreview(removeData, limit: 120)
+            print("    removeFromWatchlist -> HTTP \(removeStatus): \(removePreview)")
+        }
+        let afterRemove = try await userState()
+        let afterRemoveCount = try await countWatchlist()
+        print("    userState after remove: HTTP \(afterRemove.status), watchlistedAt=\(afterRemove.watchlisted.map { $0 ? "yes" : "no" } ?? "unknown") | count \(afterAddCount) → \(afterRemoveCount)")
+        print("    userState body: \(afterRemove.preview)")
+
+        // Count transitions are the primary membership evidence (add/remove are
+        // 2xx-empty-container by contract); the userState body is supplementary
+        // shape evidence for the fixture.
+        let addAccepted = (200..<300).contains(addStatus)
+        let removeAccepted = (200..<300).contains(removeStatus)
+        let verdict: String
+        if alreadyWatchlisted {
+            verdict = "SKIPPED — catalog item already watchlisted; add/remove not performed (net-zero preserved)"
+        } else if addAccepted, removeAccepted, afterAddCount > beforeCount, afterRemoveCount == beforeCount {
+            verdict = "PASS — search ratingKey added to and removed from the live watchlist (count \(beforeCount) → \(afterAddCount) → \(beforeCount), net-zero)"
+        } else {
+            verdict = "INCONCLUSIVE — inspect statuses/counts above"
+        }
+        print("RESULT: discover-search ratingKey → watchlist round trip: \(verdict)")
+
+        var roundtrip: [String: Any] = [
+            "profile": profile,
+            "ratingKey": ratingKey,
+            "title": title,
+            "groupID": groupID,
+            "watchlistCountBefore": beforeCount,
+            "addStatus": addStatus,
+            "userStateAfterAddStatus": afterAdd.status,
+            "watchlistedAfterAdd": afterAdd.watchlisted.map { $0 as Any } ?? NSNull(),
+            "userStateAfterAddPreview": afterAdd.preview,
+            "watchlistCountAfterAdd": afterAddCount,
+            "removeStatus": removeStatus,
+            "userStateAfterRemoveStatus": afterRemove.status,
+            "watchlistedAfterRemove": afterRemove.watchlisted.map { $0 as Any } ?? NSNull(),
+            "userStateAfterRemovePreview": afterRemove.preview,
+            "watchlistCountAfterRemove": afterRemoveCount,
+            "skippedAlreadyWatchlisted": alreadyWatchlisted,
+            "verdict": verdict,
+        ]
+        if let switchStatus { roundtrip["switchStatus"] = switchStatus }
+        return roundtrip
+    }
+
     // MARK: - Live-probe argument parsing (Step 16 commands)
 
     /// `--out <dir>` override; otherwise the default staging directory.
@@ -1970,6 +2275,7 @@ final class Probe {
               amberprobe entitlement <ratingKey> [host:port] [--out dir]      (bad-token 401 / nonexistent-key 404)
               amberprobe home-users [--out dir]                                (lists home-user profiles; sanitized; D14 prep)
               amberprobe as-user <ratingKey> --user <name|id-prefix> [host:port] [--out dir]  (switch to a home user + GET one item as them; restricted-item evidence for D14; tokens memory-only)
+              amberprobe discover-search --query "<text>" [--limit N] [--providers discover,PLEXAVOD] [--types movies,tv] [--no-token] [--container-start N] [--include-metadata] [--roundtrip [--user <name|id-prefix>]] [--out dir]  (global catalog search contract evidence; --roundtrip proves a search ratingKey drives addToWatchlist/removeFromWatchlist net-zero; tokens header-only)
             """)
             return
         }
@@ -2066,6 +2372,20 @@ final class Probe {
                 throw CommandError("as-user requires --user <name|id-prefix> (run `home-users` to list profiles)")
             }
             try await asUser(ratingKey: ratingKey, userQuery: user, target: target, outDirectory: outDirectory(from: args))
+        case "discover-search":
+            guard let query = flagValue(args, "--query") else {
+                throw CommandError("Usage: amberprobe discover-search --query \"<text>\" [--limit N] [--providers discover,PLEXAVOD] [--types movies,tv] [--no-token] [--container-start N] [--include-metadata] [--roundtrip [--user <name|id-prefix>]] [--out dir]")
+            }
+            try await discoverSearch(query: query,
+                                     outDirectory: outDirectory(from: args),
+                                     limit: Int(flagValue(args, "--limit") ?? "20") ?? 20,
+                                     providers: flagValue(args, "--providers") ?? "discover,PLEXAVOD",
+                                     searchTypes: flagValue(args, "--types") ?? "movies,tv",
+                                     anonymous: args.contains("--no-token"),
+                                     containerStart: Int(flagValue(args, "--container-start") ?? ""),
+                                     roundtrip: args.contains("--roundtrip"),
+                                     roundtripUser: flagValue(args, "--user"),
+                                     includeMetadata: args.contains("--include-metadata"))
         case "sessions":
             try await sessions(target: hostTarget(from: args), outDirectory: outDirectory(from: args))
         case "sessions-history":
