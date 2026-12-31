@@ -230,6 +230,19 @@ public struct PlexStream: Sendable, Hashable, Decodable, Encodable {
     public var colorPrimaries: String?
     public var colorSpace: String?
     public var displayTitle: String?
+    // Subtitle-search fields (Step 2 increment 2026-12-30; captured wire
+    // shapes in docs/subtitle-search/): stream id + the `/library/streams/{id}`
+    // handle, the installed-search-subtitle `transient` marker, provider
+    // metadata for the search UI, and the sidecar format. All optional —
+    // embedded streams never carry them.
+    public var id: Int?
+    public var key: String?
+    /// "1" on streams attached by an on-demand subtitle search; embedded
+    /// streams never carry it (installed-subtitle detection marker).
+    public var transient: String?
+    public var providerTitle: String?
+    public var hearingImpaired: Bool?
+    public var format: String?
     // Dolby Vision signalling (Plex 1.40+ stream attributes; absent on SDR).
     public var DOVIPresent: Bool?
     public var DOVIProfile: Int?
@@ -245,9 +258,54 @@ public struct PlexStream: Sendable, Hashable, Decodable, Encodable {
         case audioChannelLayout, bitrate, width, height, duration, selected, index
         case profile, level, frameRate, bitDepth, colorTrc, colorPrimaries, colorSpace
         case displayTitle
+        case id, key, transient, providerTitle, hearingImpaired, format
         case DOVIPresent, DOVIProfile, DOVILevel, DOVIVersion, DOVIBLPresent
         case DOVIELPresent, DOVIRPUPresent, DOVIBLCompatID
         case defaultStream = "default"
+    }
+
+    /// Custom decode: the subtitle-search `id` uses the flexible Int/string
+    /// decode (Discover-provider shapes carry string ids elsewhere in the
+    /// item trees); every other field keeps its lenient optional decode.
+    public init(from decoder: any Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        streamType = try keys.decodeIfPresent(Int.self, forKey: .streamType)
+        codec = try keys.decodeIfPresent(String.self, forKey: .codec)
+        language = try keys.decodeIfPresent(String.self, forKey: .language)
+        languageCode = try keys.decodeIfPresent(String.self, forKey: .languageCode)
+        title = try keys.decodeIfPresent(String.self, forKey: .title)
+        forced = try keys.decodeIfPresent(Bool.self, forKey: .forced)
+        defaultStream = try keys.decodeIfPresent(Bool.self, forKey: .defaultStream)
+        channels = try keys.decodeIfPresent(Int.self, forKey: .channels)
+        audioChannelLayout = try keys.decodeIfPresent(String.self, forKey: .audioChannelLayout)
+        bitrate = try keys.decodeIfPresent(Int.self, forKey: .bitrate)
+        width = try keys.decodeIfPresent(Int.self, forKey: .width)
+        height = try keys.decodeIfPresent(Int.self, forKey: .height)
+        duration = try keys.decodeIfPresent(Int.self, forKey: .duration)
+        selected = try keys.decodeIfPresent(Bool.self, forKey: .selected)
+        index = try keys.decodeIfPresent(Int.self, forKey: .index)
+        profile = try keys.decodeIfPresent(String.self, forKey: .profile)
+        level = try keys.decodeIfPresent(Int.self, forKey: .level)
+        frameRate = try keys.decodeIfPresent(Double.self, forKey: .frameRate)
+        bitDepth = try keys.decodeIfPresent(Int.self, forKey: .bitDepth)
+        colorTrc = try keys.decodeIfPresent(String.self, forKey: .colorTrc)
+        colorPrimaries = try keys.decodeIfPresent(String.self, forKey: .colorPrimaries)
+        colorSpace = try keys.decodeIfPresent(String.self, forKey: .colorSpace)
+        displayTitle = try keys.decodeIfPresent(String.self, forKey: .displayTitle)
+        id = try keys.decodeFlexibleInt(ifPresent: .id)
+        key = try keys.decodeIfPresent(String.self, forKey: .key)
+        transient = try keys.decodeIfPresent(String.self, forKey: .transient)
+        providerTitle = try keys.decodeIfPresent(String.self, forKey: .providerTitle)
+        hearingImpaired = try keys.decodeIfPresent(Bool.self, forKey: .hearingImpaired)
+        format = try keys.decodeIfPresent(String.self, forKey: .format)
+        DOVIPresent = try keys.decodeIfPresent(Bool.self, forKey: .DOVIPresent)
+        DOVIProfile = try keys.decodeIfPresent(Int.self, forKey: .DOVIProfile)
+        DOVILevel = try keys.decodeIfPresent(Int.self, forKey: .DOVILevel)
+        DOVIVersion = try keys.decodeIfPresent(String.self, forKey: .DOVIVersion)
+        DOVIBLPresent = try keys.decodeIfPresent(Bool.self, forKey: .DOVIBLPresent)
+        DOVIELPresent = try keys.decodeIfPresent(Bool.self, forKey: .DOVIELPresent)
+        DOVIRPUPresent = try keys.decodeIfPresent(Bool.self, forKey: .DOVIRPUPresent)
+        DOVIBLCompatID = try keys.decodeIfPresent(Int.self, forKey: .DOVIBLCompatID)
     }
 
     public init() {}

@@ -584,6 +584,29 @@ final class PlaybackHost: PlaybackEngineHost {
         engine?.clearSubtitle()
     }
 
+    // MARK: - External subtitle registration (gap increment #1)
+
+    /// Registers a downloaded sidecar subtitle file as an engine external
+    /// track. The track appears in `subtitleTracks` (`isExternal == true`) and
+    /// is selectable through the normal subtitle menu; explicit host selection
+    /// keeps authority over preferred-language auto-selection. Returns the
+    /// engine track id (synthetic id space, never collides with AVStream ids).
+    func addExternalSubtitleTrack(url: URL, name: String?, language: String?,
+                                  isHearingImpaired: Bool, formatHint: String?) -> Int? {
+        guard let engine else { return nil }
+        let track = ExternalSubtitleTrack(
+            url: url, name: name, language: language,
+            isForced: false, isHearingImpaired: isHearingImpaired,
+            isDefault: false, httpHeaders: nil, formatHint: formatHint)
+        return engine.addExternalSubtitleTrack(track).id
+    }
+
+    /// Removes a registered external track; the engine clears the selection
+    /// when the removed track was the active one.
+    func removeExternalSubtitleTrack(id: Int) {
+        engine?.removeExternalSubtitleTrack(id: id)
+    }
+
     var currentSubtitleCues: [EngineSubtitleCue] {
         // Inline closure keeps the engine's `SubtitleCue` inferred: the name
         // collides with PlaybackKit's overlay `SubtitleCue` in this file.

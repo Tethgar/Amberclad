@@ -40,6 +40,7 @@
 		6CDE7A6D49C670E597A6CFFF /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C4C1DFE0A8665E95DDEBA6 /* AppUpdater.swift */; };
 		6D861F5B7DD0B41690BF7F5D /* SyncKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7DE09AC9B07156423B2A496B /* SyncKit */; };
 		6DDA28FBD35D231F6A2D19D3 /* PlaybackDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36234FDD4342B5D1CF5A5894 /* PlaybackDiagnostics.swift */; };
+		70372E578A842DE3C63DAD5A /* SubtitleSearchPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6D52743FC90A5D9E481009C /* SubtitleSearchPanel.swift */; };
 		70F83BD75FC1D485E79AEE26 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5F72E26806BA1430BF5CA13 /* Log.swift */; };
 		796FB613225A953CC12FDE6C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 616E3E2423A8388453351D48 /* RootView.swift */; };
 		7983C356D290CE25AD5FC5DA /* ScrubBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E64968728A25CD5C0C7DEC97 /* ScrubBar.swift */; };
@@ -120,6 +121,7 @@
 		9FC3C05D2F4C691A28236659 /* PlexSyncTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlexSyncTransport.swift; sourceTree = "<group>"; };
 		A0C699D7124D8B3BBCB4D43E /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		A5A822CD0ADA5F909C6A5134 /* PlayerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerPage.swift; sourceTree = "<group>"; };
+		A6D52743FC90A5D9E481009C /* SubtitleSearchPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleSearchPanel.swift; sourceTree = "<group>"; };
 		A8C09C97E3426D55EF44D1EA /* SubtitleOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleOverlayView.swift; sourceTree = "<group>"; };
 		B53634D68F65DC60867BA288 /* Amberclad.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Amberclad.entitlements; sourceTree = "<group>"; };
 		B792BDF5FF3358CD6177EB0E /* WindowContentViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowContentViewContainer.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 				E64968728A25CD5C0C7DEC97 /* ScrubBar.swift */,
 				C7FDDCF9F355B278270FB9D6 /* SkipPill.swift */,
 				A8C09C97E3426D55EF44D1EA /* SubtitleOverlayView.swift */,
+				A6D52743FC90A5D9E481009C /* SubtitleSearchPanel.swift */,
 			);
 			path = Player;
 			sourceTree = "<group>";
@@ -430,6 +433,7 @@
 				34C9011F1C2BC21D9F9B7B62 /* SignInView.swift in Sources */,
 				B8F83CEB57BAFEE4B4BB2E86 /* SkipPill.swift in Sources */,
 				00C2F9EC3722B15C53158210 /* SubtitleOverlayView.swift in Sources */,
+				70372E578A842DE3C63DAD5A /* SubtitleSearchPanel.swift in Sources */,
 				3BF38369CD1C34F1D7E7AF7C /* SyncCoordinator.swift in Sources */,
 				E770F8B4C31C2F98CB3B64C6 /* SyncStatusModel.swift in Sources */,
 				4C18A36E42874A50142E359C /* Theme.swift in Sources */,

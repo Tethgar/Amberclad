@@ -87,6 +87,57 @@ final class PlaybackCoordinator {
     /// Set by the Playback menu (⌘I) or chrome to present the Playback Info sheet.
     var infoSheetRequested = false
 
+    // MARK: - Subtitle search (gap increment #1, 2026-12-30)
+
+    /// Phase of the in-player subtitle search panel.
+    enum SubtitleSearchPhase: Equatable {
+        case idle, loading, loaded, failed(String)
+    }
+
+    /// Per-candidate apply state, keyed by search-result id. Candidate ids are
+    /// ephemeral (every search mints new ones), so the dict resets with each
+    /// search; "already on the server" is re-derived by the open-scan.
+    enum SubtitleApplyState: Equatable {
+        /// Apply PUT in flight.
+        case applying
+        /// Server-side attach being polled (async, ~5 s observed).
+        case installing
+        /// Installed on the server from an earlier apply; not yet registered
+        /// with this session's engine.
+        case serverInstalled
+        /// Registered as an engine external track (and selected).
+        case installed
+        case failed(String)
+    }
+
+    private(set) var subtitleSearchPhase: SubtitleSearchPhase = .idle
+    private(set) var subtitleSearchResults: [PlexSubtitleSearchResult] = []
+    /// Two-letter search language, seeded from the preferred subtitle language.
+    private(set) var subtitleSearchLanguage: String = "en"
+    private(set) var subtitleApplyStates: [Int: SubtitleApplyState] = [:]
+
+    /// The chrome may offer "Search subtitles…": a server-backed movie or
+    /// episode session (the provider covers movie + TV libraries; local
+    /// downloads have no server in the path).
+    var canSearchSubtitles: Bool {
+        guard active, !isLocalPlayback, app?.activeServer != nil,
+              let type = item?.type else { return false }
+        return type == "movie" || type == "episode"
+    }
+
+    @ObservationIgnored private var subtitleSearchTask: Task<Void, Never>?
+    @ObservationIgnored private var subtitleApplyTask: Task<Void, Never>?
+    /// Candidate id of the in-flight apply (so a superseded apply can reset
+    /// the previous row instead of leaving it stuck on a spinner).
+    @ObservationIgnored private var subtitleApplyInFlightID: Int?
+    /// Engine external track id → downloaded sidecar file (cleanup on removal
+    /// and session reset).
+    @ObservationIgnored private var externalSubtitleFiles: [Int: URL] = [:]
+    /// Installed-stream id → engine external track id for streams already
+    /// registered this session, so re-applying the same stream selects the
+    /// existing track instead of minting a duplicate (shared-file hazard).
+    @ObservationIgnored private var externalSubtitleTrackOwners: [Int: Int] = [:]
+
     // MARK: - Presentation facts (Phase 5; logging + diagnostics only)
 
     private(set) var presentationPhase: PlayerPresentationPhase = .hidden
@@ -1563,6 +1614,211 @@ final class PlaybackCoordinator {
         selectedSubtitleTrackIndex = nil
     }
 
+    // MARK: - Subtitle search actions (gap increment #1)
+
+    /// Opens the search panel: seeds the language from the preferred subtitle
+    /// language setting and runs the first search.
+    func openSubtitleSearch() {
+        subtitleSearchLanguage = PlexSubtitleSearchSupport.searchLanguage(
+            preferred: app?.playerPreferences.preferredSubtitleLanguage)
+        runSubtitleSearch()
+    }
+
+    /// Language picker change: re-runs the search immediately. Routed through
+    /// the same 2-letter validation as the preference seed (single enforcement
+    /// point for the route's language contract).
+    func setSubtitleSearchLanguage(_ language: String) {
+        subtitleSearchLanguage = PlexSubtitleSearchSupport.searchLanguage(preferred: language)
+        runSubtitleSearch()
+    }
+
+    /// Runs the PMS OpenSubtitles search for the current item. A follow-up
+    /// metadata scan marks rows the server already has installed (an earlier
+    /// apply) so the panel offers re-activation without a new PUT.
+    func runSubtitleSearch() {
+        guard canSearchSubtitles, let app, let ratingKey = item?.ratingKey else { return }
+        subtitleSearchTask?.cancel()
+        subtitleApplyTask?.cancel()
+        let gen = generation
+        let language = subtitleSearchLanguage
+        subtitleSearchPhase = .loading
+        subtitleSearchResults = []
+        subtitleApplyStates = [:]
+        subtitleSearchTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                let results = try await app.serverRequest {
+                    try await $0.searchSubtitles(ratingKey: ratingKey, language: language)
+                }
+                guard !Task.isCancelled, self.generation == gen else { return }
+                var installed: [PlexStream] = []
+                if let metadata = try? await app.serverRequest({
+                    try await $0.itemWithExternalMedia(ratingKey: ratingKey)
+                }) {
+                    installed = PlexSubtitleSearchSupport.installedSubtitleStreams(from: metadata)
+                }
+                guard !Task.isCancelled, self.generation == gen,
+                      self.item?.ratingKey == ratingKey else { return }
+                var states: [Int: SubtitleApplyState] = [:]
+                for result in results
+                where PlexSubtitleSearchSupport.match(candidate: result, in: installed) != nil {
+                    states[result.id] = .serverInstalled
+                }
+                self.subtitleApplyStates = states
+                self.subtitleSearchResults = results
+                self.subtitleSearchPhase = .loaded
+            } catch {
+                guard !Task.isCancelled, self.generation == gen else { return }
+                self.subtitleSearchResults = []
+                self.subtitleSearchPhase = .failed("Search failed — check the server connection.")
+            }
+        }
+    }
+
+    /// Applies a search result: attaches it server-side (PUT, skipped when the
+    /// server already has it installed), polls for the async part-level
+    /// install, downloads the sidecar bytes, and registers them as an engine
+    /// external track — no playback reload. Selects the new track on success.
+    func applySubtitle(_ result: PlexSubtitleSearchResult) {
+        guard canSearchSubtitles, let app, let ratingKey = item?.ratingKey else { return }
+        guard subtitleApplyStates[result.id] != .installed else { return }
+        // A superseded apply must not leave its row stuck on a spinner: drop
+        // the transient state so the row returns to "Get".
+        if let previous = subtitleApplyInFlightID, previous != result.id,
+           let state = subtitleApplyStates[previous],
+           state == .applying || state == .installing {
+            subtitleApplyStates.removeValue(forKey: previous)
+        }
+        subtitleApplyTask?.cancel()
+        subtitleApplyInFlightID = result.id
+        let gen = generation
+        subtitleApplyStates[result.id] = .applying
+        subtitleApplyTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                var metadata = try await app.serverRequest {
+                    try await $0.itemWithExternalMedia(ratingKey: ratingKey)
+                }
+                guard !Task.isCancelled, self.generation == gen else { return }
+                var installed = PlexSubtitleSearchSupport.installedSubtitleStreams(from: metadata)
+                var stream = PlexSubtitleSearchSupport.match(candidate: result, in: installed)
+                if stream == nil {
+                    let streamIDsBefore = Set(installed.compactMap(\.id))
+                    try await app.serverRequest {
+                        try await $0.applySubtitle(ratingKey: ratingKey, key: result.key)
+                    }
+                    guard !Task.isCancelled, self.generation == gen else { return }
+                    self.subtitleApplyStates[result.id] = .installing
+                    // The server attaches asynchronously (~5 s observed); poll
+                    // the part-level streams until the installed row appears.
+                    // Only a stream that was NOT installed before the PUT may
+                    // stand in for a drifted release name — a pre-existing
+                    // unrelated transient must never be mistaken for this
+                    // candidate's install.
+                    for _ in 0..<18 {
+                        try await Task.sleep(nanoseconds: 2_500_000_000)
+                        guard !Task.isCancelled, self.generation == gen else { return }
+                        metadata = try await app.serverRequest {
+                            try await $0.itemWithExternalMedia(ratingKey: ratingKey)
+                        }
+                        installed = PlexSubtitleSearchSupport.installedSubtitleStreams(from: metadata)
+                        stream = PlexSubtitleSearchSupport.matchAfterApply(
+                            candidate: result, in: installed,
+                            streamIDsInstalledBefore: streamIDsBefore)
+                        if stream != nil { break }
+                    }
+                }
+                guard !Task.isCancelled, self.generation == gen else { return }
+                guard let stream,
+                      let sidecarPath = PlexSubtitleSearchSupport.sidecarPath(for: stream) else {
+                    self.subtitleApplyStates[result.id] =
+                        .failed("The server did not finish installing this subtitle.")
+                    return
+                }
+                // Already registered with this session's engine: select the
+                // existing track instead of downloading and minting a
+                // duplicate that would share (or shadow) the same file.
+                let ownerStreamID = stream.id ?? result.id
+                if let existingTrack = self.externalSubtitleTrackOwners[ownerStreamID],
+                   self.subtitleTracks.contains(where: { $0.id == existingTrack }) {
+                    self.selectSubtitleTrack(id: existingTrack)
+                    self.subtitleApplyStates[result.id] = .installed
+                    return
+                }
+                let bytes = try await app.serverRequest {
+                    try await $0.fetchSubtitleSidecar(path: sidecarPath)
+                }
+                guard !Task.isCancelled, self.generation == gen else { return }
+                guard !bytes.isEmpty else {
+                    self.subtitleApplyStates[result.id] = .failed("The subtitle bytes came back empty.")
+                    return
+                }
+                let format = PlexSubtitleSearchSupport.sidecarExtension(for: stream)
+                let fileURL = try Self.writeExternalSubtitleFile(
+                    bytes: bytes, streamID: ownerStreamID, format: format)
+                guard let trackID = self.host.addExternalSubtitleTrack(
+                    url: fileURL,
+                    name: result.displayTitle ?? result.title,
+                    language: result.languageCode,
+                    isHearingImpaired: result.hearingImpaired == true,
+                    formatHint: format) else {
+                    // Registration failed: never leak the temp file.
+                    try? FileManager.default.removeItem(at: fileURL)
+                    self.subtitleApplyStates[result.id] =
+                        .failed("The player could not register the subtitle.")
+                    return
+                }
+                self.externalSubtitleFiles[trackID] = fileURL
+                self.externalSubtitleTrackOwners[ownerStreamID] = trackID
+                self.selectSubtitleTrack(id: trackID)
+                self.subtitleApplyStates[result.id] = .installed
+            } catch {
+                guard !Task.isCancelled, self.generation == gen else { return }
+                self.subtitleApplyStates[result.id] = .failed("Could not add this subtitle.")
+            }
+        }
+    }
+
+    /// Writes downloaded sidecar bytes to a sandbox temp file. The extension
+    /// is filtered to alphanumerics so a server-provided string never reaches
+    /// the path.
+    private static func writeExternalSubtitleFile(bytes: Data, streamID: Int,
+                                                  format: String) throws -> URL {
+        let safeFormat = String(format.filter { $0.isLetter || $0.isNumber }.prefix(8)).lowercased()
+        let ext = safeFormat.isEmpty ? "srt" : safeFormat
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("amberclad-subtitles", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent("subtitle-\(streamID).\(ext)")
+        try bytes.write(to: url, options: .atomic)
+        return url
+    }
+
+    /// Removes a registered external subtitle track: engine deregistration
+    /// (which clears the selection when it was active) + temp-file cleanup +
+    /// best-effort server-side detach via the documented part-selection route
+    /// (the `/library/streams` DELETE stays a 400).
+    func removeExternalSubtitle(id: Int) {
+        guard active else { return }
+        if selectedSubtitleTrackIndex == id {
+            clearSubtitleCueMirrors()
+            selectedSubtitleTrackIndex = nil
+        }
+        host.removeExternalSubtitleTrack(id: id)
+        if let file = externalSubtitleFiles.removeValue(forKey: id) {
+            try? FileManager.default.removeItem(at: file)
+        }
+        externalSubtitleTrackOwners = externalSubtitleTrackOwners.filter { $0.value != id }
+        guard let app, let media = item?.media,
+              activeMediaIndex < media.count,
+              let parts = media[activeMediaIndex].parts,
+              activePartIndex < parts.count,
+              let partID = parts[activePartIndex].id else { return }
+        Task { @MainActor in
+            _ = try? await app.serverRequest { try await $0.detachSubtitle(partId: partID) }
+        }
+    }
+
     private func clearSubtitleCueMirrors() {
         subtitleCues = []
         subtitleOverlayCues = []
@@ -1865,6 +2121,22 @@ final class PlaybackCoordinator {
         cancelUpNextAutoplay()
         playbackRate = PlaybackRates.normal
         skipBannerTask?.cancel(); skipBannerTask = nil
+        // Subtitle search (gap increment #1): cancel in-flight work, drop the
+        // panel state, and delete any downloaded sidecar files. Engine track
+        // registrations die with the load (a fresh item rebuilds the track
+        // list; session-preserving reloads never reach resetSnapshot).
+        subtitleSearchTask?.cancel(); subtitleSearchTask = nil
+        subtitleApplyTask?.cancel(); subtitleApplyTask = nil
+        subtitleApplyInFlightID = nil
+        subtitleSearchPhase = .idle
+        subtitleSearchResults = []
+        subtitleSearchLanguage = "en"
+        subtitleApplyStates = [:]
+        for (_, file) in externalSubtitleFiles {
+            try? FileManager.default.removeItem(at: file)
+        }
+        externalSubtitleFiles = [:]
+        externalSubtitleTrackOwners = [:]
     }
 
     // MARK: - Presentation (Phase 5; logging + diagnostics only)

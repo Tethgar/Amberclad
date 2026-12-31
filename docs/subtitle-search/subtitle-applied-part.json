@@ -1,0 +1,142 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "allowSync": true,
+    "identifier": "com.plexapp.plugins.library",
+    "librarySectionID": 1,
+    "librarySectionTitle": "Movies",
+    "librarySectionUUID": "<redacted-section-uuid>",
+    "Metadata": [
+      {
+        "ratingKey": "6972",
+        "key": "/library/metadata/6972",
+        "type": "movie",
+        "title": "5th Passenger",
+        "year": 2018,
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "librarySectionTitle": "Movies",
+        "duration": 5365481,
+        "guid": "plex://movie/5d776bc6ad5437001f7a9a67",
+        "Media": [
+          {
+            "id": 10261,
+            "duration": 5365481,
+            "bitrate": 1261,
+            "width": 1920,
+            "height": 800,
+            "aspectRatio": 2.35,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "videoCodec": "av1",
+            "videoResolution": "1080",
+            "container": "mkv",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "hasVoiceActivity": true,
+            "Part": [
+              {
+                "id": 10261,
+                "key": "/library/parts/10261/1700000000/file.mkv",
+                "duration": 5365481,
+                "size": 848767990,
+                "container": "mkv",
+                "videoProfile": "main",
+                "file": "<omitted-file-path>",
+                "Stream": [
+                  {
+                    "id": 76960,
+                    "streamType": 1,
+                    "default": true,
+                    "codec": "av1",
+                    "index": 0,
+                    "bitrate": 1048,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "bitDepth": 10,
+                    "chromaLocation": "left",
+                    "chromaSubsampling": "4:2:0",
+                    "codedHeight": 800,
+                    "codedWidth": 1920,
+                    "colorPrimaries": "bt709",
+                    "colorRange": "tv",
+                    "colorSpace": "bt709",
+                    "colorTrc": "bt709",
+                    "frameRate": 24.0,
+                    "height": 800,
+                    "level": 8,
+                    "profile": "main",
+                    "refFrames": 1,
+                    "scanType": "progressive",
+                    "width": 1920,
+                    "displayTitle": "1080p",
+                    "extendedDisplayTitle": " (1080p AV1)"
+                  },
+                  {
+                    "id": 76961,
+                    "streamType": 2,
+                    "canNormalizeLoudness": true,
+                    "selected": true,
+                    "default": true,
+                    "codec": "opus",
+                    "index": 1,
+                    "channels": 6,
+                    "bitrate": 213,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "audioChannelLayout": "5.1",
+                    "gainOffset": "0.60",
+                    "loudness": "-20.76",
+                    "loudnessAnalysisVersion": "0.02",
+                    "lra": "15.30",
+                    "peak": "-1.21",
+                    "samplingRate": 48000,
+                    "threshold": "-31.69",
+                    "displayTitle": "English (OPUS 5.1)",
+                    "extendedDisplayTitle": " (English OPUS 5.1)"
+                  },
+                  {
+                    "id": 76962,
+                    "streamType": 3,
+                    "canAutoSync": false,
+                    "default": true,
+                    "codec": "srt",
+                    "index": 2,
+                    "bitrate": 0,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English",
+                    "extendedDisplayTitle": " (English SRT)"
+                  },
+                  {
+                    "id": 228036,
+                    "key": "/library/streams/228036",
+                    "streamType": 3,
+                    "canAutoSync": true,
+                    "selected": true,
+                    "codec": "srt",
+                    "language": "English",
+                    "languageTag": "eng",
+                    "languageCode": "eng",
+                    "format": "srt",
+                    "providerTitle": "OpenSubtitles",
+                    "score": "33032",
+                    "sourceKey": "/library/streams/3679142",
+                    "title": "Sample.Movie.2016.1080p.Sample",
+                    "transient": "1",
+                    "userID": "1",
+                    "displayTitle": "English",
+                    "extendedDisplayTitle": "Sample.Movie.2016.1080p.Sample (English SRT OpenSubtitles)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

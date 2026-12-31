@@ -269,7 +269,7 @@ struct SettingsView: View {
                 Spacer()
                 Picker("", selection: preferenceBinding(\.preferredSubtitleLanguage)) {
                     Text("None").tag(String?.none)
-                    ForEach(Self.subtitleLanguageOptions, id: \.code) { option in
+                    ForEach(SubtitleLanguageOptions.all, id: \.code) { option in
                         Text(option.name).tag(Optional(option.code))
                     }
                 }
@@ -344,16 +344,6 @@ struct SettingsView: View {
             }
         }
     }
-
-    /// ISO 639-1 codes for the preferred subtitle language picker (gap
-    /// increment #8). The engine matches these against track languages
-    /// (ISO 639-1/2) when auto-activating a track at load.
-    private static let subtitleLanguageOptions: [(code: String, name: String)] = [
-        ("en", "English"), ("es", "Spanish"), ("fr", "French"), ("de", "German"),
-        ("it", "Italian"), ("pt", "Portuguese"), ("ru", "Russian"), ("ar", "Arabic"),
-        ("hi", "Hindi"), ("zh", "Chinese"), ("ja", "Japanese"), ("ko", "Korean"),
-        ("nl", "Dutch"), ("sv", "Swedish"), ("pl", "Polish"), ("tr", "Turkish"),
-    ]
 
     /// Plex Pass gating for skip markers (Q5): availability is only confirmed
     /// when the signed-in Plex account reports Plex Pass (`roles` /

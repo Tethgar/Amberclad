@@ -26,13 +26,14 @@ public struct PlexServerClient: Sendable {
     /// Always header-only for credentials: the token is set once via
     /// `identity.headers(token:)` and never appended to the URL query.
     func request(_ components: URLComponents, method: String = "GET",
-                 body: Data? = nil, extraHeaders: [String: String] = [:]) async throws -> Data {
+                 body: Data? = nil, extraHeaders: [String: String] = [:],
+                 timeoutInterval: TimeInterval? = nil) async throws -> Data {
         guard let url = components.url else {
             throw PlexAPIError.invalidResponse("could not build URL")
         }
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.timeoutInterval = timeoutInterval
+        request.timeoutInterval = timeoutInterval ?? self.timeoutInterval
         request.httpBody = body
         for (key, value) in identity.headers(token: token) {
             request.setValue(value, forHTTPHeaderField: key)

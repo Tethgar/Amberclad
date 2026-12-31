@@ -55,6 +55,8 @@ struct PlayerChrome: View {
     @State private var showVolumePopover = false
     /// Pre-mute volume remembered by the Mute toggle; Unmute restores it.
     @State private var preMuteVolume: Float = 1.0
+    /// Subtitle search panel visibility (gap increment #1).
+    @State private var showSubtitleSearch = false
 
     private var markers: [PlaybackMarker] {
         guard let item = playback.item else { return [] }
@@ -216,29 +218,53 @@ struct PlayerChrome: View {
 
     @ViewBuilder
     private var subtitleMenu: some View {
-        if !playback.subtitleTracks.isEmpty {
+        if !playback.subtitleTracks.isEmpty || playback.canSearchSubtitles {
             Menu {
-                Button {
-                    playback.clearSubtitles()
-                } label: {
-                    if playback.selectedSubtitleTrackIndex == nil {
-                        Label("Off", systemImage: "checkmark")
-                    } else {
-                        Text("Off")
+                if !playback.subtitleTracks.isEmpty {
+                    Button {
+                        playback.clearSubtitles()
+                    } label: {
+                        if playback.selectedSubtitleTrackIndex == nil {
+                            Label("Off", systemImage: "checkmark")
+                        } else {
+                            Text("Off")
+                        }
+                    }
+                    Divider()
+                    ForEach(playback.subtitleTracks) { track in
+                        Button {
+                            playback.selectSubtitleTrack(id: track.id)
+                        } label: {
+                            // `track.title` ends with the honest delivery-mode
+                            // label: "Engine native", "Overlay" or "Burn-in".
+                            if track.id == playback.selectedSubtitleTrackIndex {
+                                Label(track.title, systemImage: "checkmark")
+                            } else {
+                                Text(track.title)
+                            }
+                        }
                     }
                 }
-                Divider()
-                ForEach(playback.subtitleTracks) { track in
+                // Gap increment #1: remove a search-installed (external) track
+                // when it is the active one.
+                if let selected = playback.selectedSubtitleTrackIndex,
+                   playback.subtitleTracks.contains(where: { $0.id == selected && $0.isExternal }) {
+                    Divider()
                     Button {
-                        playback.selectSubtitleTrack(id: track.id)
+                        playback.removeExternalSubtitle(id: selected)
                     } label: {
-                        // `track.title` ends with the honest delivery-mode
-                        // label: "Engine native", "Overlay" or "Burn-in".
-                        if track.id == playback.selectedSubtitleTrackIndex {
-                            Label(track.title, systemImage: "checkmark")
-                        } else {
-                            Text(track.title)
-                        }
+                        Text("Remove Subtitle")
+                    }
+                }
+                if playback.canSearchSubtitles {
+                    // No leading divider when the search row is the first item.
+                    if !playback.subtitleTracks.isEmpty {
+                        Divider()
+                    }
+                    Button {
+                        showSubtitleSearch = true
+                    } label: {
+                        Text("Search subtitles…")
                     }
                 }
             } label: {
@@ -250,6 +276,15 @@ struct PlayerChrome: View {
             .fixedSize()
             .accessibilityLabel(subtitleHelp)
             .chromeTooltip(subtitleHelp)
+            .popover(isPresented: $showSubtitleSearch, arrowEdge: .bottom) {
+                SubtitleSearchPanel(playback: playback)
+            }
+            // Keep the chrome awake while the panel is open: pointer moves
+            // inside the popover window generate no main-window activity
+            // events (same hold as the volume popover).
+            .onChange(of: showSubtitleSearch) { _, active in
+                app.chromeActivity.setMenuTracking(active)
+            }
         }
     }
 
