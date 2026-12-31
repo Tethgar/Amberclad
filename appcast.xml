@@ -3,20 +3,22 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.7</title>
-            <pubDate>Wed, 30 Dec 2026 21:14:14 -0500</pubDate>
-            <sparkle:version>8</sparkle:version>
-            <sparkle:shortVersionString>0.1.7</sparkle:shortVersionString>
+            <title>0.1.8</title>
+            <pubDate>Thu, 31 Dec 2026 18:49:27 -0500</pubDate>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>0.1.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.6**
-- Performance: large libraries and big watchlists load noticeably faster — cached-first watchlist data, parallel page fetches, and lighter list payloads (about half the data for library views).
-- Artwork disk cache: artwork now persists between launches (256 MB by default), so scrolling and revisits stay instant. Configurable under Settings → Artwork Cache (Off / 128 MB–1 GB) with a live disk-usage readout.
-- Library grid size: every library section (Movies, TV Shows, …) gets the same poster-size slider as the Watchlist — your choice is remembered.
-- Player: exiting native full screen now returns an active full-screen stage to the inline player, and the View-menu / ⇧⌘F stage toggle is disabled while the player is windowed.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.7**
+- Player: Up Next autoplay — when a video ends, the next episode starts automatically after a 10-second countdown with a Cancel option (on by default).
+- Player: in-player subtitle search — find and download subtitles through OpenSubtitles via your server, apply them instantly, and remove them again, all from the subtitles menu.
+- Player: playback speed control (resets to Normal on each video) and volume that persists between sessions; new default subtitle-language preference.
+- Library: collections browse (including collection members), server-driven filters (genre, year, and more), and a grid/list view switcher per section.
+- Detail pages: a Trailers & Extras section — watch trailers, interviews, and behind-the-scenes clips without them touching your watch history.
+- Account: switch between your Plex servers at runtime from Settings → Account, with a confirmation prompt while something is playing.
 
 **Install**
-1. Open `Amberclad-0.1.7.dmg`.
+1. Open `Amberclad-0.1.8.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -25,10 +27,10 @@
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
 
-- SHA-256: `1a638a389ffbca106b1909cb90fd8354b8fd495acf43b527f16905765cf281fc`
+- SHA-256: `2d8d6487bca024a3a5b0112fca25a2c924fae528a5633578ca5f58675a4b5d8c`
 
 Existing installs receive this release through the signed Sparkle appcast via Check for Updates.]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.7/Amberclad-0.1.7.dmg" length="24721920" type="application/octet-stream" sparkle:edSignature="4v1dt4GLzHf4BW/nNP2aB4aXjGWFG94fyB+leCN2uOVSACEvMWOm9JerWz9dvTWZhxnzGU1DPma9T1TLXmC7CQ=="/>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.8/Amberclad-0.1.8.dmg" length="25055232" type="application/octet-stream" sparkle:edSignature="nEZ6LdUGLvTO/W1yljCloxKITpk6gcvn11yTlq4CJIut2YCS0z2PItnblSzoJirQlnT8e0QzLfhUavYKqd76Bg=="/>
         </item>
     </channel>
 </rss>
