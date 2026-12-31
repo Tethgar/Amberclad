@@ -51,6 +51,10 @@ struct PlayerChrome: View {
     let onToggleFullScreen: () -> Void
     @Environment(AppState.self) private var app
     @Environment(\.theme) private var theme
+    /// Volume popover visibility (gap increment #3).
+    @State private var showVolumePopover = false
+    /// Pre-mute volume remembered by the Mute toggle; Unmute restores it.
+    @State private var preMuteVolume: Float = 1.0
 
     private var markers: [PlaybackMarker] {
         guard let item = playback.item else { return [] }
@@ -125,6 +129,9 @@ struct PlayerChrome: View {
                 subtitleMenu
                 audioMenu
                 versionMenu
+                // Gap increment #3: speed + volume sit with the track menus.
+                speedMenu
+                volumeControl
 
                 PlayerIconButton(
                     symbol: playback.isPiPActive ? "pip.exit" : "pip.enter",
@@ -292,6 +299,103 @@ struct PlayerChrome: View {
             .fixedSize()
             .accessibilityLabel("Version & Quality")
             .chromeTooltip("Version & Quality")
+        }
+    }
+
+    // MARK: - Playback speed menu (gap increment #3)
+
+    /// Speed options sized to the engine's current per-session cap; the active
+    /// rate carries the checkmark and the glyph dims at Normal (SwiftTube
+    /// menu-label idiom). Per-session: the next load resets to Normal.
+    @ViewBuilder
+    private var speedMenu: some View {
+        Menu {
+            ForEach(playback.availableRates, id: \.self) { rate in
+                Button {
+                    playback.setPlaybackRate(rate)
+                } label: {
+                    if rate == playback.playbackRate {
+                        Label(PlaybackRates.label(rate), systemImage: "checkmark")
+                    } else {
+                        Text(PlaybackRates.label(rate))
+                    }
+                }
+            }
+        } label: {
+            menuLabel("speedometer", dimmed: playback.playbackRate == PlaybackRates.normal)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(!playback.active || playback.ended)
+        .accessibilityLabel("Playback speed")
+        .chromeTooltip("Playback Speed — \(PlaybackRates.label(playback.playbackRate))")
+    }
+
+    // MARK: - Volume control (gap increment #3)
+
+    /// Speaker glyph toggling a dark slider popover; the persisted volume is
+    /// re-asserted at every load, Mute remembers the pre-mute level.
+    @ViewBuilder
+    private var volumeControl: some View {
+        PlayerIconButton(
+            symbol: playback.volume <= 0.001 ? "speaker.slash.fill" : "speaker.wave.3.fill",
+            help: "Volume",
+            showsTooltip: false
+        ) {
+            showVolumePopover.toggle()
+        }
+        .popover(isPresented: $showVolumePopover, arrowEdge: .bottom) {
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: playback.volume <= 0.001
+                          ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                    Slider(value: Binding(
+                        get: { Double(playback.volume) },
+                        set: { playback.setVolume(Float($0)) }
+                    ), in: 0...1)
+                    .frame(width: 150)
+                    Text("\(Int((playback.volume * 100).rounded()))%")
+                        .font(.system(size: 11, weight: .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.7))
+                        .frame(width: 34, alignment: .trailing)
+                }
+                Button {
+                    toggleMute()
+                } label: {
+                    Text(playback.volume <= 0.001 ? "Unmute" : "Mute")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white.opacity(0.85))
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(hex: 0x18181B).opacity(0.96))
+            )
+            .environment(\.colorScheme, .dark)
+        }
+        // Keep the chrome awake while the popover is open: pointer moves inside
+        // the popover window generate no main-window activity events, so
+        // without this hold the chrome (and its anchor button) would fade out
+        // under the still-open popover (Step 1 verifier Minor 3).
+        .onChange(of: showVolumePopover) { _, active in
+            app.chromeActivity.setMenuTracking(active)
+        }
+    }
+
+    /// Mute remembers the pre-mute volume so Unmute restores it (1.0 when
+    /// nothing was remembered).
+    private func toggleMute() {
+        if playback.volume <= 0.001 {
+            playback.setVolume(preMuteVolume > 0.001 ? preMuteVolume : 1.0)
+        } else {
+            preMuteVolume = playback.volume
+            playback.setVolume(0)
         }
     }
 

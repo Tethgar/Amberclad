@@ -257,6 +257,27 @@ struct SettingsView: View {
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Preferred subtitle language")
+                        .font(.system(size: 13.5))
+                        .foregroundStyle(theme.textPrimary)
+                    Text("Auto-selects the first matching subtitle track when playback starts; an in-player choice always wins")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.textTertiary)
+                }
+                Spacer()
+                Picker("", selection: preferenceBinding(\.preferredSubtitleLanguage)) {
+                    Text("None").tag(String?.none)
+                    ForEach(Self.subtitleLanguageOptions, id: \.code) { option in
+                        Text(option.name).tag(Optional(option.code))
+                    }
+                }
+                .pickerStyle(.menu)
+                .frame(width: 220)
+                .labelsHidden()
+            }
+
             Divider()
                 .overlay(theme.hairline)
 
@@ -302,8 +323,37 @@ struct SettingsView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+                .overlay(theme.hairline)
+
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Autoplay next episode")
+                        .font(.system(size: 13.5))
+                        .foregroundStyle(theme.textPrimary)
+                    Text("Starts the next episode automatically 10 seconds after one ends. The Finished card shows the countdown and a cancel; turning this off leaves the card manual.")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 16)
+                Toggle("", isOn: preferenceBinding(\.upNextAutoplayEnabled))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
         }
     }
+
+    /// ISO 639-1 codes for the preferred subtitle language picker (gap
+    /// increment #8). The engine matches these against track languages
+    /// (ISO 639-1/2) when auto-activating a track at load.
+    private static let subtitleLanguageOptions: [(code: String, name: String)] = [
+        ("en", "English"), ("es", "Spanish"), ("fr", "French"), ("de", "German"),
+        ("it", "Italian"), ("pt", "Portuguese"), ("ru", "Russian"), ("ar", "Arabic"),
+        ("hi", "Hindi"), ("zh", "Chinese"), ("ja", "Japanese"), ("ko", "Korean"),
+        ("nl", "Dutch"), ("sv", "Swedish"), ("pl", "Polish"), ("tr", "Turkish"),
+    ]
 
     /// Plex Pass gating for skip markers (Q5): availability is only confirmed
     /// when the signed-in Plex account reports Plex Pass (`roles` /

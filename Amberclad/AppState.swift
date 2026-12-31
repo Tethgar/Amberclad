@@ -1857,6 +1857,12 @@ final class AppState {
         settings.sourcePolicy = playbackSourcePolicy
         settings.hlsLocation = connectionLocal ? "lan" : "wan"
         settings.p7Policy = .convertToP81
+        // Subtitle language default (gap increment #8, 2026-12-30): the engine
+        // auto-activates the best-matching subtitle track at the end of a load
+        // (`LoadOptions.preferredSubtitleLanguages`, ISO 639-1/2 codes); an
+        // explicit in-player selection or clear always overrides it.
+        settings.preferredSubtitleLanguages =
+            playerPreferences.preferredSubtitleLanguage.map { [$0] } ?? []
         return settings
     }
 

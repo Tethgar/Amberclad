@@ -151,6 +151,19 @@ final class PlaybackCoordinator {
     /// skip pill itself stays suppressed — `evaluateSkip` holds `.none` once
     /// `ended`).
     private(set) var upNext: UpNextItem?
+    /// Seconds remaining until Up Next autoplay fires (10...1); nil when no
+    /// countdown is running. Autoplay is default-on with a 10-second countdown
+    /// and a cancel on the Finished card (user decision 2026-12-30).
+    private(set) var upNextAutoplayCountdown: Int?
+    /// Current playback speed (gap increment #3). Per-session: every load resets
+    /// to `PlaybackRates.normal` (user decision 2026-12-30).
+    private(set) var playbackRate: Float = PlaybackRates.normal
+    /// Current playback volume 0...1 (gap increment #3), persisted in
+    /// `PlayerPreferences.volume` and re-asserted at every load.
+    private(set) var volume: Float = 1.0
+    /// Speed options for the chrome's speed menu, sized to the engine's current
+    /// per-session cap (`maxSupportedRate`).
+    var availableRates: [Float] { PlaybackRates.supported(maxRate: host.maxSupportedRate) }
 
     var isPlaying: Bool { state == .playing }
     /// Launch of the current (or most recent, until reset) session. Used by
@@ -209,6 +222,11 @@ final class PlaybackCoordinator {
     @ObservationIgnored private var skipSession = SkipSession()
     @ObservationIgnored private var skipGate = SkipEvaluationGate()
     @ObservationIgnored private var upNextTask: Task<Void, Never>?
+    @ObservationIgnored private var upNextAutoplayTask: Task<Void, Never>?
+    /// Identity token for the running autoplay countdown: a superseded or
+    /// externally cancelled run compares it before touching published state,
+    /// so it can never clear a newer countdown (Step 1 verifier Minor 2).
+    @ObservationIgnored private var upNextAutoplayEpoch = 0
     @ObservationIgnored private var skipBannerTask: Task<Void, Never>?
 
     /// Live version switch guard: while a replacement load opens inside the
@@ -231,6 +249,12 @@ final class PlaybackCoordinator {
     func attach(app: AppState) {
         self.app = app
         display.start()
+        // Gap increment #3: restore the persisted volume once at attach; the
+        // engine remembers `desiredVolume` before any session, and every load
+        // re-asserts it in `loadCandidate`.
+        let restored = Float(app.playerPreferences.volume)
+        host.volume = restored
+        volume = restored
     }
 
     // MARK: - Start
@@ -510,6 +534,16 @@ final class PlaybackCoordinator {
             guard gen == generation, loadAttemptToken == token else { return }
             if let probeDuration, probeDuration > 0, duration <= 0 { duration = probeDuration }
             isLoadingAttempt = false
+            // Gap increment #3: per-session speed reset + persisted volume
+            // re-assert. Every engine load starts at 1.0×; keep the published
+            // state and the host in agreement for this session leg.
+            host.setRate(PlaybackRates.normal)
+            playbackRate = PlaybackRates.normal
+            if let app {
+                let restored = Float(app.playerPreferences.volume)
+                host.volume = restored
+                volume = restored
+            }
         } catch is CancellationError {
             guard gen == generation, loadAttemptToken == token else { return }
             isLoadingAttempt = false
@@ -985,6 +1019,9 @@ final class PlaybackCoordinator {
             clearSkipPresentation()
             enqueueSync(.ended(timeMs: Int((duration > 0 ? duration : currentTime) * 1000)))
             logEvent("ended")
+            // Gap increment #2: start the Up Next autoplay countdown (default on,
+            // 10 s) when a next episode is resolved; the Finished card cancels.
+            startUpNextAutoplayIfNeeded()
 
         case .pipPossible(let possible):
             isPiPPossible = possible
@@ -1154,8 +1191,89 @@ final class PlaybackCoordinator {
         upNext = nil
         upNextTask?.cancel()
         upNextTask = nil
+        cancelUpNextAutoplay()
         publishSkipDecision(.none)
         app?.playNextEpisode(ratingKey: next.ratingKey)
+    }
+
+    // MARK: - Up Next autoplay + playback speed/volume (gap increments #2/#3, 2026-12-30)
+
+    /// Countdown length in seconds before Up Next autoplay fires
+    /// (user decision 2026-12-30: default on, 10 s).
+    static let upNextAutoplayCountdownSeconds = 10
+
+    /// Starts the Up Next autoplay countdown when the preference is on and a
+    /// next episode is resolved. The countdown ticks on the main actor and is
+    /// cancelled by a user cancel, a new session/stop (`resetSnapshot`), a
+    /// terminal failure (`clearSkipAffordances`), or consumption via
+    /// `playNextEpisode()`. Firing goes through `playNextEpisode()`, so the
+    /// replacement path still awaits the enqueued `.ended` report and the
+    /// exactly-once completion invariant is unchanged.
+    private func startUpNextAutoplayIfNeeded() {
+        guard failure == nil,
+              let app, app.playerPreferences.upNextAutoplayEnabled,
+              upNext != nil, upNextAutoplayTask == nil else { return }
+        let gen = generation
+        upNextAutoplayEpoch += 1
+        let epoch = upNextAutoplayEpoch
+        upNextAutoplayCountdown = Self.upNextAutoplayCountdownSeconds
+        upNextAutoplayTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            var remaining = Self.upNextAutoplayCountdownSeconds
+            while remaining > 0 {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard !Task.isCancelled, self.upNextAutoplayEpoch == epoch,
+                      self.generation == gen, self.ended,
+                      self.upNext != nil, self.failure == nil,
+                      self.app?.playerPreferences.upNextAutoplayEnabled == true else {
+                    // Superseded (a newer run owns the state) or cancelled by
+                    // an external path that already cleared the countdown.
+                    if self.upNextAutoplayEpoch == epoch {
+                        self.upNextAutoplayCountdown = nil
+                    }
+                    return
+                }
+                remaining -= 1
+                self.upNextAutoplayCountdown = remaining
+            }
+            guard self.upNextAutoplayEpoch == epoch else { return }
+            self.upNextAutoplayTask = nil
+            self.upNextAutoplayCountdown = nil
+            self.playNextEpisode()
+        }
+    }
+
+    /// Stops a running Up Next autoplay countdown without consuming the
+    /// suggestion; the Finished card stays manual until the user acts.
+    /// Bumps the epoch so a cancelled run can never touch a newer countdown.
+    func cancelUpNextAutoplay() {
+        upNextAutoplayEpoch += 1
+        upNextAutoplayTask?.cancel()
+        upNextAutoplayTask = nil
+        upNextAutoplayCountdown = nil
+    }
+
+    /// Sets playback speed (gap increment #3), clamped to the engine's current
+    /// per-session cap. Per-session: the next load resets to Normal.
+    func setPlaybackRate(_ rate: Float) {
+        guard active else { return }
+        let clamped = PlaybackRates.clamp(rate, maxRate: host.maxSupportedRate)
+        host.setRate(clamped)
+        playbackRate = clamped
+        logEvent("rate=\(clamped)")
+    }
+
+    /// Sets playback volume 0...1 and persists it (`PlayerPreferences.volume`
+    /// didSet writes the JSON). The engine additionally remembers
+    /// `desiredVolume` across sessions.
+    func setVolume(_ volume: Float) {
+        let clamped = min(max(volume, 0), 1)
+        host.volume = clamped
+        self.volume = clamped
+        guard let app else { return }
+        var preferences = app.playerPreferences
+        preferences.volume = Double(clamped)
+        app.playerPreferences = preferences
     }
 
     /// Called when Settings changes skip policies: re-derives the decision
@@ -1163,6 +1281,17 @@ final class PlaybackCoordinator {
     func skipPreferencesDidChange() {
         guard active else { return }
         evaluateSkip(force: true)
+        // Gap increment #2 (Step 1 verifier Minor 1): keep an ended card's
+        // autoplay countdown in step with the preference live — off cancels it
+        // immediately, on starts it when a suggestion is already resolved on
+        // an ended session. No-ops while the countdown already runs.
+        if ended {
+            if app?.playerPreferences.upNextAutoplayEnabled == true {
+                startUpNextAutoplayIfNeeded()
+            } else {
+                cancelUpNextAutoplay()
+            }
+        }
     }
 
     private static var monotonicNow: TimeInterval {
@@ -1226,6 +1355,7 @@ final class PlaybackCoordinator {
     /// post-failure; the failure card offers no Next Episode action).
     private func clearSkipAffordances() {
         clearSkipPresentation()
+        cancelUpNextAutoplay()
         upNextTask?.cancel()
         upNextTask = nil
         upNext = nil
@@ -1354,6 +1484,12 @@ final class PlaybackCoordinator {
                 self.logSkip("upNext none")
             }
             self.evaluateSkip(force: true)
+            // Gap increment #2: Up Next often resolves AFTER the natural end
+            // (the ended card deliberately keeps the suggestion); start the
+            // autoplay countdown when it lands on an already-ended session.
+            if self.ended {
+                self.startUpNextAutoplayIfNeeded()
+            }
         }
     }
 
@@ -1726,6 +1862,8 @@ final class PlaybackCoordinator {
         skipGate = SkipEvaluationGate()
         upNext = nil
         upNextTask?.cancel(); upNextTask = nil
+        cancelUpNextAutoplay()
+        playbackRate = PlaybackRates.normal
         skipBannerTask?.cancel(); skipBannerTask = nil
     }
 

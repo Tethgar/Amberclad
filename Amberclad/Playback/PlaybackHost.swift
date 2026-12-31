@@ -512,6 +512,15 @@ final class PlaybackHost: PlaybackEngineHost {
 
     func setRate(_ rate: Float) { engine?.setRate(rate) }
 
+    /// Playback volume 0...1 routed to the engine. The engine remembers
+    /// `desiredVolume` across sessions (a pre-session write is not a no-op);
+    /// the app re-asserts the persisted `PlayerPreferences.volume` at every
+    /// load (gap increment #3, 2026-12-30).
+    var volume: Float {
+        get { engine?.volume ?? 1.0 }
+        set { engine?.volume = min(max(newValue, 0), 1) }
+    }
+
     func reloadAtCurrentPosition() async throws {
         guard let engine else { throw PlaybackHostError.engineUnavailable(initError ?? "unavailable") }
         try await engine.reloadAtCurrentPosition()

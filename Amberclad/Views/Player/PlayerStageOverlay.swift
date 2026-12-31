@@ -395,6 +395,13 @@ private struct PlayerEndedCard: View {
                     .lineLimit(1)
                     .multilineTextAlignment(.center)
             }
+            // Gap increment #2: Up Next autoplay countdown (default on, 10 s;
+            // user decision 2026-12-30). Cancel below keeps the card manual.
+            if let countdown = playback.upNextAutoplayCountdown, next != nil {
+                Text("Next episode in \(countdown) s")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
             HStack(spacing: 8) {
                 if next != nil {
                     // User request 2026-12-29: Back swapped into the leading
@@ -431,6 +438,16 @@ private struct PlayerEndedCard: View {
 
                     backButton
                 }
+            }
+            if playback.upNextAutoplayCountdown != nil, next != nil {
+                Button {
+                    playback.cancelUpNextAutoplay()
+                } label: {
+                    Text("Cancel autoplay")
+                        .font(.system(size: 11.5, weight: .medium))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white.opacity(0.6))
             }
         }
         .padding(26)
