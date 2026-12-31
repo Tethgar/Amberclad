@@ -21,6 +21,10 @@ struct LibraryView: View {
     /// Phase 6: client-side filter — shows only items with a completed,
     /// playable download on this Mac.
     @State private var offlineOnly = false
+    /// Grid-size slider scale (0...1), shared across all library sections
+    /// (user request 2026-12-30); same control and metrics as the
+    /// Watchlist slider.
+    @AppStorage("amberclad.libraryGridScale") private var gridScale: Double = 0.5
 
     private let pageSize = 60
 
@@ -148,6 +152,21 @@ struct LibraryView: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
+
+            // Grid-size slider — the Watchlist control (user request
+            // 2026-12-30), same metrics and trailing placement.
+            HStack(spacing: 8) {
+                Slider(value: $gridScale, in: 0...1)
+                    .controlSize(.small)
+                    .tint(theme.textSecondary)
+                    .frame(width: 110)
+                    .accessibilityLabel("Grid size")
+                Image(systemName: "square.grid.3x3.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .help("Grid size")
         }
     }
 
@@ -216,8 +235,15 @@ struct LibraryView: View {
         }
     }
 
+    /// Slider-driven cell sizing (same shape as the Watchlist grid): the
+    /// default 0.5 reproduces the former fixed 150–190 pt grid exactly.
+    /// Resizing never re-fetches — cell width is not part of the artwork
+    /// cache key, and PosterCard's adaptive 570 px budget still covers
+    /// 2× at the widest slider cell.
     private var columns: [GridItem] {
-        [GridItem(.adaptive(minimum: 150, maximum: 190), spacing: 16, alignment: .top)]
+        let minimum = 110 + gridScale * 80
+        return [GridItem(.adaptive(minimum: minimum, maximum: minimum + 40),
+                         spacing: 16, alignment: .top)]
     }
 
     // MARK: - Loading
