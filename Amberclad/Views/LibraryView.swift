@@ -96,9 +96,12 @@ struct LibraryView: View {
         return items.filter { app.downloads.isDownloaded(ratingKey: $0.ratingKey) }
     }
 
-    /// Applied server filters + duplicates as section query items.
+    /// Applied server filters + duplicates as section query items. Sorted by
+    /// field parameter so the request (and any log of it) is deterministic
+    /// regardless of dictionary ordering.
     private var appliedFilterQuery: [(String, String)] {
-        var query = PlexLibraryFilterSupport.applyQuery(Array(selections.values))
+        var query = PlexLibraryFilterSupport.applyQuery(
+            selections.values.sorted { $0.field.filter < $1.field.filter })
         if duplicates {
             let (name, value) = PlexLibraryFilterSupport.duplicatesQuery
             query.append((name, value))

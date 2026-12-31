@@ -270,4 +270,84 @@ final class PlexLibraryFilterTests: XCTestCase {
         XCTAssertEqual(PlexLibraryFilterSupport.duplicatesQuery.name, "duplicate")
         XCTAssertEqual(PlexLibraryFilterSupport.duplicatesQuery.value, "1")
     }
+
+    // MARK: - Route contracts (stub transport)
+
+    private let identity = PlexIdentity(
+        clientIdentifier: "test-client-id", productName: "Amberclad", productVersion: "0.1.0",
+        platform: "Mac", platformVersion: "26.4", deviceName: "Test Mac", deviceVendor: "Apple"
+    )
+    private let routeToken = "route-contract-token"
+
+    private func makeStubClient() -> PlexServerClient {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StubURLProtocol.self]
+        return PlexServerClient(baseURL: URL(string: "https://server.test:32400")!,
+                                token: routeToken, identity: identity,
+                                session: URLSession(configuration: configuration))
+    }
+
+    private func queryItems(of request: URLRequest) throws -> [(String, String)] {
+        let components = try XCTUnwrap(
+            URLComponents(url: try XCTUnwrap(request.url), resolvingAgainstBaseURL: false))
+        return (components.queryItems ?? []).map { ($0.name, $0.value ?? "") }
+    }
+
+    func testFilterValuesRouteSplitsFieldKeySuffixKeepsTokenHeaderOnly() async throws {
+        StubURLProtocol.box.reset()
+        StubURLProtocol.box.defaultResponse = (200, Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+        _ = try await makeStubClient().libraryFilterValues(
+            fieldKey: "/library/sections/2/collection?type=2")
+        let request = try XCTUnwrap(StubURLProtocol.box.requests.last)
+        XCTAssertEqual(request.url?.path, "/library/sections/2/collection")
+        XCTAssertEqual(try queryItems(of: request).first { $0.0 == "type" }?.1, "2")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Plex-Token"), routeToken)
+        XCTAssertFalse(try XCTUnwrap(request.url).query?.contains(routeToken) ?? false,
+                       "the token must never ride in the URL")
+    }
+
+    func testSectionItemsAppendsExtraQueryAfterBuiltins() async throws {
+        StubURLProtocol.box.reset()
+        StubURLProtocol.box.defaultResponse = (
+            200, Data(#"{"MediaContainer":{"totalSize":0,"size":0}}"#.utf8))
+        _ = try await makeStubClient().sectionItems(
+            sectionID: 1, start: 0, size: 60,
+            extraQuery: [("genre", "227,16"), ("duplicate", "1")])
+        let request = try XCTUnwrap(StubURLProtocol.box.requests.last)
+        XCTAssertEqual(request.url?.path, "/library/sections/1/all")
+        let names = try queryItems(of: request).map(\.0)
+        let sortIndex = try XCTUnwrap(names.firstIndex(of: "sort"))
+        let genreIndex = try XCTUnwrap(names.firstIndex(of: "genre"))
+        let duplicateIndex = try XCTUnwrap(names.firstIndex(of: "duplicate"))
+        let projectionIndex = try XCTUnwrap(names.firstIndex(of: "excludeElements"))
+        XCTAssertLessThan(sortIndex, genreIndex)
+        XCTAssertLessThan(genreIndex, duplicateIndex)
+        XCTAssertLessThan(duplicateIndex, projectionIndex)
+        XCTAssertEqual(try queryItems(of: request).first { $0.0 == "genre" }?.1, "227,16")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Plex-Token"), routeToken)
+    }
+
+    func testCollectionItemsSendsContainerParamsAndNoSort() async throws {
+        StubURLProtocol.box.reset()
+        StubURLProtocol.box.defaultResponse = (
+            200, Data(#"{"MediaContainer":{"totalSize":3,"size":3}}"#.utf8))
+        _ = try await makeStubClient().collectionItems(ratingKey: "20638", start: 0, size: 10)
+        let request = try XCTUnwrap(StubURLProtocol.box.requests.last)
+        XCTAssertEqual(request.url?.path, "/library/collections/20638/items")
+        let query = try queryItems(of: request)
+        XCTAssertTrue(query.contains { $0.0 == "X-Plex-Container-Start" })
+        XCTAssertTrue(query.contains { $0.0 == "X-Plex-Container-Size" })
+        XCTAssertFalse(query.contains { $0.0 == "sort" },
+                       "members keep the server's natural collection order")
+    }
+
+    func testSectionCollectionsPathAndHeaderOnlyToken() async throws {
+        StubURLProtocol.box.reset()
+        StubURLProtocol.box.defaultResponse = (200, Data(#"{"MediaContainer":{"size":0}}"#.utf8))
+        _ = try await makeStubClient().sectionCollections(sectionID: 1)
+        let request = try XCTUnwrap(StubURLProtocol.box.requests.last)
+        XCTAssertEqual(request.url?.path, "/library/sections/1/collections")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Plex-Token"), routeToken)
+        XCTAssertFalse(try XCTUnwrap(request.url).query?.contains(routeToken) ?? false)
+    }
 }

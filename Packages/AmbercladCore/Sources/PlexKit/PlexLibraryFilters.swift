@@ -10,7 +10,9 @@ public struct PlexLibraryFilterField: Sendable, Hashable, Identifiable, Decodabl
     /// The apply parameter is unique within a section, so it identifies the
     /// field.
     public var id: String { filter }
-    public let title: String
+    /// Optional defensively: a server row missing `title` degrades to the
+    /// filter parameter in the UI instead of failing the whole field list.
+    public let title: String?
     public let filter: String
     /// "string" | "integer" | "boolean". Unknown types degrade to a value
     /// list (defensive — the server may add fields).

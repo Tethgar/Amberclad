@@ -37,11 +37,11 @@ struct LibraryFilterPopover: View {
                     }
                     ForEach(fields) { field in
                         if field.isBoolean {
-                            booleanRow(title: field.title,
+                            booleanRow(title: field.title ?? field.filter,
                                        isOn: Binding(
                                            get: { selections[field.filter]?.enabled ?? false },
                                            set: { setBoolean(field, enabled: $0) }),
-                                       help: field.title)
+                                       help: field.title ?? field.filter)
                         } else {
                             valueFieldRow(field)
                         }
@@ -100,7 +100,7 @@ struct LibraryFilterPopover: View {
                 toggleExpanded(field)
             } label: {
                 HStack(spacing: 6) {
-                    Text(field.title)
+                    Text(field.title ?? field.filter)
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(theme.textPrimary)
                     if !selected.isEmpty {
@@ -139,7 +139,10 @@ struct LibraryFilterPopover: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 1) {
-                        ForEach(values) { value in
+                        // Keyed by position: duplicate tag tokens within one
+                        // field must not collide as SwiftUI identities.
+                        ForEach(values.indices, id: \.self) { index in
+                            let value = values[index]
                             checkRow(title: value.title ?? value.applyToken,
                                      checked: selected.contains(value.applyToken)) {
                                 toggleToken(value.applyToken, field: field)
