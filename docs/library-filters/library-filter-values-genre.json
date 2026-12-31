@@ -1,0 +1,178 @@
+{
+  "MediaContainer": {
+    "size": 28,
+    "identifier": "com.plexapp.plugins.library",
+    "title1": "Movies",
+    "title2": "By Genre",
+    "Directory": [
+      {
+        "title": "Action",
+        "key": "227",
+        "fastKey": "/library/sections/1/all?genre=227",
+        "type": "genre"
+      },
+      {
+        "title": "Adventure",
+        "key": "16",
+        "fastKey": "/library/sections/1/all?genre=16",
+        "type": "genre"
+      },
+      {
+        "title": "Animation",
+        "key": "1576",
+        "fastKey": "/library/sections/1/all?genre=1576",
+        "type": "genre"
+      },
+      {
+        "title": "Anime",
+        "key": "2667",
+        "fastKey": "/library/sections/1/all?genre=2667",
+        "type": "genre"
+      },
+      {
+        "title": "Biography",
+        "key": "9575",
+        "fastKey": "/library/sections/1/all?genre=9575",
+        "type": "genre"
+      },
+      {
+        "title": "Comedy",
+        "key": "1577",
+        "fastKey": "/library/sections/1/all?genre=1577",
+        "type": "genre"
+      },
+      {
+        "title": "Crime",
+        "key": "1717",
+        "fastKey": "/library/sections/1/all?genre=1717",
+        "type": "genre"
+      },
+      {
+        "title": "Documentary",
+        "key": "12835",
+        "fastKey": "/library/sections/1/all?genre=12835",
+        "type": "genre"
+      },
+      {
+        "title": "Drama",
+        "key": "13",
+        "fastKey": "/library/sections/1/all?genre=13",
+        "type": "genre"
+      },
+      {
+        "title": "Family",
+        "key": "8225",
+        "fastKey": "/library/sections/1/all?genre=8225",
+        "type": "genre"
+      },
+      {
+        "title": "Fantasy",
+        "key": "1720",
+        "fastKey": "/library/sections/1/all?genre=1720",
+        "type": "genre"
+      },
+      {
+        "title": "Food",
+        "key": "33584",
+        "fastKey": "/library/sections/1/all?genre=33584",
+        "type": "genre"
+      },
+      {
+        "title": "History",
+        "key": "10990",
+        "fastKey": "/library/sections/1/all?genre=10990",
+        "type": "genre"
+      },
+      {
+        "title": "Horror",
+        "key": "1719",
+        "fastKey": "/library/sections/1/all?genre=1719",
+        "type": "genre"
+      },
+      {
+        "title": "Indie",
+        "key": "9131",
+        "fastKey": "/library/sections/1/all?genre=9131",
+        "type": "genre"
+      },
+      {
+        "title": "Kids",
+        "key": "126433",
+        "fastKey": "/library/sections/1/all?genre=126433",
+        "type": "genre"
+      },
+      {
+        "title": "Music",
+        "key": "11137",
+        "fastKey": "/library/sections/1/all?genre=11137",
+        "type": "genre"
+      },
+      {
+        "title": "Musical",
+        "key": "10185",
+        "fastKey": "/library/sections/1/all?genre=10185",
+        "type": "genre"
+      },
+      {
+        "title": "Mystery",
+        "key": "14",
+        "fastKey": "/library/sections/1/all?genre=14",
+        "type": "genre"
+      },
+      {
+        "title": "Romance",
+        "key": "1721",
+        "fastKey": "/library/sections/1/all?genre=1721",
+        "type": "genre"
+      },
+      {
+        "title": "Science Fiction",
+        "key": "15",
+        "fastKey": "/library/sections/1/all?genre=15",
+        "type": "genre"
+      },
+      {
+        "title": "Short",
+        "key": "7517",
+        "fastKey": "/library/sections/1/all?genre=7517",
+        "type": "genre"
+      },
+      {
+        "title": "Sport",
+        "key": "16444",
+        "fastKey": "/library/sections/1/all?genre=16444",
+        "type": "genre"
+      },
+      {
+        "title": "Suspense",
+        "key": "9132",
+        "fastKey": "/library/sections/1/all?genre=9132",
+        "type": "genre"
+      },
+      {
+        "title": "Thriller",
+        "key": "1718",
+        "fastKey": "/library/sections/1/all?genre=1718",
+        "type": "genre"
+      },
+      {
+        "title": "TV Movie",
+        "key": "8654",
+        "fastKey": "/library/sections/1/all?genre=8654",
+        "type": "genre"
+      },
+      {
+        "title": "War",
+        "key": "11194",
+        "fastKey": "/library/sections/1/all?genre=11194",
+        "type": "genre"
+      },
+      {
+        "title": "Western",
+        "key": "25541",
+        "fastKey": "/library/sections/1/all?genre=25541",
+        "type": "genre"
+      }
+    ]
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "MediaContainer": {
+    "size": 28,
+    "identifier": "com.plexapp.plugins.library",
+    "title1": "Movies",
+    "Directory": [
+      {
+        "filter": "genre",
+        "filterType": "string",
+        "key": "/library/sections/1/genre",
+        "title": "Genre",
+        "type": "filter"
+      },
+      {
+        "filter": "year",
+        "filterType": "integer",
+        "key": "/library/sections/1/year",
+        "title": "Year",
+        "type": "filter"
+      },
+      {
+        "filter": "decade",
+        "filterType": "integer",
+        "key": "/library/sections/1/decade",
+        "title": "Decade",
+        "type": "filter"
+      },
+      {
+        "filter": "contentRating",
+        "filterType": "string",
+        "key": "/library/sections/1/contentRating",
+        "title": "Content Rating",
+        "type": "filter"
+      },
+      {
+        "filter": "collection",
+        "filterType": "string",
+        "key": "/library/sections/1/collection",
+        "title": "Collection",
+        "type": "filter"
+      },
+      {
+        "filter": "director",
+        "filterType": "string",
+        "key": "/library/sections/1/director",
+        "title": "Director",
+        "type": "filter"
+      },
+      {
+        "filter": "actor",
+        "filterType": "string",
+        "key": "/library/sections/1/actor",
+        "title": "Actor",
+        "type": "filter"
+      },
+      {
+        "filter": "writer",
+        "filterType": "string",
+        "key": "/library/sections/1/writer",
+        "title": "Writer",
+        "type": "filter"
+      },
+      {
+        "filter": "producer",
+        "filterType": "string",
+        "key": "/library/sections/1/producer",
+        "title": "Producer",
+        "type": "filter"
+      },
+      {
+        "filter": "country",
+        "filterType": "string",
+        "key": "/library/sections/1/country",
+        "title": "Country",
+        "type": "filter"
+      },
+      {
+        "filter": "studio",
+        "filterType": "string",
+        "key": "/library/sections/1/studio",
+        "title": "Studio",
+        "type": "filter"
+      },
+      {
+        "filter": "resolution",
+        "filterType": "string",
+        "key": "/library/sections/1/resolution",
+        "title": "Resolution",
+        "type": "filter"
+      },
+      {
+        "filter": "hdr",
+        "filterType": "boolean",
+        "key": "/library/sections/1/hdr",
+        "title": "HDR",
+        "type": "filter"
+      },
+      {
+        "filter": "dovi",
+        "filterType": "boolean",
+        "key": "/library/sections/1/dovi",
+        "title": "DOVI",
+        "type": "filter"
+      },
+      {
+        "filter": "hdr10plus",
+        "filterType": "boolean",
+        "key": "/library/sections/1/hdr10plus",
+        "title": "HDR10+",
+        "type": "filter"
+      },
+      {
+        "filter": "atmos",
+        "filterType": "boolean",
+        "key": "/library/sections/1/atmos",
+        "title": "Atmos",
+        "type": "filter"
+      },
+      {
+        "filter": "unwatched",
+        "filterType": "boolean",
+        "key": "/library/sections/1/unwatched",
+        "title": "Unwatched",
+        "type": "filter"
+      },
+      {
+        "filter": "inProgress",
+        "filterType": "boolean",
+        "key": "/library/sections/1/inProgress",
+        "title": "In Progress",
+        "type": "filter"
+      },
+      {
+        "filter": "unmatched",
+        "filterType": "boolean",
+        "key": "/library/sections/1/unmatched",
+        "title": "Unmatched",
+        "type": "filter"
+      },
+      {
+        "filter": "videoCodec",
+        "filterType": "string",
+        "key": "/library/sections/1/videoCodec",
+        "title": "Video Codec",
+        "type": "filter"
+      },
+      {
+        "filter": "audioCodec",
+        "filterType": "string",
+        "key": "/library/sections/1/audioCodec",
+        "title": "Audio Codec",
+        "type": "filter"
+      },
+      {
+        "filter": "subtitleCodec",
+        "filterType": "string",
+        "key": "/library/sections/1/subtitleCodec",
+        "title": "Subtitle Codec",
+        "type": "filter"
+      },
+      {
+        "filter": "audioLayout",
+        "filterType": "string",
+        "key": "/library/sections/1/audioLayout",
+        "title": "Audio Layout",
+        "type": "filter"
+      },
+      {
+        "filter": "audioLanguage",
+        "filterType": "string",
+        "key": "/library/sections/1/audioLanguage",
+        "title": "Audio Language",
+        "type": "filter"
+      },
+      {
+        "filter": "subtitleLanguage",
+        "filterType": "string",
+        "key": "/library/sections/1/subtitleLanguage",
+        "title": "Subtitle Language",
+        "type": "filter"
+      },
+      {
+        "filter": "editionTitle",
+        "filterType": "string",
+        "key": "/library/sections/1/editionTitle",
+        "title": "Edition",
+        "type": "filter"
+      },
+      {
+        "filter": "label",
+        "filterType": "string",
+        "key": "/library/sections/1/label",
+        "title": "Labels",
+        "type": "filter"
+      },
+      {
+        "filter": "location",
+        "filterType": "string",
+        "key": "/library/sections/1/location",
+        "title": "Folder Location",
+        "type": "filter"
+      }
+    ]
+  }
+}

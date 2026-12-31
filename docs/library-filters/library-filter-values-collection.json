@@ -1,0 +1,15 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "identifier": "com.plexapp.plugins.library",
+    "title1": "Movies",
+    "title2": "By Collection",
+    "Directory": [
+      {
+        "title": "Test",
+        "key": "131861",
+        "fastKey": "/library/sections/1/all?collection=131861"
+      }
+    ]
+  }
+}

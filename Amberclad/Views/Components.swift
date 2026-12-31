@@ -298,7 +298,22 @@ struct PosterCard: View {
             }
         }
         .contentShape(Rectangle())
-        .contextMenu {
+        .itemContextMenu(item, onOpen: onOpen)
+        .help(item.title ?? "")
+    }
+}
+
+/// Shared right-click menu for browse cards (`PosterCard` and the library
+/// list rows): title navigation, watchlist toggle, play/resume and
+/// watch-state marking. Extracted verbatim from PosterCard's inline menu
+/// when the Step 3 list view needed the same actions (2026-12-31).
+private struct ItemContextMenu: ViewModifier {
+    let item: PlexMetadata
+    let onOpen: () -> Void
+    @Environment(AppState.self) private var app
+
+    func body(content: Content) -> some View {
+        content.contextMenu {
             Button {
                 onOpen()
             } label: {
@@ -345,7 +360,13 @@ struct PosterCard: View {
                 }
             }
         }
-        .help(item.title ?? "")
+    }
+}
+
+extension View {
+    /// Attaches the shared browse-card context menu (see `ItemContextMenu`).
+    func itemContextMenu(_ item: PlexMetadata, onOpen: @escaping () -> Void) -> some View {
+        modifier(ItemContextMenu(item: item, onOpen: onOpen))
     }
 }
 

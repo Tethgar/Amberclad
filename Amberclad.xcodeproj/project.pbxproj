@@ -47,6 +47,7 @@
 		830FAC1C6762B70F1C00555A /* PlayerStageHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BCEFCEA67787167F8755DF5 /* PlayerStageHost.swift */; };
 		84656CB1178824CF94D877B8 /* PlexImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789D1EFE3144B2A9DDD48F34 /* PlexImageLoader.swift */; };
 		85BB6A355AA99CDAD5117245 /* DownloadsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829B73124CDD21F2BB0EEDFC /* DownloadsCoordinator.swift */; };
+		86B59EACD21FC436ABD841A1 /* LibraryFilterPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08A1BD5E5389AC38A5BDD71F /* LibraryFilterPopover.swift */; };
 		89EC119C0932FD6C18C7C283 /* DownloadQueueAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3359A9838EAB5CA2433E6F8 /* DownloadQueueAdapter.swift */; };
 		8B0298D4B2BC646FD4D039D9 /* DynamicTheaterWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E633FE863815FA7E799FA9B /* DynamicTheaterWindowController.swift */; };
 		8D21BD4E1B4DE0062D4F887C /* WatchlistCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20705FB47C7EF164429D8CB2 /* WatchlistCoordinator.swift */; };
@@ -79,6 +80,7 @@
 /* Begin PBXFileReference section */
 		0216E4065F4C26ADE2A21E8F /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		05FFFE81FFBDA95E3833AFDB /* DynamicTheaterWindowMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicTheaterWindowMonitor.swift; sourceTree = "<group>"; };
+		08A1BD5E5389AC38A5BDD71F /* LibraryFilterPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFilterPopover.swift; sourceTree = "<group>"; };
 		0ACFCE2FDF45E5C931E4794B /* SyncStatusModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusModel.swift; sourceTree = "<group>"; };
 		14DAC402A9835488B42454EC /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
 		17874521DB941D058A1E60EC /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
@@ -218,6 +220,7 @@
 				57DD45F09086FDF6229AD118 /* DownloadControls.swift */,
 				14DAC402A9835488B42454EC /* DownloadsView.swift */,
 				75DE044ED9084E65AF647070 /* HomeView.swift */,
+				08A1BD5E5389AC38A5BDD71F /* LibraryFilterPopover.swift */,
 				31A25CAF72ED4DC2BC377AA2 /* LibraryView.swift */,
 				D1BB99BA8239473F5DD5313A /* ProfileSwitcherView.swift */,
 				616E3E2423A8388453351D48 /* RootView.swift */,
@@ -402,6 +405,7 @@
 				8B0298D4B2BC646FD4D039D9 /* DynamicTheaterWindowController.swift in Sources */,
 				E51A45D24D1C0BFCC4CB66FC /* DynamicTheaterWindowMonitor.swift in Sources */,
 				B74063E02E8C1036421FA671 /* HomeView.swift in Sources */,
+				86B59EACD21FC436ABD841A1 /* LibraryFilterPopover.swift in Sources */,
 				5730BBE272EB02CC8DF3588A /* LibraryView.swift in Sources */,
 				70F83BD75FC1D485E79AEE26 /* Log.swift in Sources */,
 				4F42DF1AF0A1A8E534F1911F /* MiniPlayerChrome.swift in Sources */,

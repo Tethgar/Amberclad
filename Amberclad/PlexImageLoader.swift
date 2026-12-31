@@ -86,10 +86,24 @@ actor PlexImageLoader {
         components.scheme = baseURL.scheme
         components.host = baseURL.host
         components.port = baseURL.port
-        components.path = path
+        // Server thumb paths can carry their own query (collection composites
+        // ship `?width=&height=`). Assigning such a path straight into
+        // `components.path` percent-encodes the `?` and the server 404s, so
+        // split the query off here and merge: the path's own params win over
+        // the caller's resize params (same name already present = keep).
         var query: [URLQueryItem] = []
-        if let width { query.append(URLQueryItem(name: "width", value: "\(width)")) }
-        if let height { query.append(URLQueryItem(name: "height", value: "\(height)")) }
+        if let mark = path.firstIndex(of: "?") {
+            components.path = String(path[path.startIndex..<mark])
+            query = URLComponents(string: "?" + path[path.index(after: mark)...])?.queryItems ?? []
+        } else {
+            components.path = path
+        }
+        if let width, !query.contains(where: { $0.name == "width" }) {
+            query.append(URLQueryItem(name: "width", value: "\(width)"))
+        }
+        if let height, !query.contains(where: { $0.name == "height" }) {
+            query.append(URLQueryItem(name: "height", value: "\(height)"))
+        }
         components.queryItems = query.isEmpty ? nil : query
         guard let url = components.url else { return nil }
 

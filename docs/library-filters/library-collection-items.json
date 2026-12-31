@@ -1,0 +1,26 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "totalSize": 3,
+    "Metadata": [
+      {
+        "ratingKey": "7881",
+        "title": "9",
+        "type": "movie",
+        "year": 2009
+      },
+      {
+        "ratingKey": "20051",
+        "title": "13 Sins",
+        "type": "movie",
+        "year": 2014
+      },
+      {
+        "ratingKey": "6972",
+        "title": "5th Passenger",
+        "type": "movie",
+        "year": 2018
+      }
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "MediaContainer": {
+    "size": 15,
+    "identifier": "com.plexapp.plugins.library",
+    "title1": "TV Shows",
+    "Directory": [
+      {
+        "filter": "genre",
+        "filterType": "string",
+        "key": "/library/sections/2/genre?type=2",
+        "title": "Genre",
+        "type": "filter"
+      },
+      {
+        "filter": "year",
+        "filterType": "integer",
+        "key": "/library/sections/2/year?type=2",
+        "title": "Year",
+        "type": "filter"
+      },
+      {
+        "filter": "contentRating",
+        "filterType": "string",
+        "key": "/library/sections/2/contentRating?type=2",
+        "title": "Content Rating",
+        "type": "filter"
+      },
+      {
+        "filter": "studio",
+        "filterType": "string",
+        "key": "/library/sections/2/studio?type=2",
+        "title": "Studio",
+        "type": "filter"
+      },
+      {
+        "filter": "network",
+        "filterType": "string",
+        "key": "/library/sections/2/network?type=2",
+        "title": "Network",
+        "type": "filter"
+      },
+      {
+        "filter": "country",
+        "filterType": "string",
+        "key": "/library/sections/2/country",
+        "title": "Country",
+        "type": "filter"
+      },
+      {
+        "filter": "collection",
+        "filterType": "string",
+        "key": "/library/sections/2/collection?type=2",
+        "title": "Collection",
+        "type": "filter"
+      },
+      {
+        "filter": "director",
+        "filterType": "string",
+        "key": "/library/sections/2/director?type=2",
+        "title": "Director",
+        "type": "filter"
+      },
+      {
+        "filter": "actor",
+        "filterType": "string",
+        "key": "/library/sections/2/actor?type=2",
+        "title": "Actor",
+        "type": "filter"
+      },
+      {
+        "filter": "writer",
+        "filterType": "string",
+        "key": "/library/sections/2/writer?type=2",
+        "title": "Writer",
+        "type": "filter"
+      },
+      {
+        "filter": "producer",
+        "filterType": "string",
+        "key": "/library/sections/2/producer?type=2",
+        "title": "Producer",
+        "type": "filter"
+      },
+      {
+        "filter": "unwatchedLeaves",
+        "filterType": "boolean",
+        "key": "/library/sections/2/unwatchedLeaves?type=2",
+        "title": "Unwatched",
+        "type": "filter"
+      },
+      {
+        "filter": "unmatched",
+        "filterType": "boolean",
+        "key": "/library/sections/2/unmatched",
+        "title": "Unmatched",
+        "type": "filter"
+      },
+      {
+        "filter": "editionTitle",
+        "filterType": "string",
+        "key": "/library/sections/2/editionTitle",
+        "title": "Edition",
+        "type": "filter"
+      },
+      {
+        "filter": "label",
+        "filterType": "string",
+        "key": "/library/sections/2/label?type=2",
+        "title": "Labels",
+        "type": "filter"
+      }
+    ]
+  }
+}

@@ -190,13 +190,20 @@ public struct PlexServerClient: Sendable {
     public func sectionItems(sectionID: Int, start: Int, size: Int,
                              sort: LibrarySort = .title,
                              filter: LibraryFilter = .all,
-                             sectionType: String? = nil) async throws -> (items: [PlexMetadata], totalSize: Int) {
+                             sectionType: String? = nil,
+                             extraQuery: [(String, String)] = []) async throws -> (items: [PlexMetadata], totalSize: Int) {
         var query: [(String, String?)] = [
             ("X-Plex-Container-Start", "\(start)"),
             ("X-Plex-Container-Size", "\(size)"),
             ("sort", sort.rawValue),
         ]
         if let (name, value) = filter.queryValue(forSectionType: sectionType) {
+            query.append((name, value))
+        }
+        // Step 3 (2026-12-31): server-driven filter selections and the
+        // duplicates toggle compose in PlexLibraryFilterSupport; appended
+        // as-is (token stays header-only, URLComponents encodes values).
+        for (name, value) in extraQuery {
             query.append((name, value))
         }
         // Perf option 3 (2026-12-30): grid pages never need Media/summary/
