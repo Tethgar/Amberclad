@@ -13,6 +13,10 @@ struct SettingsView: View {
     @Environment(\.theme) private var theme
     /// Phase 6: the downloads card's "Clear finished" confirmation gate.
     @State private var clearConfirming = false
+    /// Runtime server switch (gap increment #4, 2026-12-31): a tapped
+    /// non-active server awaits confirmation while playback is live —
+    /// selectServer stops playback and flushes unsynced watch state first.
+    @State private var pendingServerSwitch: PlexServer?
     /// Disk-cache cap in MB (disk-cache increment, 2026-12-30). The loader
     /// reads the same key at launch; the picker pushes live changes.
     @AppStorage(PlexImageLoader.diskLimitDefaultsKey)
@@ -73,25 +77,70 @@ struct SettingsView: View {
                 Spacer()
             }
 
-            if let server = app.activeServer {
-                HStack(spacing: 10) {
-                    Image(systemName: "server.rack")
-                        .font(.system(size: 14))
-                        .foregroundStyle(theme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(server.name)
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundStyle(theme.textPrimary)
-                        Text(server.owned ? "Owned server" : "Shared server")
-                            .font(.system(size: 12))
-                            .foregroundStyle(theme.textSecondary)
+            // Runtime server switching (gap increment #4, 2026-12-31): the
+            // account's full server list replaces the static active-server
+            // row. Tapping another server re-runs the existing selectServer
+            // orchestration; Refresh re-fetches from plex.tv (it auto-selects
+            // only when a lone result is not already active). The card stays
+            // visible while a server is active even if a refresh momentarily
+            // returns no resources, so the active server + Refresh never
+            // vanish mid-session (verifier minor 2026-12-31).
+            if !app.servers.isEmpty || app.activeServer != nil {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text("Servers")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(theme.textTertiary)
+                        Spacer()
+                        Button {
+                            app.refreshServers()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 11, weight: .semibold))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(theme.textSecondary)
+                        .help("Refresh the server list from plex.tv")
                     }
-                    Spacer()
-                    if server.presence {
-                        Circle().fill(theme.success).frame(width: 7, height: 7)
+                    .padding(.top, 4)
+                    ForEach(app.servers) { server in
+                        ServerSwitchRow(
+                            server: server,
+                            isActive: server.id == app.activeServer?.id
+                        ) {
+                            if app.playback?.active == true {
+                                pendingServerSwitch = server
+                            } else {
+                                Task { await app.selectServer(server) }
+                            }
+                        }
+                    }
+                    if let error = app.serverListError {
+                        Text(error)
+                            .font(.system(size: 12))
+                            .foregroundStyle(theme.danger)
+                            .lineLimit(2)
                     }
                 }
-                .padding(.top, 4)
+                .confirmationDialog(
+                    pendingServerSwitch != nil
+                        ? "Switch to \(pendingServerSwitch?.name ?? "server")?" : "",
+                    isPresented: Binding(
+                        get: { pendingServerSwitch != nil },
+                        set: { if !$0 { pendingServerSwitch = nil } }
+                    ),
+                    titleVisibility: .visible
+                ) {
+                    Button("Switch", role: .destructive) {
+                        if let server = pendingServerSwitch {
+                            Task { await app.selectServer(server) }
+                        }
+                        pendingServerSwitch = nil
+                    }
+                    Button("Cancel", role: .cancel) { pendingServerSwitch = nil }
+                } message: {
+                    Text("Playback stops and any unsynced watch state is flushed to the server before switching.")
+                }
             }
 
             if !app.homeUsers.isEmpty {
@@ -928,5 +977,56 @@ struct SettingsView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface(theme, radius: 13)
+    }
+}
+
+/// One account server row in the Settings Servers card (gap increment #4):
+/// the active server shows a check + "Active"; others are tappable to
+/// switch. Mirrors the ServerPickerView row language, denser for Settings.
+private struct ServerSwitchRow: View {
+    let server: PlexServer
+    let isActive: Bool
+    let onSwitch: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: onSwitch) {
+            HStack(spacing: 10) {
+                Image(systemName: isActive ? "checkmark.circle.fill" : "server.rack")
+                    .font(.system(size: 13))
+                    .foregroundStyle(isActive ? theme.accent : theme.textSecondary)
+                    .frame(width: 18)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(server.name)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(theme.textPrimary)
+                        .lineLimit(1)
+                    Text(server.owned ? "Owned server" : "Shared server")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.textTertiary)
+                }
+                Spacer()
+                if isActive {
+                    Text("Active")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                }
+                if server.presence {
+                    Circle().fill(theme.success).frame(width: 7, height: 7)
+                        .help("Online")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(hovering && !isActive ? theme.hover : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isActive)
+        .onHover { hovering = $0 }
     }
 }

@@ -26,6 +26,11 @@ final class PlaybackCoordinator {
     @ObservationIgnored private let sync: WatchSyncService
     /// Generation token of the current sync session (guards late calls).
     @ObservationIgnored private var syncToken: WatchSyncService.SessionToken?
+    /// True while the loaded item is an extras clip: no watch-state session
+    /// is started and every sync event is dropped (user decision 2026-12-31
+    /// — trailers/extras are not library items and never hit the sync
+    /// machinery, even via the background teardown's nil-token window).
+    @ObservationIgnored private var syncSuppressed = false
     /// In-flight `stop` chain, awaited before a replacement session starts.
     @ObservationIgnored private var stopTask: Task<Void, Never>?
 
@@ -324,6 +329,8 @@ final class PlaybackCoordinator {
         let resolved = await resolvePlan(launch: launch, app: app, generation: gen)
         guard gen == generation, active else { return }
         guard let resolved else { return }
+        // Extras clips never write watch state (user decision 2026-12-31).
+        syncSuppressed = resolved.item.type == "clip"
         item = resolved.item
         plan = resolved.plan
         isLocalPlayback = isLocalSourcePlan(resolved.plan)
@@ -343,27 +350,29 @@ final class PlaybackCoordinator {
         queueArtwork(item: resolved.item, gen: gen, downloadID: launch.downloadID)
 
         let durationMs = resolved.item.duration ?? 0
-        let historyItem = HistoryItemSnapshot(
-            ratingKey: resolved.item.ratingKey,
-            mediaType: resolved.item.type,
-            title: resolved.item.title,
-            seriesTitle: resolved.item.grandparentTitle,
-            episodeCode: resolved.item.episodeCode,
-            artworkKey: resolved.item.thumb ?? resolved.item.art,
-            durationMs: resolved.item.duration
-        )
-        syncToken = await sync.start(
-            client: resolved.client,
-            scope: resolved.scope,
-            sessionID: sessionID,
-            ratingKey: resolved.item.ratingKey,
-            durationMs: durationMs,
-            startTimeMs: Int(resolved.plan.load.startPosition * 1000),
-            viewCountAtStart: resolved.item.viewCount,
-            policy: resolved.policy,
-            markers: PlaybackMarkers.markers(from: resolved.item),
-            historyItem: historyItem
-        )
+        if !syncSuppressed {
+            let historyItem = HistoryItemSnapshot(
+                ratingKey: resolved.item.ratingKey,
+                mediaType: resolved.item.type,
+                title: resolved.item.title,
+                seriesTitle: resolved.item.grandparentTitle,
+                episodeCode: resolved.item.episodeCode,
+                artworkKey: resolved.item.thumb ?? resolved.item.art,
+                durationMs: resolved.item.duration
+            )
+            syncToken = await sync.start(
+                client: resolved.client,
+                scope: resolved.scope,
+                sessionID: sessionID,
+                ratingKey: resolved.item.ratingKey,
+                durationMs: durationMs,
+                startTimeMs: Int(resolved.plan.load.startPosition * 1000),
+                viewCountAtStart: resolved.item.viewCount,
+                policy: resolved.policy,
+                markers: PlaybackMarkers.markers(from: resolved.item),
+                historyItem: historyItem
+            )
+        }
 
         candidates = [resolved.plan.load] + resolved.plan.fallbacks
         candidateIndex = 0
@@ -1116,6 +1125,9 @@ final class PlaybackCoordinator {
     // MARK: - Sync dispatch (ordered)
 
     private func enqueueSync(_ event: PlaybackSyncEvent) {
+        // Clip sessions suppress every event, not just the session start —
+        // a stale background teardown must never receive them either.
+        guard !syncSuppressed else { return }
         let previous = syncChain
         let sync = self.sync
         let token = syncToken
@@ -2059,6 +2071,7 @@ final class PlaybackCoordinator {
 
     private func resetSnapshot() {
         active = false
+        syncSuppressed = false
         launch = nil
         item = nil
         plan = nil

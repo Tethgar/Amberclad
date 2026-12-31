@@ -19,6 +19,10 @@ struct DetailView: View {
     @State private var loading = true
     @State private var error: String?
     @State private var summaryExpanded = false
+    /// Playable trailers/extras for this item (gap increment #7,
+    /// 2026-12-31). Empty when the server has none or the fetch failed —
+    /// extras are best effort and never fail the page.
+    @State private var extras: [PlexExtraClip] = []
 
     var body: some View {
         ScrollView {
@@ -72,6 +76,12 @@ struct DetailView: View {
 
             if item.type == "show" {
                 seasonsSection
+                    .padding(.horizontal, 28)
+                    .padding(.top, 26)
+            }
+
+            if !extras.isEmpty {
+                trailersExtrasSection
                     .padding(.horizontal, 28)
                     .padding(.top, 26)
             }
@@ -554,6 +564,29 @@ struct DetailView: View {
         }
     }
 
+    /// Trailers & extras strip (gap increment #7): 16:9 stills, tap to play
+    /// through the normal item path (extras ratingKeys resolve like any
+    /// metadata). Clips never write watch state — PlaybackCoordinator
+    /// suppresses the sync session for `type == "clip"` (user decision
+    /// 2026-12-31).
+    private var trailersExtrasSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Trailers & Extras")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(theme.textPrimary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(extras) { clip in
+                        ExtraCard(clip: clip) {
+                            app.play(ratingKey: clip.ratingKey)
+                        }
+                    }
+                }
+                .padding(.bottom, 2)
+            }
+        }
+    }
+
     private func creditsCard(_ item: PlexMetadata) -> [String]? {
         var lines: [String] = []
         if let directors = item.director?.compactMap(\.tag), !directors.isEmpty {
@@ -610,6 +643,7 @@ struct DetailView: View {
             item = fetched
             error = nil
             summaryExpanded = false
+            extras = await loadExtras(ratingKey: ratingKey)
             if fetched.type == "show" {
                 let (children, _) = try await app.serverRequest { try await $0.children(ratingKey: ratingKey) }
                 seasons = children.filter { $0.type == "season" }
@@ -634,10 +668,79 @@ struct DetailView: View {
                 seasons = []
                 selectedSeasonKey = nil
                 episodes = []
+                // Offline snapshots carry no live extras list.
+                extras = []
             } else {
                 self.error = error.localizedDescription
             }
         }
+    }
+
+    /// Trailers & extras, filtered to what the server can actually play and
+    /// ordered trailers-first (gap increment #7, 2026-12-31). Best effort:
+    /// any failure degrades to an empty list, never a page error.
+    private func loadExtras(ratingKey: String) async -> [PlexExtraClip] {
+        guard let fetched = try? await app.serverRequest({
+            try await $0.metadataExtras(ratingKey: ratingKey)
+        }) else { return [] }
+        return PlexExtrasSupport.ordered(PlexExtrasSupport.playable(fetched))
+    }
+}
+
+/// Trailer/extras card: 16:9 still with a hover play badge, title, and a
+/// kind + duration meta line (gap increment #7, 2026-12-31).
+private struct ExtraCard: View {
+    let clip: PlexExtraClip
+    let onOpen: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack {
+                    RemoteImage(path: clip.thumb, maxPixel: 480)
+                        .aspectRatio(16 / 9, contentMode: .fill)
+                        .frame(width: 240, height: 135)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .strokeBorder(theme.hairline, lineWidth: 1)
+                        )
+                    if hovering {
+                        Circle()
+                            .fill(Color.black.opacity(0.55))
+                            .frame(width: 36, height: 36)
+                            .overlay(
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .offset(x: 1)
+                            )
+                    }
+                }
+                Text(clip.title ?? "Extra")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(theme.textPrimary)
+                    .lineLimit(1)
+                    .frame(width: 240, alignment: .leading)
+                HStack(spacing: 5) {
+                    Text(PlexExtrasSupport.label(for: clip))
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(theme.textTertiary)
+                    if let duration = Format.duration(clip.duration) {
+                        Text("· \(duration)")
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(theme.textTertiary)
+                    }
+                }
+                .frame(width: 240, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("\(PlexExtrasSupport.label(for: clip)) — plays as a preview clip; not added to watch history")
     }
 }
 

@@ -67,6 +67,9 @@ final class AppState {
     private(set) var homeUsers: [PlexHomeUser] = []
     private(set) var sections: [PlexSection] = []
     var signInError: String?
+    /// Runtime server-list refresh failure (Settings Servers card, gap
+    /// increment #4). Never fatal — the last known list stays on screen.
+    var serverListError: String?
 
     let auth = PlexAuth(productVersion: AppState.productVersion)
     /// Sparkle auto-update wrapper (Settings Updates card + app menu).
@@ -885,6 +888,7 @@ final class AppState {
     func startSignIn() {
         didAttemptRestore = true
         signInError = nil
+        serverListError = nil
         pinChallenge = nil
         phase = .awaitingAuthorization
         pollTask?.cancel()
@@ -1630,6 +1634,7 @@ final class AppState {
         syncHistoryRevision += 1
         pinChallenge = nil
         signInError = nil
+        serverListError = nil
         if keepDeviceIdentity {
             // The account JWT was rejected/expired; clear it inside this
             // serialized reset so a fast subsequent sign-in cannot be clobbered.
@@ -1767,6 +1772,7 @@ final class AppState {
         let generation = sessionGeneration
         Task { [weak self] in
             guard let self else { return }
+            self.serverListError = nil
             do {
                 let resourceToken: String
                 if let profileToken = self.activeProfileToken, !profileToken.isEmpty {
@@ -1784,12 +1790,19 @@ final class AppState {
                 let fetched = try await cloud.resources(token: resourceToken).map(PlexServer.init(resource:))
                 guard generation == self.sessionGeneration, self.phase != .signedOut else { return }
                 self.servers = fetched
-                if fetched.count == 1, let only = fetched.first {
+                // Auto-select only when the lone result is not already the
+                // active server: a runtime refresh (Settings Servers card)
+                // would otherwise stop playback and reload the library for
+                // nothing. Sign-in/picker contexts have no active server,
+                // so their behavior is unchanged.
+                if fetched.count == 1, let only = fetched.first,
+                   only.id != self.activeServer?.id {
                     await self.selectServer(only)
                 }
             } catch {
                 guard generation == self.sessionGeneration else { return }
                 self.signInError = error.localizedDescription
+                self.serverListError = error.localizedDescription
             }
         }
     }

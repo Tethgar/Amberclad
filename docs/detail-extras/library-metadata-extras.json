@@ -1,0 +1,1115 @@
+{
+  "MediaContainer": {
+    "size": 11,
+    "identifier": "com.plexapp.plugins.library",
+    "Metadata": [
+      {
+        "ratingKey": "7882",
+        "key": "/library/metadata/7882",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(857078)",
+        "type": "clip",
+        "title": "9",
+        "summary": "",
+        "index": 1,
+        "year": 2026,
+        "thumb": "/library/metadata/7882/thumb/1788401060",
+        "primaryGuid": "plex://movie/5d77683861141d001fb15f0e",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "trailer",
+        "duration": 150000,
+        "originallyAvailableAt": "2026-09-03",
+        "addedAt": 1788401060,
+        "extraType": 1,
+        "Media": [
+          {
+            "id": 11176,
+            "duration": 150000,
+            "bitrate": 2500,
+            "width": 1280,
+            "height": 688,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "720",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11176,
+                "duration": 150000,
+                "container": "mp4",
+                "key": "/services/iva/assets/857078/video.mp4?fmt=4&bitrate=2500",
+                "Stream": [
+                  {
+                    "id": 84455,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 2500,
+                    "height": 688,
+                    "width": 1280,
+                    "displayTitle": "720p",
+                    "extendedDisplayTitle": "720p (H.264)"
+                  },
+                  {
+                    "id": 84456,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 11177,
+            "duration": 150000,
+            "bitrate": 1500,
+            "width": 720,
+            "height": 387,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11177,
+                "duration": 150000,
+                "container": "mp4",
+                "key": "/services/iva/assets/857078/video.mp4?fmt=4&bitrate=1500",
+                "Stream": [
+                  {
+                    "id": 84457,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 1500,
+                    "height": 387,
+                    "width": 720,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84458,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 11178,
+            "duration": 150000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 258,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11178,
+                "duration": 150000,
+                "container": "mp4",
+                "key": "/services/iva/assets/857078/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84459,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 258,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84460,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "9",
+            "type": "coverPoster",
+            "url": "/library/metadata/7882/thumb/1788401060"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7883",
+        "key": "/library/metadata/7883",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(202038)",
+        "type": "clip",
+        "title": "9 (Trailer 1)",
+        "summary": "",
+        "index": 2,
+        "year": 2009,
+        "thumb": "/library/metadata/7883/thumb/1250654400",
+        "primaryGuid": "plex://movie/5d77683861141d001fb15f0e",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "trailer",
+        "duration": 129000,
+        "originallyAvailableAt": "2009-08-19",
+        "addedAt": 1250654400,
+        "extraType": 1,
+        "Media": [
+          {
+            "id": 11179,
+            "duration": 129000,
+            "bitrate": 2500,
+            "width": 1280,
+            "height": 699,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "720",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11179,
+                "duration": 129000,
+                "container": "mp4",
+                "key": "/services/iva/assets/202038/video.mp4?fmt=4&bitrate=2500",
+                "Stream": [
+                  {
+                    "id": 84461,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 2500,
+                    "height": 699,
+                    "width": 1280,
+                    "displayTitle": "720p",
+                    "extendedDisplayTitle": "720p (H.264)"
+                  },
+                  {
+                    "id": 84462,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 11180,
+            "duration": 129000,
+            "bitrate": 1500,
+            "width": 720,
+            "height": 393,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11180,
+                "duration": 129000,
+                "container": "mp4",
+                "key": "/services/iva/assets/202038/video.mp4?fmt=4&bitrate=1500",
+                "Stream": [
+                  {
+                    "id": 84463,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 1500,
+                    "height": 393,
+                    "width": 720,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84464,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 11181,
+            "duration": 129000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 262,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11181,
+                "duration": 129000,
+                "container": "mp4",
+                "key": "/services/iva/assets/202038/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84465,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 262,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84466,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "9 (Trailer 1)",
+            "type": "coverPoster",
+            "url": "/library/metadata/7883/thumb/1250654400"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7884",
+        "key": "/library/metadata/7884",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(519691)",
+        "type": "clip",
+        "title": "Artistdirect.Com Exclusive 9 Cast Interviews",
+        "summary": "",
+        "index": 3,
+        "year": 2009,
+        "thumb": "/library/metadata/7884/thumb/1251864000",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "interview",
+        "duration": 219000,
+        "originallyAvailableAt": "2009-09-02",
+        "addedAt": 1251864000,
+        "extraType": 3,
+        "Media": [
+          {
+            "id": 11182,
+            "duration": 219000,
+            "bitrate": 450,
+            "width": 320,
+            "height": 240,
+            "aspectRatio": 1.33,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11182,
+                "duration": 219000,
+                "container": "mp4",
+                "key": "/services/iva/assets/519691/video.mp4?fmt=4&bitrate=450",
+                "Stream": [
+                  {
+                    "id": 84467,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 450,
+                    "height": 240,
+                    "width": 320,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84468,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Artistdirect.Com Exclusive 9 Cast Interviews",
+            "type": "coverPoster",
+            "url": "/library/metadata/7884/thumb/1251864000"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7885",
+        "key": "/library/metadata/7885",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(687272)",
+        "type": "clip",
+        "title": "Intensity Featurette",
+        "summary": "",
+        "index": 4,
+        "year": 2009,
+        "thumb": "/library/metadata/7885/thumb/1253246400",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "behindTheScenes",
+        "duration": 77000,
+        "originallyAvailableAt": "2009-09-18",
+        "addedAt": 1253246400,
+        "extraType": 5,
+        "Media": [
+          {
+            "id": 11183,
+            "duration": 77000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 272,
+            "aspectRatio": 1.78,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11183,
+                "duration": 77000,
+                "container": "mp4",
+                "key": "/services/iva/assets/687272/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84469,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 272,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84470,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Intensity Featurette",
+            "type": "coverPoster",
+            "url": "/library/metadata/7885/thumb/1253246400"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7886",
+        "key": "/library/metadata/7886",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(605437)",
+        "type": "clip",
+        "title": "9 Meets 2",
+        "summary": "",
+        "index": 5,
+        "year": 2009,
+        "thumb": "/library/metadata/7886/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 99000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11184,
+            "duration": 99000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11184,
+                "duration": 99000,
+                "container": "mp4",
+                "key": "/services/iva/assets/605437/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84471,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84472,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "9 Meets 2",
+            "type": "coverPoster",
+            "url": "/library/metadata/7886/thumb/1251259200"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7887",
+        "key": "/library/metadata/7887",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(898271)",
+        "type": "clip",
+        "title": "9 Saves 7",
+        "summary": "",
+        "index": 6,
+        "year": 2009,
+        "thumb": "/library/metadata/7887/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 46000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11185,
+            "duration": 46000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11185,
+                "duration": 46000,
+                "container": "mp4",
+                "key": "/services/iva/assets/898271/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84473,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84474,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "9 Saves 7",
+            "type": "coverPoster",
+            "url": "/library/metadata/7887/thumb/1251259200"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7888",
+        "key": "/library/metadata/7888",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(126412)",
+        "type": "clip",
+        "title": "Rescuing 2",
+        "summary": "",
+        "index": 7,
+        "year": 2009,
+        "thumb": "/library/metadata/7888/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 107000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11186,
+            "duration": 107000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11186,
+                "duration": 107000,
+                "container": "mp4",
+                "key": "/services/iva/assets/126412/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84475,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84476,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Rescuing 2",
+            "type": "coverPoster",
+            "url": "/library/metadata/7888/thumb/1251259200"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7889",
+        "key": "/library/metadata/7889",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(298204)",
+        "type": "clip",
+        "title": "The Seamstress",
+        "titleSort": "Seamstress",
+        "summary": "",
+        "index": 8,
+        "year": 2009,
+        "thumb": "/library/metadata/7889/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 67000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11187,
+            "duration": 67000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11187,
+                "duration": 67000,
+                "container": "mp4",
+                "key": "/services/iva/assets/298204/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84477,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84478,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "The Seamstress",
+            "type": "coverPoster",
+            "url": "/library/metadata/7889/thumb/1251259200"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7890",
+        "key": "/library/metadata/7890",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(312946)",
+        "type": "clip",
+        "title": "The World Of 9",
+        "titleSort": "World Of 9",
+        "summary": "",
+        "index": 9,
+        "year": 2009,
+        "thumb": "/library/metadata/7890/thumb/1253246400",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 92000,
+        "originallyAvailableAt": "2009-09-18",
+        "addedAt": 1253246400,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11188,
+            "duration": 92000,
+            "bitrate": 1500,
+            "width": 720,
+            "height": 382,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11188,
+                "duration": 92000,
+                "container": "mp4",
+                "key": "/services/iva/assets/312946/video.mp4?fmt=4&bitrate=1500",
+                "Stream": [
+                  {
+                    "id": 84479,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 1500,
+                    "height": 382,
+                    "width": 720,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84480,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 11189,
+            "duration": 92000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 255,
+            "aspectRatio": 1.85,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11189,
+                "duration": 92000,
+                "container": "mp4",
+                "key": "/services/iva/assets/312946/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84481,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 255,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84482,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "The World Of 9",
+            "type": "coverPoster",
+            "url": "/library/metadata/7890/thumb/1253246400"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7891",
+        "key": "/library/metadata/7891",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(578356)",
+        "type": "clip",
+        "title": "The Winged Beast",
+        "titleSort": "Winged Beast",
+        "summary": "",
+        "index": 10,
+        "year": 2009,
+        "thumb": "/library/metadata/7891/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 70000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11190,
+            "duration": 70000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11190,
+                "duration": 70000,
+                "container": "mp4",
+                "key": "/services/iva/assets/578356/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84483,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84484,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "The Winged Beast",
+            "type": "coverPoster",
+            "url": "/library/metadata/7891/thumb/1251259200"
+          }
+        ]
+      },
+      {
+        "ratingKey": "7892",
+        "key": "/library/metadata/7892",
+        "guid": "iva://api.internetvideoarchive.com/2.0/DataService/VideoAssets(583737)",
+        "type": "clip",
+        "title": "Waking The Beast",
+        "summary": "",
+        "index": 11,
+        "year": 2009,
+        "thumb": "/library/metadata/7892/thumb/1251259200",
+        "art": "/library/metadata/7881/art/1795789201",
+        "subtype": "sceneOrSample",
+        "duration": 70000,
+        "originallyAvailableAt": "2009-08-26",
+        "addedAt": 1251259200,
+        "extraType": 6,
+        "Media": [
+          {
+            "id": 11191,
+            "duration": 70000,
+            "bitrate": 750,
+            "width": 480,
+            "height": 283,
+            "aspectRatio": 1.66,
+            "audioCodec": "aac",
+            "videoCodec": "h264",
+            "videoResolution": "sd",
+            "container": "mp4",
+            "optimizedForStreaming": 1,
+            "protocol": "mp4",
+            "premium": true,
+            "hasVoiceActivity": false,
+            "Part": [
+              {
+                "id": 11191,
+                "duration": 70000,
+                "container": "mp4",
+                "key": "/services/iva/assets/583737/video.mp4?fmt=4&bitrate=750",
+                "Stream": [
+                  {
+                    "id": 84485,
+                    "streamType": 1,
+                    "codec": "h264",
+                    "index": 0,
+                    "bitrate": 750,
+                    "height": 283,
+                    "width": 480,
+                    "displayTitle": "SD",
+                    "extendedDisplayTitle": "SD (H.264)"
+                  },
+                  {
+                    "id": 84486,
+                    "streamType": 2,
+                    "canNormalizeLoudness": false,
+                    "selected": true,
+                    "codec": "aac",
+                    "index": 1,
+                    "channels": 2,
+                    "language": "English",
+                    "languageTag": "en",
+                    "languageCode": "eng",
+                    "displayTitle": "English (AAC Stereo)",
+                    "extendedDisplayTitle": "English (AAC Stereo)"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Waking The Beast",
+            "type": "coverPoster",
+            "url": "/library/metadata/7892/thumb/1251259200"
+          }
+        ]
+      }
+    ]
+  }
+}
