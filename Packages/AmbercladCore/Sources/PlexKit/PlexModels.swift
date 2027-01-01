@@ -530,9 +530,14 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
     public var key: String?
     public var genre: [PlexTag]?
     public var country: [PlexTag]?
-    public var director: [PlexTag]?
-    public var writer: [PlexTag]?
-    public var role: [PlexTag]?
+    /// Structured people arrays (cast & crew increment 2026-12-31) — wire
+    /// truth `docs/cast-crew/`; merged strip policy lives in
+    /// `PlexCreditsSupport`. `producer` is emitted by live PMS 1.43.x and
+    /// the official People table; tolerated when absent.
+    public var director: [PlexPersonCredit]?
+    public var writer: [PlexPersonCredit]?
+    public var role: [PlexPersonCredit]?
+    public var producer: [PlexPersonCredit]?
     public var media: [PlexMedia]?
     public var marker: [PlexMarker]?
     public var chapter: [PlexChapter]?
@@ -554,6 +559,7 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
         case director = "Director"
         case writer = "Writer"
         case role = "Role"
+        case producer = "Producer"
         case media = "Media"
         case marker = "Marker"
         case chapter = "Chapter"
@@ -642,6 +648,7 @@ public struct PlexMetadata: Sendable, Identifiable, Hashable, Decodable, Encodab
         show.director = nil
         show.writer = nil
         show.role = nil
+        show.producer = nil
         show.media = nil
         show.marker = nil
         show.chapter = nil

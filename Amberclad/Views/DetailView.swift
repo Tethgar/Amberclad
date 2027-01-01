@@ -74,6 +74,8 @@ struct DetailView: View {
             }
             .padding(.horizontal, 28)
 
+            castCrewSection(item)
+
             if item.type == "show" {
                 seasonsSection
                     .padding(.horizontal, 28)
@@ -587,17 +589,40 @@ struct DetailView: View {
         }
     }
 
+    /// Cast & Crew strip (user-approved increment 2026-12-31): the metadata
+    /// people arrays composed like the official client — cast first, then
+    /// Director → Writer → Producer, deduped on the person name
+    /// (`PlexCreditsSupport`). Computed from the loaded item, so offline
+    /// snapshots (which carry captured credits) render it too. Headshots are
+    /// absolute public URLs fetched token-free through the remote-artwork
+    /// branch; a missing photo falls back to initials. No tap navigation —
+    /// the person page (Discover people routes) is a follow-up increment.
+    @ViewBuilder
+    private func castCrewSection(_ item: PlexMetadata) -> some View {
+        let people = PlexCreditsSupport.merged(from: item)
+        if !people.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Cast & Crew")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(theme.textPrimary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 18) {
+                        ForEach(people) { person in
+                            CastCrewCard(person: person)
+                        }
+                    }
+                    .padding(.bottom, 2)
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 26)
+        }
+    }
+
     private func creditsCard(_ item: PlexMetadata) -> [String]? {
+        // Directed by / Written by / Starring moved into the visual Cast &
+        // Crew strip (2026-12-31); the text card keeps the studio line.
         var lines: [String] = []
-        if let directors = item.director?.compactMap(\.tag), !directors.isEmpty {
-            lines.append("Directed by \(directors.joined(separator: ", "))")
-        }
-        if let writers = item.writer?.compactMap(\.tag), !writers.isEmpty {
-            lines.append("Written by \(writers.joined(separator: ", "))")
-        }
-        if let cast = item.role?.compactMap(\.tag).prefix(6), !cast.isEmpty {
-            lines.append("Starring \(cast.joined(separator: ", "))")
-        }
         if let studio = item.studio, !studio.isEmpty {
             lines.append("Studio · \(studio)")
         }
@@ -741,6 +766,60 @@ private struct ExtraCard: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help("\(PlexExtrasSupport.label(for: clip)) — plays as a preview clip; not added to watch history")
+    }
+}
+
+/// One Cast & Crew card: circular headshot (initials fallback when the
+/// entry carries no photo), name, and the character/job sub-label. Static
+/// this increment — no tap action (person page is a follow-up).
+private struct CastCrewCard: View {
+    let person: PlexCreditedPerson
+    @Environment(\.theme) private var theme
+
+    private var initials: String {
+        let words = (person.credit.displayName ?? "").split(separator: " ")
+        let combined = [words.first, words.count > 1 ? words[1] : nil]
+            .compactMap { $0?.first }
+            .prefix(2)
+            .map(String.init)
+            .joined()
+        let upper = combined.uppercased()
+        return upper.isEmpty ? "?" : upper
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                if let thumb = person.credit.thumb, !thumb.isEmpty {
+                    // Absolute metadata-static.plex.tv URL — the remote
+                    // branch fetches it token-free; 64 pt × 3 px budget.
+                    RemoteImage(path: thumb, maxPixel: 192)
+                        .frame(width: 64, height: 64)
+                } else {
+                    Text(initials)
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(theme.textSecondary)
+                        .frame(width: 64, height: 64)
+                        .background(Circle().fill(theme.chip))
+                }
+            }
+            .clipShape(Circle())
+            .overlay(Circle().strokeBorder(theme.hairline, lineWidth: 1))
+
+            Text(person.credit.displayName ?? "")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(theme.textPrimary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+            if let label = PlexCreditsSupport.label(for: person) {
+                Text(label)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(theme.textTertiary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(width: 88)
+        .accessibilityElement(children: .combine)
     }
 }
 

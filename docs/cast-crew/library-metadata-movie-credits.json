@@ -1,0 +1,428 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "allowSync": true,
+    "identifier": "com.plexapp.plugins.library",
+    "librarySectionID": 1,
+    "librarySectionTitle": "Movies",
+    "Metadata": [
+      {
+        "ratingKey": "1169",
+        "key": "/library/metadata/1169",
+        "guid": "plex://movie/5d776875fb0d55001f510da7",
+        "slug": "let-me-in-2010-1",
+        "studio": "Hammer Film Productions",
+        "type": "movie",
+        "title": "Let Me In",
+        "librarySectionTitle": "Movies",
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "contentRating": "R",
+        "contentRatingAge": 18,
+        "summary": "A bullied young boy befriends a young female vampire who lives in secrecy with her guardian.",
+        "rating": 8.8,
+        "audienceRating": 7.6,
+        "year": 2010,
+        "tagline": "Innocence dies. Abby doesn't.",
+        "thumb": "/library/metadata/1169/thumb/1798704690",
+        "art": "/library/metadata/1169/art/1798704690",
+        "duration": 6947976,
+        "originallyAvailableAt": "2010-10-01",
+        "addedAt": 1788057354,
+        "updatedAt": 1798704690,
+        "audienceRatingImage": "rottentomatoes://image.rating.upright",
+        "chapterSource": "media",
+        "loudnessAnalysisVersion": "0.02",
+        "primaryExtraKey": "/library/metadata/1181",
+        "ratingImage": "rottentomatoes://image.rating.ripe",
+        "mediaCount": 1,
+        "mediaCountOptimized": 0,
+        "Image": [
+          {
+            "alt": "Let Me In",
+            "type": "coverPoster",
+            "url": "/library/metadata/1169/thumb/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "background",
+            "url": "/library/metadata/1169/art/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "clearLogo",
+            "url": "/library/metadata/1169/clearLogo/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/1169/squareArt/1798704690"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "123242",
+          "topRight": "05090b",
+          "bottomRight": "0c2632",
+          "bottomLeft": "943e42"
+        },
+        "Genre": [
+          {
+            "id": 1719,
+            "filter": "genre=1719",
+            "tag": "Horror"
+          },
+          {
+            "id": 13,
+            "filter": "genre=13",
+            "tag": "Drama"
+          },
+          {
+            "id": 1718,
+            "filter": "genre=1718",
+            "tag": "Thriller"
+          },
+          {
+            "id": 1720,
+            "filter": "genre=1720",
+            "tag": "Fantasy"
+          },
+          {
+            "id": 14,
+            "filter": "genre=14",
+            "tag": "Mystery"
+          }
+        ],
+        "Country": [
+          {
+            "id": 7242,
+            "filter": "country=7242",
+            "tag": "Sweden"
+          },
+          {
+            "id": 7243,
+            "filter": "country=7243",
+            "tag": "United Kingdom"
+          },
+          {
+            "id": 207,
+            "filter": "country=207",
+            "tag": "United States of America"
+          }
+        ],
+        "Guid": [
+          {
+            "id": "imdb://tt1228987"
+          },
+          {
+            "id": "tmdb://41402"
+          },
+          {
+            "id": "tvdb://5438"
+          }
+        ],
+        "Rating": [
+          {
+            "image": "imdb://image.rating",
+            "value": 7.1,
+            "type": "audience"
+          },
+          {
+            "image": "rottentomatoes://image.rating.ripe",
+            "value": 8.8,
+            "type": "critic"
+          },
+          {
+            "image": "rottentomatoes://image.rating.upright",
+            "value": 7.6,
+            "type": "audience"
+          },
+          {
+            "image": "themoviedb://image.rating",
+            "value": 6.8,
+            "type": "audience"
+          }
+        ],
+        "Director": [
+          {
+            "id": 7208,
+            "filter": "director=7208",
+            "tag": "Matt Reeves",
+            "tagKey": "5d77682de6d55c002040bab6",
+            "thumb": "https://metadata-static.plex.tv/8/people/8883027396f614e593ca38ecba8ce3b9.jpg"
+          }
+        ],
+        "Writer": [
+          {
+            "id": 7210,
+            "filter": "writer=7210",
+            "tag": "John Ajvide Lindqvist",
+            "tagKey": "5d776875fb0d55001f510e0d",
+            "thumb": "https://metadata-static.plex.tv/a/people/a3f4b26b966707238ef3fa90464ed951.jpg"
+          },
+          {
+            "id": 7209,
+            "filter": "writer=7209",
+            "tag": "Matt Reeves",
+            "tagKey": "5d77682de6d55c002040bab6",
+            "thumb": "https://metadata-static.plex.tv/8/people/8883027396f614e593ca38ecba8ce3b9.jpg"
+          }
+        ],
+        "Role": [
+          {
+            "id": 7148,
+            "filter": "actor=7148",
+            "tag": "Kodi Smit-McPhee",
+            "tagKey": "5d77683c999c64001ec30bee",
+            "role": "Owen",
+            "thumb": "https://metadata-static.plex.tv/f/people/fd2c873fe05d5aaf997b80238ca4682d.jpg"
+          },
+          {
+            "id": 7211,
+            "filter": "actor=7211",
+            "tag": "Chloë Grace Moretz",
+            "tagKey": "5d77683254f42c001f8c3c83",
+            "role": "Abby",
+            "thumb": "https://metadata-static.plex.tv/0/people/08490b62f2e62608a342548aebb1d4c1.jpg"
+          },
+          {
+            "id": 7212,
+            "filter": "actor=7212",
+            "tag": "Richard Jenkins",
+            "tagKey": "5d7768254de0ee001fcc819e",
+            "role": "The Father",
+            "thumb": "https://metadata-static.plex.tv/e/people/ef3f4a2345414590ab02d3716d565947.jpg"
+          },
+          {
+            "id": 7213,
+            "filter": "actor=7213",
+            "tag": "Elias Koteas",
+            "tagKey": "5d7768285af944001f1f6f16",
+            "role": "The Policeman",
+            "thumb": "https://metadata-static.plex.tv/5/people/58aa572c6b2722475f1e66b4b932008a.jpg"
+          },
+          {
+            "id": 7214,
+            "filter": "actor=7214",
+            "tag": "Sasha Barrese",
+            "tagKey": "5d776828a091de001f2e64a8",
+            "role": "Virginia",
+            "thumb": "https://metadata-static.plex.tv/7/people/70ab37bf98a138ae7e6ceac50bf70555.jpg"
+          },
+          {
+            "id": 7215,
+            "filter": "actor=7215",
+            "tag": "Dylan Kenin",
+            "tagKey": "5d776843961905001eb96bae",
+            "role": "Larry",
+            "thumb": "https://metadata-static.plex.tv/f/people/fd18e9d366c58d4b12fbd7ae1a8fd6bd.jpg"
+          },
+          {
+            "id": 7216,
+            "filter": "actor=7216",
+            "tag": "Dylan Minnette",
+            "tagKey": "5d7768306f4521001ea9b1a3",
+            "role": "Kenny",
+            "thumb": "https://metadata-static.plex.tv/8/people/87f8c0797021eeda8d25d027346923d8.jpg"
+          },
+          {
+            "id": 7217,
+            "filter": "actor=7217",
+            "tag": "Jimmy 'Jax' Pinchak",
+            "tagKey": "5d77682f6f4521001ea9af62",
+            "role": "Mark",
+            "thumb": "https://metadata-static.plex.tv/5/people/587a1dd3e15acf7a7cda4b3ea6ed20fe.jpg"
+          },
+          {
+            "id": 7218,
+            "filter": "actor=7218",
+            "tag": "Nicolai Dorian",
+            "tagKey": "5d776875fb0d55001f510e02",
+            "role": "Donald",
+            "thumb": "https://metadata-static.plex.tv/people/5d776875fb0d55001f510e02.jpg"
+          },
+          {
+            "id": 7219,
+            "filter": "actor=7219",
+            "tag": "Seth Adkins",
+            "tagKey": "5d776852880197001ec98845",
+            "role": "High School Kid",
+            "thumb": "https://metadata-static.plex.tv/people/5d776852880197001ec98845.jpg"
+          },
+          {
+            "id": 7220,
+            "filter": "actor=7220",
+            "tag": "Ritchie Coster",
+            "tagKey": "5d7768267e9a3c0020c6aa25",
+            "role": "Mr. Zoric",
+            "thumb": "https://metadata-static.plex.tv/7/people/76fcbe10de5513202668a43825ba6dc3.jpg"
+          },
+          {
+            "id": 7221,
+            "filter": "actor=7221",
+            "tag": "Cara Buono",
+            "tagKey": "5d77682b961905001eb923e8",
+            "role": "Owen's Mother",
+            "thumb": "https://metadata-static.plex.tv/8/people/860102f082d6e57803a6269b7257fde2.jpg"
+          },
+          {
+            "id": 7222,
+            "filter": "actor=7222",
+            "tag": "Chris Browning",
+            "tagKey": "5d7768268718ba001e311c38",
+            "role": "Jack",
+            "thumb": "https://metadata-static.plex.tv/2/people/2ba826b257cfcfe36a64d8414aebe7fe.jpg"
+          },
+          {
+            "id": 7223,
+            "filter": "actor=7223",
+            "tag": "Rebekah Wiggins",
+            "tagKey": "5d776875fb0d55001f510e03",
+            "role": "Nurse",
+            "thumb": "https://metadata-static.plex.tv/people/5d776875fb0d55001f510e03.jpg"
+          },
+          {
+            "id": 7224,
+            "filter": "actor=7224",
+            "tag": "Ashton Moio",
+            "tagKey": "5d776875fb0d55001f510e04",
+            "role": "Lanky Kid",
+            "thumb": "https://metadata-static.plex.tv/3/people/3d37cf1965376c8ccfcf783c1aa40cb8.jpg"
+          },
+          {
+            "id": 7225,
+            "filter": "actor=7225",
+            "tag": "Gwendolyn Apple",
+            "tagKey": "6a0bec41061ef1ee78c2c7f8",
+            "role": "Girl in Pool"
+          },
+          {
+            "id": 7226,
+            "filter": "actor=7226",
+            "tag": "Brett DelBuono",
+            "tagKey": "5d776875fb0d55001f510e05",
+            "role": "Kenny's Brother",
+            "thumb": "https://metadata-static.plex.tv/d/people/d2420db154fca6c5eb8cf99f5e3eacf8.jpg"
+          },
+          {
+            "id": 7227,
+            "filter": "actor=7227",
+            "tag": "Colin Moretz",
+            "tagKey": "69439fd8b52efcc20fd83071",
+            "role": "Video Arcade Counterman"
+          },
+          {
+            "id": 7228,
+            "filter": "actor=7228",
+            "tag": "Rowbie Orsatti",
+            "tagKey": "5d776875fb0d55001f510e08",
+            "role": "Scottie Tate"
+          },
+          {
+            "id": 7229,
+            "filter": "actor=7229",
+            "tag": "Brenda Wehle",
+            "tagKey": "5d77682661141d001fb133dd",
+            "role": "Principal",
+            "thumb": "https://metadata-static.plex.tv/d/people/d13133bdd92c603cdd6234bd7caaf2b0.jpg"
+          },
+          {
+            "id": 7230,
+            "filter": "actor=7230",
+            "tag": "Galen Hutchison",
+            "tagKey": "5d776875fb0d55001f510e09",
+            "role": "Football Player #1"
+          },
+          {
+            "id": 7231,
+            "filter": "actor=7231",
+            "tag": "Dean Satriano",
+            "tagKey": "6a0bec4132c5bd81529c8e77",
+            "role": "Football Player #2"
+          },
+          {
+            "id": 7232,
+            "filter": "actor=7232",
+            "tag": "Deborah L. Mazor",
+            "tagKey": "5d776875fb0d55001f510e0c",
+            "role": "Day Nurse"
+          },
+          {
+            "id": 7233,
+            "filter": "actor=7233",
+            "tag": "Rachel Hroncich",
+            "tagKey": "5d776875fb0d55001f510e0b",
+            "role": "Admitting Nurse"
+          },
+          {
+            "id": 7234,
+            "filter": "actor=7234",
+            "tag": "Braden Wilcox",
+            "tagKey": "665c5fd589478bfbee72f093",
+            "role": "Junior High Student (uncredited)"
+          }
+        ],
+        "Producer": [
+          {
+            "id": 7241,
+            "filter": "producer=7241",
+            "tag": "Simon Oakes",
+            "tagKey": "5d776875fb0d55001f510e01",
+            "thumb": "https://metadata-static.plex.tv/f/people/fd5e86e0615f1aa83237c6e3afdbf895.jpg"
+          },
+          {
+            "id": 7240,
+            "filter": "producer=7240",
+            "tag": "John Nordling",
+            "tagKey": "5d77683c999c64001ec309e2",
+            "thumb": "https://metadata-static.plex.tv/1/people/185449417ce529f77cee4cc602ff91cd.jpg"
+          },
+          {
+            "id": 7237,
+            "filter": "producer=7237",
+            "tag": "Guy East",
+            "tagKey": "5d776875fb0d55001f510e00"
+          },
+          {
+            "id": 7239,
+            "filter": "producer=7239",
+            "tag": "Carl Molinder",
+            "tagKey": "5d77683c999c64001ec309e1"
+          },
+          {
+            "id": 7235,
+            "filter": "producer=7235",
+            "tag": "Tobin Armbrust",
+            "tagKey": "5d776875fb0d55001f510dfe",
+            "thumb": "https://metadata-static.plex.tv/2/people/29e470a3605af3b11783f62399b0f912.jpg"
+          },
+          {
+            "id": 7236,
+            "filter": "producer=7236",
+            "tag": "Alexander Yves Brunner",
+            "tagKey": "5d776875fb0d55001f510dff"
+          },
+          {
+            "id": 7238,
+            "filter": "producer=7238",
+            "tag": "Donna Gigliotti",
+            "tagKey": "5d77682a5af944001f1f7920",
+            "thumb": "https://metadata-static.plex.tv/1/people/19781a53b3f45fa82f32a626bcb228a7.jpg"
+          }
+        ],
+        "CommonSenseMedia": [
+          {
+            "id": 226,
+            "oneLiner": "Vampire remake is much gorier than Twilight.",
+            "AgeRating": [
+              {
+                "type": "official",
+                "rating": 3,
+                "age": 18
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

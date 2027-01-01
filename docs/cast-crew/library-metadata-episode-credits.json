@@ -1,0 +1,252 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "allowSync": true,
+    "identifier": "com.plexapp.plugins.library",
+    "librarySectionID": 2,
+    "librarySectionTitle": "TV Shows",
+    "Metadata": [
+      {
+        "ratingKey": "1142",
+        "key": "/library/metadata/1142",
+        "parentRatingKey": "1124",
+        "grandparentRatingKey": "469",
+        "guid": "plex://episode/5d9c0cfd3c3f87001f37ba30",
+        "parentGuid": "plex://season/602e5be367f4c8002ce28d31",
+        "grandparentGuid": "plex://show/5d9c08041cae62001f748e14",
+        "grandparentSlug": "star-trek-enterprise",
+        "type": "episode",
+        "title": "The Crossing",
+        "titleSort": "Crossing",
+        "grandparentKey": "/library/metadata/469",
+        "parentKey": "/library/metadata/1124",
+        "librarySectionTitle": "TV Shows",
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "grandparentTitle": "Star Trek: Enterprise",
+        "parentTitle": "Season 2",
+        "contentRating": "TV-PG",
+        "summary": "Noncorporeal aliens possess the bodies of the Enterprise crew.",
+        "index": 18,
+        "parentIndex": 2,
+        "audienceRating": 6.7,
+        "viewCount": 3,
+        "lastViewedAt": 1798568998,
+        "year": 2003,
+        "thumb": "/library/metadata/1142/thumb/1788774897",
+        "art": "/library/metadata/469/art/1795789211",
+        "parentThumb": "/library/metadata/1124/thumb/1788018488",
+        "grandparentThumb": "/library/metadata/469/thumb/1795789211",
+        "grandparentArt": "/library/metadata/469/art/1795789211",
+        "grandparentTheme": "/library/metadata/469/theme/1795789211",
+        "duration": 2573627,
+        "originallyAvailableAt": "2003-04-02",
+        "addedAt": 1788019025,
+        "updatedAt": 1788774897,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "chapterSource": "media",
+        "loudnessAnalysisVersion": "0.02",
+        "mediaCount": 1,
+        "mediaCountOptimized": 0,
+        "Image": [
+          {
+            "alt": "The Crossing",
+            "type": "coverPoster",
+            "url": "/library/metadata/469/thumb/1795789211"
+          },
+          {
+            "alt": "The Crossing",
+            "type": "snapshot",
+            "url": "/library/metadata/1142/thumb/1788774897"
+          },
+          {
+            "alt": "The Crossing",
+            "type": "background",
+            "url": "/library/metadata/469/art/1795789211"
+          },
+          {
+            "alt": "The Crossing",
+            "type": "clearLogo",
+            "url": "/library/metadata/469/clearLogo/1795789211"
+          },
+          {
+            "alt": "The Crossing",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/469/squareArt/1795789211"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "192c53",
+          "topRight": "0b2440",
+          "bottomRight": "385a9a",
+          "bottomLeft": "122544"
+        },
+        "Guid": [
+          {
+            "id": "imdb://tt0572253"
+          },
+          {
+            "id": "tmdb://15573"
+          },
+          {
+            "id": "tvdb://131622"
+          }
+        ],
+        "Rating": [
+          {
+            "image": "imdb://image.rating",
+            "value": 6.9,
+            "type": "audience"
+          },
+          {
+            "image": "themoviedb://image.rating",
+            "value": 6.7,
+            "type": "audience"
+          }
+        ],
+        "Director": [
+          {
+            "id": 1210,
+            "filter": "director=1210",
+            "tag": "David Livingston",
+            "tagKey": "62fb7cc8443e060f7ad945ca"
+          }
+        ],
+        "Writer": [
+          {
+            "id": 1102,
+            "filter": "writer=1102",
+            "tag": "Brannon Braga",
+            "tagKey": "5d7768256f4521001ea989ea",
+            "thumb": "https://metadata-static.plex.tv/2/people/21c740bc7862a1f977888b7ef7b102f0.jpg"
+          },
+          {
+            "id": 1070,
+            "filter": "writer=1070",
+            "tag": "Rick Berman",
+            "tagKey": "5d776824151a60001f24a383",
+            "thumb": "https://metadata-static.plex.tv/people/5d776824151a60001f24a383.jpg"
+          }
+        ],
+        "Role": [
+          {
+            "id": 3517,
+            "filter": "actor=3517",
+            "tag": "Scott Bakula",
+            "tagKey": "5d77682661141d001fb133d5",
+            "role": "Jonathan Archer",
+            "thumb": "https://metadata-static.plex.tv/c/people/c00fd66cc6028d02595eab90379f6af8.jpg"
+          },
+          {
+            "id": 1692,
+            "filter": "actor=1692",
+            "tag": "Jolene Blalock",
+            "tagKey": "5d776836f54112001f5bdb1b",
+            "role": "T'Pol",
+            "thumb": "https://metadata-static.plex.tv/7/people/75b178dbc18293a6d0f8b80488c5c548.jpg"
+          },
+          {
+            "id": 3518,
+            "filter": "actor=3518",
+            "tag": "Connor Trinneer",
+            "tagKey": "5d77685b6f4521001eaa3328",
+            "role": "Charles 'Trip' Tucker III",
+            "thumb": "https://metadata-static.plex.tv/3/people/3a859dabc0cd07eb5f5d63859a7295ce.jpg"
+          },
+          {
+            "id": 2259,
+            "filter": "actor=2259",
+            "tag": "John Billingsley",
+            "tagKey": "5d77682b8718ba001e31281a",
+            "role": "Phlox",
+            "thumb": "https://metadata-static.plex.tv/d/people/d6263cab5b42566d8f1f502e8d68a683.jpg"
+          },
+          {
+            "id": 3519,
+            "filter": "actor=3519",
+            "tag": "Dominic Keating",
+            "tagKey": "5d77682c61141d001fb1425f",
+            "role": "Malcolm Reed",
+            "thumb": "https://metadata-static.plex.tv/c/people/cada5433fd28291dc39169eae8d54445.jpg"
+          },
+          {
+            "id": 3520,
+            "filter": "actor=3520",
+            "tag": "Linda Park",
+            "tagKey": "5d7768264de0ee001fcc852c",
+            "role": "Hoshi Sato",
+            "thumb": "https://metadata-static.plex.tv/2/people/27d4a6977f4639eddf3e85ef52c31dbc.jpg"
+          },
+          {
+            "id": 3521,
+            "filter": "actor=3521",
+            "tag": "Anthony Montgomery",
+            "tagKey": "5d776842999c64001ec31bf5",
+            "role": "Travis Mayweather",
+            "thumb": "https://metadata-static.plex.tv/8/people/87ac8c6250ac63748af040f0082c7799.jpg"
+          },
+          {
+            "id": 3543,
+            "filter": "actor=3543",
+            "tag": "Joseph Will",
+            "tagKey": "5d77682b961905001eb92581",
+            "role": "Crewman Michael Rostov",
+            "thumb": "https://metadata-static.plex.tv/7/people/79fed31e28cfcbb9756cf004bb4adf02.jpg"
+          },
+          {
+            "id": 7007,
+            "filter": "actor=7007",
+            "tag": "Steven Allerick",
+            "tagKey": "5d77686251dd69001fe0b41d",
+            "role": "Cook",
+            "thumb": "https://metadata-static.plex.tv/b/people/b727d5943d7b0354e646f228f391b9ab.jpg"
+          },
+          {
+            "id": 7008,
+            "filter": "actor=7008",
+            "tag": "Alexander Chance",
+            "tagKey": "5d7768382ec6b5001f6bc76b",
+            "role": "Crewman"
+          },
+          {
+            "id": 3554,
+            "filter": "actor=3554",
+            "tag": "Matt Kaminsky",
+            "tagKey": "5d7768a37e5fa10020bf30cd",
+            "role": "Crewman",
+            "thumb": "https://metadata-static.plex.tv/people/5d7768a37e5fa10020bf30cd.jpg"
+          },
+          {
+            "id": 7009,
+            "filter": "actor=7009",
+            "tag": "Valarie Ianniello",
+            "tagKey": "5d77683a4de0ee001fccc852",
+            "role": "Crewman",
+            "thumb": "https://metadata-static.plex.tv/people/5d77683a4de0ee001fccc852.jpg"
+          },
+          {
+            "id": 3522,
+            "filter": "actor=3522",
+            "tag": "Bobby Pappas",
+            "tagKey": "5f3fb430c63b480040d549c8",
+            "role": "Engineer (uncredited)"
+          }
+        ],
+        "Producer": [
+          {
+            "id": 3685,
+            "filter": "producer=3685",
+            "tag": "John Farrell",
+            "tagKey": "5d7768f87a53e9001e6dde54"
+          },
+          {
+            "id": 3686,
+            "filter": "producer=3686",
+            "tag": "Dawn Velazquez",
+            "tagKey": "5f3fa8a3c63b480040d4aea6"
+          }
+        ]
+      }
+    ]
+  }
+}
