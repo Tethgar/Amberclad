@@ -94,6 +94,7 @@ final class AppState {
         case downloads
         case settings
         case item(ratingKey: String)
+        case person(tagKey: String, name: String)
         case player(PlaybackLaunch)
     }
 
@@ -617,6 +618,52 @@ final class AppState {
             catalogSearchResults = []
             catalogSearchError = error.localizedDescription
         }
+    }
+
+    /// Person-page data (person-page increment 2026-12-31; wire truth
+    /// `docs/person-page/`): the Discover bio + global filmography ride the
+    /// active profile's account token (both people routes are token-walled —
+    /// 401 without a valid token), and the local filmography rides the
+    /// server token. Each half degrades independently and never fails the
+    /// other; `discoverOK`/`localOK` report whether that half answered
+    /// (a 200-empty bio is a valid answer — "no Discover entry" — and still
+    /// counts as OK).
+    func loadPersonPage(tagKey: String) async -> PersonPageData {
+        var bio: PlexPersonBio?
+        var creditGroups: [PlexPersonCreditGroup] = []
+        var discoverOK = false
+        if let token = await watchlistAccountToken(), !token.isEmpty {
+            let client = PlexPersonClient(identity: auth.currentIdentity)
+            do {
+                // do/catch, NOT `if let try?`: personBio's nil (valid 200-empty
+                // "no Discover entry") flattens through try? into a failed
+                // optional binding, which would skip credits and mislabel a
+                // successful answer as a Discover failure (verifier M3,
+                // 2026-12-31).
+                bio = try await client.personBio(tagKey: tagKey, token: token)
+                discoverOK = true
+                do {
+                    creditGroups = try await client.personCredits(tagKey: tagKey, token: token)
+                } catch {
+                    // Bio answered but the credits route failed: discoverOK
+                    // stays true, filmography stays empty (logged, redacted).
+                    Log.note("person credits unavailable: \(PlexRedactor.redact(error.localizedDescription))")
+                }
+            } catch {
+                Log.note("person discover half unavailable: \(PlexRedactor.redact(error.localizedDescription))")
+            }
+        }
+        var localRows: [PlexMetadata] = []
+        var localOK = false
+        if let rows = try? await serverRequest({ try await $0.personMedia(tagKey: tagKey) }) {
+            localRows = rows
+            localOK = true
+        }
+        return PersonPageData(bio: bio,
+                              creditGroups: creditGroups,
+                              localRows: localRows,
+                              discoverOK: discoverOK,
+                              localOK: localOK)
     }
 
     var trimmedSearchQuery: String {

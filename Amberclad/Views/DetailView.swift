@@ -595,8 +595,9 @@ struct DetailView: View {
     /// (`PlexCreditsSupport`). Computed from the loaded item, so offline
     /// snapshots (which carry captured credits) render it too. Headshots are
     /// absolute public URLs fetched token-free through the remote-artwork
-    /// branch; a missing photo falls back to initials. No tap navigation —
-    /// the person page (Discover people routes) is a follow-up increment.
+    /// branch; a missing photo falls back to initials. Tapping a card opens
+    /// the person page (person-page increment 2026-12-31); cards without a
+    /// hex `tagKey` stay static.
     @ViewBuilder
     private func castCrewSection(_ item: PlexMetadata) -> some View {
         let people = PlexCreditsSupport.merged(from: item)
@@ -608,7 +609,12 @@ struct DetailView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 18) {
                         ForEach(people) { person in
-                            CastCrewCard(person: person)
+                            CastCrewCard(person: person) {
+                                if let tagKey = person.credit.tagKey, !tagKey.isEmpty {
+                                    app.push(.person(tagKey: tagKey,
+                                                     name: person.credit.displayName ?? ""))
+                                }
+                            }
                         }
                     }
                     .padding(.bottom, 2)
@@ -774,7 +780,9 @@ private struct ExtraCard: View {
 /// this increment — no tap action (person page is a follow-up).
 private struct CastCrewCard: View {
     let person: PlexCreditedPerson
+    var onOpen: () -> Void = {}
     @Environment(\.theme) private var theme
+    @State private var hovering = false
 
     private var initials: String {
         let words = (person.credit.displayName ?? "").split(separator: " ")
@@ -787,7 +795,31 @@ private struct CastCrewCard: View {
         return upper.isEmpty ? "?" : upper
     }
 
+    /// Tappable only with a hex person id — the stable navigation identity
+    /// (numeric person ids are role-specific and never navigate).
+    private var isTappable: Bool {
+        guard let tagKey = person.credit.tagKey else { return false }
+        return !tagKey.isEmpty
+    }
+
     var body: some View {
+        Group {
+            if isTappable {
+                Button(action: onOpen) { content }
+                    .buttonStyle(.plain)
+                    .onHover { hovering = $0 }
+            } else {
+                content
+            }
+        }
+        .frame(width: 88)
+        .scaleEffect(hovering ? 1.04 : 1)
+        .animation(.easeOut(duration: 0.16), value: hovering)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         VStack(spacing: 6) {
             ZStack {
                 if let thumb = person.credit.thumb, !thumb.isEmpty {
@@ -818,8 +850,6 @@ private struct CastCrewCard: View {
                     .lineLimit(1)
             }
         }
-        .frame(width: 88)
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -1,0 +1,959 @@
+{
+  "MediaContainer": {
+    "identifier": "tv.plex.provider.discover",
+    "size": 7,
+    "CreditGroup": [
+      {
+        "title": "Director",
+        "type": "director",
+        "Credit": [
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/gracenote/2f77b4094b3ca20ecfc430fff4f3b76f.jpg",
+              "key": "/library/metadata/627b6fad4ff557b9d6566f44",
+              "originallyAvailableAt": "2028-02-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-part-ii-2028",
+              "ratingKey": "627b6fad4ff557b9d6566f44",
+              "slug": "the-batman-part-ii-2028",
+              "thumb": "https://metadata-static.plex.tv/e/gracenote/ec537c97e8da4f7339e085cbfe7a9dd0.jpg",
+              "title": "The Batman: Part II",
+              "type": "movie",
+              "year": 2028
+            }
+          },
+          {
+            "order": 4,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/d/gracenote/d5767040e32211ac33df40d2de6dd5d3.jpg",
+              "imdbRatingCount": 966263,
+              "key": "/library/metadata/5d776c6fad5437001f7be040",
+              "originallyAvailableAt": "2022-03-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-2022",
+              "ratingKey": "5d776c6fad5437001f7be040",
+              "slug": "the-batman-2022",
+              "thumb": "https://metadata-static.plex.tv/8/gracenote/83eaf759bf41e63f25007eb117af6f67.jpg",
+              "title": "The Batman",
+              "type": "movie",
+              "year": 2022
+            }
+          },
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/0/gracenote/03c8e9a12fb0f2bb66788e5f3742609c.jpg",
+              "imdbRatingCount": 333245,
+              "key": "/library/metadata/5d776afd594b2b001e6cbbdb",
+              "originallyAvailableAt": "2017-07-11T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/war-for-the-planet-of-the-apes-2017",
+              "ratingKey": "5d776afd594b2b001e6cbbdb",
+              "slug": "war-for-the-planet-of-the-apes-2017",
+              "thumb": "https://metadata-static.plex.tv/8/gracenote/8e875e7a463b0fe77ed398f50adfbeeb.jpg",
+              "title": "War for the Planet of the Apes",
+              "type": "movie",
+              "year": 2017
+            }
+          },
+          {
+            "order": 22,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/6/gracenote/602dc7479989fea21086f74808f8ef92.jpg",
+              "imdbRatingCount": 518594,
+              "key": "/library/metadata/5d776971f617c9002015fb21",
+              "originallyAvailableAt": "2014-07-09T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/dawn-of-the-planet-of-the-apes-2014",
+              "ratingKey": "5d776971f617c9002015fb21",
+              "slug": "dawn-of-the-planet-of-the-apes-2014",
+              "thumb": "https://metadata-static.plex.tv/a/gracenote/a7afbf32d6c88ad96f694881b65ee1e2.jpg",
+              "title": "Dawn of the Planet of the Apes",
+              "type": "movie",
+              "year": 2014
+            }
+          },
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/a/gracenote/af29072a2fdf9b161faf324234fc8260.jpg",
+              "imdbRatingCount": 135009,
+              "key": "/library/metadata/5d776875fb0d55001f510da7",
+              "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d776875fb0d55001f510da7",
+              "originallyAvailableAt": "2010-10-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/let-me-in-2010-1",
+              "ratingKey": "5d776875fb0d55001f510da7",
+              "slug": "let-me-in-2010-1",
+              "thumb": "https://metadata-static.plex.tv/1/gracenote/1be15fd7751702eea65b77c350e43127.jpg",
+              "title": "Let Me In",
+              "type": "movie",
+              "year": 2010
+            }
+          },
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/1/gracenote/17a420bb955c9ae2fc7d157ec217e81b.jpg",
+              "imdbRatingCount": 450802,
+              "key": "/library/metadata/5d77683154c0f0001f302f67",
+              "originallyAvailableAt": "2008-01-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/cloverfield-2008-1",
+              "ratingKey": "5d77683154c0f0001f302f67",
+              "slug": "cloverfield-2008-1",
+              "thumb": "https://metadata-static.plex.tv/b/gracenote/b626b1e2a0b63967e1c2905f23a64308.jpg",
+              "title": "Cloverfield",
+              "type": "movie",
+              "year": 2008
+            }
+          },
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/uo2Y3aN1ML2JwhFztjE2wazvihx.jpg",
+              "imdbRatingCount": 1088,
+              "key": "/library/metadata/5d9c08747b5c2e001e65c8fc/children",
+              "originallyAvailableAt": "2006-03-03T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/conviction",
+              "ratingKey": "5d9c08747b5c2e001e65c8fc",
+              "slug": "conviction",
+              "thumb": "https://image.tmdb.org/t/p/original/d6DGaL0vv1NztWSImbGDwHQsDB5.jpg",
+              "title": "Conviction",
+              "type": "show",
+              "year": 2006
+            }
+          },
+          {
+            "order": 4,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/ksqdzW7Y6wvlbrWn2HZ88k9mPs2.jpg",
+              "imdbRatingCount": 1430,
+              "key": "/library/metadata/5d9c08712df347001e3b2c92/children",
+              "originallyAvailableAt": "2003-01-27T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/miracles",
+              "ratingKey": "5d9c08712df347001e3b2c92",
+              "slug": "miracles",
+              "thumb": "https://image.tmdb.org/t/p/original/oYsqYfsCkln1zpHJUWSn2MsznIM.jpg",
+              "title": "Miracles",
+              "type": "show",
+              "year": 2003
+            }
+          },
+          {
+            "order": 2,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/79HvigkWPAC3xF2qSTYqncebnyA.jpg",
+              "imdbRatingCount": 250,
+              "key": "/library/metadata/5d9c086e4eefaa001f5dd55e/children",
+              "originallyAvailableAt": "2000-10-10T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/gideons-crossing",
+              "ratingKey": "5d9c086e4eefaa001f5dd55e",
+              "slug": "gideons-crossing",
+              "thumb": "https://image.tmdb.org/t/p/original/80ceT9gyId1GNYtKqlBOvpYEVLa.jpg",
+              "title": "Gideon's Crossing",
+              "type": "show",
+              "year": 2000
+            }
+          },
+          {
+            "order": 4,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/brYNyCDlPoSskLhupEYMYulyyOB.jpg",
+              "imdbRatingCount": 14411,
+              "key": "/library/metadata/5d9c0873ffd9ef001e995d25/children",
+              "originallyAvailableAt": "1998-09-29T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/felicity",
+              "ratingKey": "5d9c0873ffd9ef001e995d25",
+              "slug": "felicity",
+              "thumb": "https://image.tmdb.org/t/p/original/i6gZ7fVpLBK3l5FkxCzMtEtT7Bz.jpg",
+              "title": "Felicity",
+              "type": "show",
+              "year": 1998
+            }
+          },
+          {
+            "order": 5,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/aNOPSacztTSpgiERrTHct2ZrbhI.jpg",
+              "imdbRatingCount": 393,
+              "key": "/library/metadata/5d9c08763c3f87001f351658/children",
+              "originallyAvailableAt": "1996-09-24T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/relativity",
+              "ratingKey": "5d9c08763c3f87001f351658",
+              "slug": "relativity",
+              "thumb": "https://image.tmdb.org/t/p/original/yV1hxmN7fpNmAfR1SR3p3drW9d2.jpg",
+              "title": "Relativity",
+              "type": "show",
+              "year": 1996
+            }
+          },
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/f/gracenote/f2a577bbe5d1e96ef9037d8775dd01a2.jpg",
+              "imdbRatingCount": 11520,
+              "key": "/library/metadata/5d77684ceb5d26001f1e5035",
+              "originallyAvailableAt": "1996-05-03T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-pallbearer-1996",
+              "ratingKey": "5d77684ceb5d26001f1e5035",
+              "slug": "the-pallbearer-1996",
+              "thumb": "https://metadata-static.plex.tv/5/gracenote/5312c210316754604495b45d13b30dba.jpg",
+              "title": "The Pallbearer",
+              "type": "movie",
+              "year": 1996
+            }
+          },
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/c/gracenote/ce13e744597758dd43e728221a9c1456.jpg",
+              "imdbRatingCount": 618,
+              "key": "/library/metadata/5d7768eefb0d55001f51d2a7",
+              "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d7768eefb0d55001f51d2a7",
+              "originallyAvailableAt": "1994-01-19T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/future-shock-1994",
+              "ratingKey": "5d7768eefb0d55001f51d2a7",
+              "slug": "future-shock-1994",
+              "thumb": "https://metadata-static.plex.tv/c/gracenote/ce769657e1162d577381467efb792262.jpg",
+              "title": "Future Shock",
+              "type": "movie",
+              "year": 1994
+            }
+          },
+          {
+            "order": 37,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/sEkUddzvrgRd70o28aRiZdwdq2p.jpg",
+              "imdbRatingCount": 17682,
+              "key": "/library/metadata/5d9c08334eefaa001f5d8119/children",
+              "originallyAvailableAt": "1993-01-31T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/homicide-life-on-the-street",
+              "ratingKey": "5d9c08334eefaa001f5d8119",
+              "slug": "homicide-life-on-the-street",
+              "thumb": "https://image.tmdb.org/t/p/original/nb5310xlFjx5r9TnpKoaOTQsAlP.jpg",
+              "title": "Homicide: Life on the Street",
+              "type": "show",
+              "year": 1993
+            }
+          }
+        ]
+      },
+      {
+        "title": "Producer",
+        "type": "producer",
+        "Credit": [
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/3HJtQ5Z04d1Gx4UQBPSOTgXsfwL.jpg",
+              "key": "/library/metadata/6700cc763ced7c40673a48b8",
+              "originallyAvailableAt": "2028-09-21T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/dynamic-duo-2028",
+              "ratingKey": "6700cc763ced7c40673a48b8",
+              "slug": "dynamic-duo-2028",
+              "thumb": "https://image.tmdb.org/t/p/original/zvit4VZaV82AusFZj3uWzPFNWjI.jpg",
+              "title": "Dynamic Duo",
+              "type": "movie",
+              "year": 2028
+            }
+          },
+          {
+            "order": 4,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/gracenote/2f77b4094b3ca20ecfc430fff4f3b76f.jpg",
+              "key": "/library/metadata/627b6fad4ff557b9d6566f44",
+              "originallyAvailableAt": "2028-02-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-part-ii-2028",
+              "ratingKey": "627b6fad4ff557b9d6566f44",
+              "slug": "the-batman-part-ii-2028",
+              "thumb": "https://metadata-static.plex.tv/e/gracenote/ec537c97e8da4f7339e085cbfe7a9dd0.jpg",
+              "title": "The Batman: Part II",
+              "type": "movie",
+              "year": 2028
+            }
+          },
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/0/gracenote/063ab5efa5c56bf12f1ee21d980640a6.jpg",
+              "imdbRatingCount": 96194,
+              "key": "/library/metadata/675ae776faafd0b9a2683406",
+              "originallyAvailableAt": "2026-10-23T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/clayface-2026",
+              "ratingKey": "675ae776faafd0b9a2683406",
+              "slug": "clayface-2026",
+              "thumb": "https://metadata-static.plex.tv/1/gracenote/11e269610ee67ff319c06158c127b767.jpg",
+              "title": "Clayface",
+              "type": "movie",
+              "year": 2026
+            }
+          },
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/5/gracenote/58ffcc7709b9c77919409b02baf7510a.jpg",
+              "imdbRatingCount": 57986,
+              "key": "/library/metadata/66a94c0bd0813ef00a44e555",
+              "originallyAvailableAt": "2026-01-28T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-wrecking-crew-2026",
+              "ratingKey": "66a94c0bd0813ef00a44e555",
+              "slug": "the-wrecking-crew-2026",
+              "thumb": "https://metadata-static.plex.tv/e/gracenote/e63c9b3287f02a93831e08cdb97efcc7.jpg",
+              "title": "The Wrecking Crew",
+              "type": "movie",
+              "year": 2026
+            }
+          },
+          {
+            "order": 18,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/f/gracenote/f94b9a226b38504aada71578e3eba919.jpg",
+              "imdbRatingCount": 5191,
+              "key": "/library/metadata/5d777070cfbb56001fb88b9d",
+              "originallyAvailableAt": "2026-04-30T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/animal-farm-2026",
+              "ratingKey": "5d777070cfbb56001fb88b9d",
+              "slug": "animal-farm-2026",
+              "thumb": "https://metadata-static.plex.tv/b/gracenote/b9395582ef9a86462b1076935185903c.jpg",
+              "title": "Animal Farm",
+              "type": "movie",
+              "year": 2025
+            }
+          },
+          {
+            "order": 4,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/4TdmuuwiIiKw3JOjIuhdgYxRXnN.jpg",
+              "imdbRatingCount": 257783,
+              "key": "/library/metadata/622abc6a491335d694adaf63/children",
+              "originallyAvailableAt": "2024-09-19T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/the-penguin-1",
+              "ratingKey": "622abc6a491335d694adaf63",
+              "slug": "the-penguin-1",
+              "skipChildren": true,
+              "thumb": "https://image.tmdb.org/t/p/original/vOWcqC4oDQws1doDWLO7d3dh5qc.jpg",
+              "title": "The Penguin",
+              "type": "show",
+              "year": 2024
+            },
+            "AwardNominee": [
+              {
+                "award": "Primetime Emmy",
+                "category": "Outstanding Limited or Anthology Series",
+                "event": "Emmys",
+                "id": "6878e869036368b110a0008a",
+                "isWinner": false,
+                "personIds": [
+                  "5e163555d92d86003d3526b1",
+                  "5f4071a01ae71000410efd06",
+                  "5e163639fef2d4003e898ec3",
+                  "5d7768333c3c2a001fbcdb15",
+                  "5fa02d6eef64da002dfa5407",
+                  "5d77682485719b001f3a04d5",
+                  "5d77684185719b001f3a6096",
+                  "5d77682b8718ba001e3128bb",
+                  "5d77682a880197001ec913eb",
+                  "5e164d781493cd003f0f420e",
+                  "5d77682de6d55c002040bab6",
+                  "5e1639a146aceb003cee1e8b",
+                  "5ddba9c4572c3a001d516219",
+                  "5dcfc8517ec909001eb1c1a6"
+                ],
+                "year": 2025
+              }
+            ]
+          },
+          {
+            "order": 2,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/vTqkpDUe1DUUPcHDpcf0RT0gIQ0.jpg",
+              "imdbRatingCount": 19635,
+              "key": "/library/metadata/61d980c30345f80804948dd5/children",
+              "originallyAvailableAt": "2024-08-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/batman-caped-crusader",
+              "ratingKey": "61d980c30345f80804948dd5",
+              "slug": "batman-caped-crusader",
+              "thumb": "https://image.tmdb.org/t/p/original/zCHmmoqtLsIsou866osiWtIWmoA.jpg",
+              "title": "Batman: Caped Crusader",
+              "type": "show",
+              "year": 2024
+            }
+          },
+          {
+            "order": 5,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/f/gracenote/fa487eed93c8b7c14baa0e0c1c18ec1d.jpg",
+              "imdbRatingCount": 54431,
+              "key": "/library/metadata/606ebe208bdac4003545adba",
+              "originallyAvailableAt": "2024-01-12T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/lift-2024-1",
+              "ratingKey": "606ebe208bdac4003545adba",
+              "slug": "lift-2024-1",
+              "thumb": "https://metadata-static.plex.tv/6/gracenote/6694e78d264dfbb79175f79f01231a6f.jpg",
+              "title": "Lift",
+              "type": "movie",
+              "year": 2024
+            }
+          },
+          {
+            "order": 7,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/d/gracenote/d5767040e32211ac33df40d2de6dd5d3.jpg",
+              "imdbRatingCount": 966263,
+              "key": "/library/metadata/5d776c6fad5437001f7be040",
+              "originallyAvailableAt": "2022-03-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-2022",
+              "ratingKey": "5d776c6fad5437001f7be040",
+              "slug": "the-batman-2022",
+              "thumb": "https://metadata-static.plex.tv/8/gracenote/83eaf759bf41e63f25007eb117af6f67.jpg",
+              "title": "The Batman",
+              "type": "movie",
+              "year": 2022
+            }
+          },
+          {
+            "order": 5,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/0/gracenote/0c6865f9b294f075ac4bc781cabdb7fd.jpg",
+              "imdbRatingCount": 23407,
+              "key": "/library/metadata/5f57bbf2baf1430043524870",
+              "originallyAvailableAt": "2021-12-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/mother-android-2021",
+              "ratingKey": "5f57bbf2baf1430043524870",
+              "slug": "mother-android-2021",
+              "thumb": "https://metadata-static.plex.tv/5/gracenote/521bbefb70cc57abd90e879cbd332cac.jpg",
+              "title": "Mother/Android",
+              "type": "movie",
+              "year": 2021
+            }
+          },
+          {
+            "order": 1,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/ayUL8j5iSiyAu7REW0uM8mdJ0ZL.jpg",
+              "imdbRatingCount": 2997,
+              "key": "/library/metadata/606688fb582a79002c1f73d6/children",
+              "originallyAvailableAt": "2021-09-20T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/ordinary-joe",
+              "ratingKey": "606688fb582a79002c1f73d6",
+              "slug": "ordinary-joe",
+              "thumb": "https://image.tmdb.org/t/p/original/fAse8siiwhuT24h0oaindlriFj8.jpg",
+              "title": "Ordinary Joe",
+              "type": "show",
+              "year": 2021
+            }
+          },
+          {
+            "order": 3,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/vn0QIrNW5suBiF8BXnbp1r27guN.jpg",
+              "imdbRatingCount": 27467,
+              "key": "/library/metadata/5e160e3a3e6c34001e498763/children",
+              "originallyAvailableAt": "2020-09-04T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/away",
+              "ratingKey": "5e160e3a3e6c34001e498763",
+              "slug": "away",
+              "thumb": "https://image.tmdb.org/t/p/original/lkT776mSvQ9wZ8wkYsnpQuogp10.jpg",
+              "title": "Away",
+              "type": "show",
+              "year": 2020
+            }
+          },
+          {
+            "order": 3,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/jQYBwULramjWJVTumvHRP8B468I.jpg",
+              "imdbRatingCount": 27533,
+              "key": "/library/metadata/5e29902b2e7939003d3235b3/children",
+              "originallyAvailableAt": "2020-04-02T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/tales-from-the-loop",
+              "ratingKey": "5e29902b2e7939003d3235b3",
+              "slug": "tales-from-the-loop",
+              "thumb": "https://image.tmdb.org/t/p/original/no7WuiGWQdmaHlW7PWDsJ5W9B9e.jpg",
+              "title": "Tales from the Loop",
+              "type": "show",
+              "year": 2020
+            }
+          },
+          {
+            "order": 2,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/7hqf0VLmr5EaWJYXhjxgTrCUXl6.jpg",
+              "imdbRatingCount": 13496,
+              "key": "/library/metadata/5d9c08f57d06d9001ffd6664/children",
+              "originallyAvailableAt": "2019-01-14T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/the-passage",
+              "ratingKey": "5d9c08f57d06d9001ffd6664",
+              "slug": "the-passage",
+              "thumb": "https://image.tmdb.org/t/p/original/frpc6BAqZygU15Az2q4qfclma6j.jpg",
+              "title": "The Passage",
+              "type": "show",
+              "year": 2019
+            }
+          },
+          {
+            "order": 13,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/gracenote/29cdcd82c7c5b10903481500f72796b8.jpg",
+              "imdbRatingCount": 123729,
+              "key": "/library/metadata/5d776c1e7a53e9001e73a39f",
+              "originallyAvailableAt": "2018-02-04T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-cloverfield-paradox-2018",
+              "ratingKey": "5d776c1e7a53e9001e73a39f",
+              "slug": "the-cloverfield-paradox-2018",
+              "thumb": "https://metadata-static.plex.tv/0/gracenote/06be613e0074e4a7e220827d3b757d62.jpg",
+              "title": "The Cloverfield Paradox",
+              "type": "movie",
+              "year": 2018
+            }
+          },
+          {
+            "order": 7,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/gracenote/20a4f27c23ee7a43caf046e3ac4e3ef1.jpg",
+              "imdbRatingCount": 393285,
+              "key": "/library/metadata/5d776b8e96b655001fe14e31",
+              "originallyAvailableAt": "2016-03-10T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/10-cloverfield-lane-2016",
+              "ratingKey": "5d776b8e96b655001fe14e31",
+              "slug": "10-cloverfield-lane-2016",
+              "thumb": "https://metadata-static.plex.tv/7/gracenote/756faf2507dc2a2bd29902bd7058759e.jpg",
+              "title": "10 Cloverfield Lane",
+              "type": "movie",
+              "year": 2016
+            }
+          },
+          {
+            "order": 42,
+            "role": "Co-Producer",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/b/gracenote/bbdfe65418fb557ff73604d7836e2598.jpg",
+              "imdbRatingCount": 25471,
+              "key": "/library/metadata/5d9f352c6fc551001ef80e88",
+              "originallyAvailableAt": "2000-11-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-yards-2000",
+              "ratingKey": "5d9f352c6fc551001ef80e88",
+              "slug": "the-yards-2000",
+              "thumb": "https://metadata-static.plex.tv/d/gracenote/d6098c66b77a5898df155ece99929945.jpg",
+              "title": "The Yards",
+              "type": "movie",
+              "year": 2000
+            }
+          },
+          {
+            "order": 4,
+            "role": "Executive Producer",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/brYNyCDlPoSskLhupEYMYulyyOB.jpg",
+              "imdbRatingCount": 14411,
+              "key": "/library/metadata/5d9c0873ffd9ef001e995d25/children",
+              "originallyAvailableAt": "1998-09-29T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/felicity",
+              "ratingKey": "5d9c0873ffd9ef001e995d25",
+              "slug": "felicity",
+              "thumb": "https://image.tmdb.org/t/p/original/i6gZ7fVpLBK3l5FkxCzMtEtT7Bz.jpg",
+              "title": "Felicity",
+              "type": "show",
+              "year": 1998
+            }
+          },
+          {
+            "order": 5,
+            "Metadata": {
+              "key": "/library/metadata/63e3e14a071785ce0ffc9928",
+              "publicPagesURL": "https://watch.plex.tv/movie/gods-country-5",
+              "ratingKey": "63e3e14a071785ce0ffc9928",
+              "slug": "gods-country-5",
+              "title": "God's Country",
+              "type": "movie"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Writer",
+        "type": "writer",
+        "Credit": [
+          {
+            "order": 3,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/gracenote/2f77b4094b3ca20ecfc430fff4f3b76f.jpg",
+              "key": "/library/metadata/627b6fad4ff557b9d6566f44",
+              "originallyAvailableAt": "2028-02-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-part-ii-2028",
+              "ratingKey": "627b6fad4ff557b9d6566f44",
+              "slug": "the-batman-part-ii-2028",
+              "thumb": "https://metadata-static.plex.tv/e/gracenote/ec537c97e8da4f7339e085cbfe7a9dd0.jpg",
+              "title": "The Batman: Part II",
+              "type": "movie",
+              "year": 2028
+            }
+          },
+          {
+            "order": 1,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/d/gracenote/d5767040e32211ac33df40d2de6dd5d3.jpg",
+              "imdbRatingCount": 966263,
+              "key": "/library/metadata/5d776c6fad5437001f7be040",
+              "originallyAvailableAt": "2022-03-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-batman-2022",
+              "ratingKey": "5d776c6fad5437001f7be040",
+              "slug": "the-batman-2022",
+              "thumb": "https://metadata-static.plex.tv/8/gracenote/83eaf759bf41e63f25007eb117af6f67.jpg",
+              "title": "The Batman",
+              "type": "movie",
+              "year": 2022
+            }
+          },
+          {
+            "order": 2,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/0/gracenote/03c8e9a12fb0f2bb66788e5f3742609c.jpg",
+              "imdbRatingCount": 333245,
+              "key": "/library/metadata/5d776afd594b2b001e6cbbdb",
+              "originallyAvailableAt": "2017-07-11T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/war-for-the-planet-of-the-apes-2017",
+              "ratingKey": "5d776afd594b2b001e6cbbdb",
+              "slug": "war-for-the-planet-of-the-apes-2017",
+              "thumb": "https://metadata-static.plex.tv/8/gracenote/8e875e7a463b0fe77ed398f50adfbeeb.jpg",
+              "title": "War for the Planet of the Apes",
+              "type": "movie",
+              "year": 2017
+            }
+          },
+          {
+            "order": 1,
+            "role": "Screenplay",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/a/gracenote/af29072a2fdf9b161faf324234fc8260.jpg",
+              "imdbRatingCount": 135009,
+              "key": "/library/metadata/5d776875fb0d55001f510da7",
+              "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d776875fb0d55001f510da7",
+              "originallyAvailableAt": "2010-10-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/let-me-in-2010-1",
+              "ratingKey": "5d776875fb0d55001f510da7",
+              "slug": "let-me-in-2010-1",
+              "thumb": "https://metadata-static.plex.tv/1/gracenote/1be15fd7751702eea65b77c350e43127.jpg",
+              "title": "Let Me In",
+              "type": "movie",
+              "year": 2010
+            }
+          },
+          {
+            "order": 2,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/b/gracenote/bbdfe65418fb557ff73604d7836e2598.jpg",
+              "imdbRatingCount": 25471,
+              "key": "/library/metadata/5d9f352c6fc551001ef80e88",
+              "originallyAvailableAt": "2000-11-01T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-yards-2000",
+              "ratingKey": "5d9f352c6fc551001ef80e88",
+              "slug": "the-yards-2000",
+              "thumb": "https://metadata-static.plex.tv/d/gracenote/d6098c66b77a5898df155ece99929945.jpg",
+              "title": "The Yards",
+              "type": "movie",
+              "year": 2000
+            }
+          },
+          {
+            "order": 2,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/f/gracenote/f2a577bbe5d1e96ef9037d8775dd01a2.jpg",
+              "imdbRatingCount": 11520,
+              "key": "/library/metadata/5d77684ceb5d26001f1e5035",
+              "originallyAvailableAt": "1996-05-03T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/the-pallbearer-1996",
+              "ratingKey": "5d77684ceb5d26001f1e5035",
+              "slug": "the-pallbearer-1996",
+              "thumb": "https://metadata-static.plex.tv/5/gracenote/5312c210316754604495b45d13b30dba.jpg",
+              "title": "The Pallbearer",
+              "type": "movie",
+              "year": 1996
+            }
+          },
+          {
+            "order": 3,
+            "role": "Screenplay",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/b/gracenote/b5ed8b18d85d713c5227b8c87f0e2d9a.jpg",
+              "imdbRatingCount": 54315,
+              "key": "/library/metadata/5d77682ce6d55c002040b8b2",
+              "originallyAvailableAt": "1995-07-14T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/under-siege-2-dark-territory-1995",
+              "ratingKey": "5d77682ce6d55c002040b8b2",
+              "slug": "under-siege-2-dark-territory-1995",
+              "thumb": "https://metadata-static.plex.tv/0/gracenote/03368915dc364f258428622e7b47e314.jpg",
+              "title": "Under Siege 2: Dark Territory",
+              "type": "movie",
+              "year": 1995
+            }
+          },
+          {
+            "order": 6,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/c/gracenote/ce13e744597758dd43e728221a9c1456.jpg",
+              "imdbRatingCount": 618,
+              "key": "/library/metadata/5d7768eefb0d55001f51d2a7",
+              "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d7768eefb0d55001f51d2a7",
+              "originallyAvailableAt": "1994-01-19T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/future-shock-1994",
+              "ratingKey": "5d7768eefb0d55001f51d2a7",
+              "slug": "future-shock-1994",
+              "thumb": "https://metadata-static.plex.tv/c/gracenote/ce769657e1162d577381467efb792262.jpg",
+              "title": "Future Shock",
+              "type": "movie",
+              "year": 1994
+            }
+          }
+        ]
+      },
+      {
+        "title": "Actor",
+        "type": "actor",
+        "Credit": [
+          {
+            "order": 37,
+            "role": "Radio Announcer (voice) (uncredited)",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/1/gracenote/17a420bb955c9ae2fc7d157ec217e81b.jpg",
+              "imdbRatingCount": 450802,
+              "key": "/library/metadata/5d77683154c0f0001f302f67",
+              "originallyAvailableAt": "2008-01-17T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/cloverfield-2008-1",
+              "ratingKey": "5d77683154c0f0001f302f67",
+              "slug": "cloverfield-2008-1",
+              "thumb": "https://metadata-static.plex.tv/b/gracenote/b626b1e2a0b63967e1c2905f23a64308.jpg",
+              "title": "Cloverfield",
+              "type": "movie",
+              "year": 2008
+            }
+          }
+        ]
+      },
+      {
+        "title": "Appearances",
+        "type": "appeared",
+        "Credit": [
+          {
+            "order": 22,
+            "role": "Self",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/fCY4E2J7grHY1RBRtflHcLiFQTN.jpg",
+              "imdbRatingCount": 656,
+              "key": "/library/metadata/649de9c7e32d85f88b0c8831/children",
+              "originallyAvailableAt": "2023-07-20T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/superpowered-the-dc-story",
+              "ratingKey": "649de9c7e32d85f88b0c8831",
+              "slug": "superpowered-the-dc-story",
+              "skipChildren": true,
+              "thumb": "https://image.tmdb.org/t/p/original/2MKY8LIUIXPNUHIWneadd5dqPXF.jpg",
+              "title": "Superpowered: The DC Story",
+              "type": "show",
+              "year": 2023
+            }
+          },
+          {
+            "order": 88,
+            "role": "Self",
+            "Metadata": {
+              "imdbRatingCount": 66,
+              "key": "/library/metadata/61701b8679cb8066507543fc",
+              "originallyAvailableAt": "2021-10-16T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/dc-fandome-2021-2021-1",
+              "ratingKey": "61701b8679cb8066507543fc",
+              "slug": "dc-fandome-2021-2021-1",
+              "thumb": "https://m.media-amazon.com/images/M/MV5BMGVhNDhlNGQtMWQxMS00YWJhLTlhYTQtNjM5MGY1MWVjOTZhXkEyXkFqcGc@._V1_.jpg",
+              "title": "DC FanDome 2021",
+              "type": "movie",
+              "year": 2021
+            }
+          },
+          {
+            "order": 77,
+            "role": "Self",
+            "Metadata": {
+              "imdbRatingCount": 170,
+              "key": "/library/metadata/5f461bdbc1f578003fd65e73",
+              "originallyAvailableAt": "2020-08-22T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/dc-fandome-2020",
+              "ratingKey": "5f461bdbc1f578003fd65e73",
+              "slug": "dc-fandome-2020",
+              "thumb": "https://m.media-amazon.com/images/M/MV5BYzJiY2I1NjktYWZjZi00MDUzLWJkYzEtMGMyODE5MzMyOWYyXkEyXkFqcGc@._V1_.jpg",
+              "title": "DC Fandome",
+              "type": "movie",
+              "year": 2020
+            }
+          },
+          {
+            "order": 834,
+            "role": "Self",
+            "Metadata": {
+              "imdbRatingCount": 232,
+              "key": "/library/metadata/6ab7a883f23d9d95cc58ccab/children",
+              "originallyAvailableAt": "2010-03-03T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/janela-indiscreta",
+              "ratingKey": "6ab7a883f23d9d95cc58ccab",
+              "slug": "janela-indiscreta",
+              "thumb": "https://image.tmdb.org/t/p/original/1M7Dk1bik5hzfkrMIyhJHE1xC1k.jpg",
+              "title": "Janela Indiscreta",
+              "type": "show",
+              "year": 2010
+            }
+          },
+          {
+            "order": 9,
+            "role": "Self",
+            "Metadata": {
+              "imdbRatingCount": 45,
+              "key": "/library/metadata/5d7770cc6afb3d0020622400",
+              "originallyAvailableAt": "2009-10-10T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/13-scarier-movie-moments-2009",
+              "ratingKey": "5d7770cc6afb3d0020622400",
+              "slug": "13-scarier-movie-moments-2009",
+              "thumb": "https://image.tmdb.org/t/p/original/yPzYWN0YpS1Qsjnn8ihl23YpgJi.jpg",
+              "title": "13 Scarier Movie Moments",
+              "type": "movie",
+              "year": 2009
+            }
+          },
+          {
+            "order": 449,
+            "role": "Self",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/2/cb525b2a0e/280bd110dc5538f500478c452a21c41d.jpg",
+              "imdbRatingCount": 295,
+              "key": "/library/metadata/5d9c08217b5c2e001e6552f6/children",
+              "originallyAvailableAt": "2006-08-24T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/nerdoffice",
+              "ratingKey": "5d9c08217b5c2e001e6552f6",
+              "slug": "nerdoffice",
+              "thumb": "https://m.media-amazon.com/images/M/MV5BYjU5MjIyZjgtODU1YS00NGJlLWFhOGEtZTc1MWFhMWJiMGI4XkEyXkFqcGc@._V1_.jpg",
+              "title": "NerdOffice",
+              "type": "show",
+              "year": 2006
+            }
+          },
+          {
+            "order": 2794,
+            "role": "Self",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/nU3e8Jyt5msEcSVYPb2462MZmaY.jpg",
+              "imdbRatingCount": 521,
+              "key": "/library/metadata/5d9c0861ba2e21001f18fec0/children",
+              "originallyAvailableAt": "2005-09-30T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/made-in-hollywood",
+              "ratingKey": "5d9c0861ba2e21001f18fec0",
+              "slug": "made-in-hollywood",
+              "thumb": "https://image.tmdb.org/t/p/original/6qmnydngb6MWvrTAe09x61SiXcC.jpg",
+              "title": "Made In Hollywood",
+              "type": "show",
+              "year": 2005
+            }
+          },
+          {
+            "order": 2689,
+            "role": "Self",
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/c/cb525b2a0e/cc5fc1453295e1ad8a4bb1cedd6be1df.jpg",
+              "imdbRatingCount": 397,
+              "key": "/library/metadata/5d9c085808fddd001f297c60/children",
+              "originallyAvailableAt": "1991-10-06T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/movie-days",
+              "ratingKey": "5d9c085808fddd001f297c60",
+              "slug": "movie-days",
+              "thumb": "https://image.tmdb.org/t/p/original/ukcq1C41ckPwpRuU0tI7Mo6oR1p.jpg",
+              "title": "Movie Days",
+              "type": "show",
+              "year": 1991
+            }
+          },
+          {
+            "order": 5217,
+            "role": "Self",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/zbhgW0bQu9iRavslj8fG1XS50kg.jpg",
+              "imdbRatingCount": 3087,
+              "key": "/library/metadata/5d9c086c2192ba001f30ff92/children",
+              "originallyAvailableAt": "1981-09-14T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/entertainment-tonight",
+              "ratingKey": "5d9c086c2192ba001f30ff92",
+              "slug": "entertainment-tonight",
+              "thumb": "https://image.tmdb.org/t/p/original/1xJhE9nDKGvGjcHC6NEjmDW8ZAQ.jpg",
+              "title": "Entertainment Tonight",
+              "type": "show",
+              "year": 1981
+            }
+          }
+        ]
+      },
+      {
+        "title": "Editor",
+        "type": "editor",
+        "Credit": [
+          {
+            "order": 6,
+            "Metadata": {
+              "art": "https://metadata-static.plex.tv/c/gracenote/ce13e744597758dd43e728221a9c1456.jpg",
+              "imdbRatingCount": 618,
+              "key": "/library/metadata/5d7768eefb0d55001f51d2a7",
+              "playableKey": "provider://tv.plex.provider.vod/library/metadata/5d7768eefb0d55001f51d2a7",
+              "originallyAvailableAt": "1994-01-19T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/movie/future-shock-1994",
+              "ratingKey": "5d7768eefb0d55001f51d2a7",
+              "slug": "future-shock-1994",
+              "thumb": "https://metadata-static.plex.tv/c/gracenote/ce769657e1162d577381467efb792262.jpg",
+              "title": "Future Shock",
+              "type": "movie",
+              "year": 1994
+            }
+          }
+        ]
+      },
+      {
+        "title": "Additional Credits",
+        "type": "other",
+        "Credit": [
+          {
+            "order": 2,
+            "role": "Teleplay",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/ayUL8j5iSiyAu7REW0uM8mdJ0ZL.jpg",
+              "imdbRatingCount": 2997,
+              "key": "/library/metadata/606688fb582a79002c1f73d6/children",
+              "originallyAvailableAt": "2021-09-20T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/ordinary-joe",
+              "ratingKey": "606688fb582a79002c1f73d6",
+              "slug": "ordinary-joe",
+              "thumb": "https://image.tmdb.org/t/p/original/fAse8siiwhuT24h0oaindlriFj8.jpg",
+              "title": "Ordinary Joe",
+              "type": "show",
+              "year": 2021
+            }
+          },
+          {
+            "order": 2,
+            "role": "Created By",
+            "Metadata": {
+              "art": "https://image.tmdb.org/t/p/original/brYNyCDlPoSskLhupEYMYulyyOB.jpg",
+              "imdbRatingCount": 14411,
+              "key": "/library/metadata/5d9c0873ffd9ef001e995d25/children",
+              "originallyAvailableAt": "1998-09-29T00:00:00.000Z",
+              "publicPagesURL": "https://watch.plex.tv/show/felicity",
+              "ratingKey": "5d9c0873ffd9ef001e995d25",
+              "slug": "felicity",
+              "thumb": "https://image.tmdb.org/t/p/original/i6gZ7fVpLBK3l5FkxCzMtEtT7Bz.jpg",
+              "title": "Felicity",
+              "type": "show",
+              "year": 1998
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

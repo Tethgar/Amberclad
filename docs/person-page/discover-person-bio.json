@@ -1,0 +1,77 @@
+{
+  "MediaContainer": {
+    "librarySectionID": "home",
+    "librarySectionTitle": "Discover",
+    "totalSize": 1,
+    "identifier": "tv.plex.provider.discover",
+    "size": 1,
+    "Metadata": [
+      {
+        "birthPlace": "Rockville Center, New York, USA",
+        "bornAt": "1966-04-27",
+        "key": "/library/people/5d77682de6d55c002040bab6",
+        "knownFor": "Directing",
+        "metadataId": "5d77682de6d55c002040bab6",
+        "ratingKey": "5d77682de6d55c002040bab6",
+        "slug": "matt-reeves",
+        "thumb": "https://metadata-static.plex.tv/8/people/8883027396f614e593ca38ecba8ce3b9.jpg",
+        "title": "Matt Reeves",
+        "summary": "Matthew George \"Matt\" Reeves (born April 27, 1966 in Rockville Center, New York, USA) is an American screenwriter, director, and producer. He began making movies at age eight, directing friends and using a wind-up camera. Reeves befriended filmmaker J.J. Abrams when both were 13 years old and they were making short films together. When Reeves and Abrams were 15 or 16 years old, Steven Spielberg hired them to transfer some of his own Super 8 films to videotape. Reeves began his career as a screenwriter for the films Under Siege 2: Dark Territory (1995) and The Pallbearer (1996), the latter of which marked his feature-length directorial debut. He then transitioned into television as a director and co-creator of the drama series Felicity (1998–2002) alongside J.J. Abrams. Reeves has since directed the horror film Cloverfield (2008), the romantic horror film Let Me In (2010), and the science fiction sequels Dawn of the Planet of the Apes (2014) and War for the Planet of the Apes (2017). In February 2017, Warner Bros. announced that Reeves would direct The Batman (2022) by DC, starring Robert Pattinson.",
+        "type": "person",
+        "External": [
+          {
+            "id": "mattreevesla",
+            "source": "instagram",
+            "sourceTitle": "Instagram",
+            "url": "https://www.instagram.com/mattreevesla"
+          },
+          {
+            "id": "@mattreevesLA",
+            "source": "twitter",
+            "sourceTitle": "Twitter",
+            "url": "https://twitter.com/@mattreevesLA"
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Matt Reeves",
+            "type": "avatar",
+            "url": "https://metadata-static.plex.tv/8/people/8883027396f614e593ca38ecba8ce3b9.jpg"
+          },
+          {
+            "alt": "Matt Reeves",
+            "type": "coverPoster",
+            "url": "https://metadata-static.plex.tv/1/people/1f6f597d4425df343230197abe3742a7.jpg"
+          }
+        ],
+        "CreditType": [
+          {
+            "type": "producer",
+            "count": 359,
+            "title": "Producer"
+          },
+          {
+            "type": "writer",
+            "count": 195,
+            "title": "Writer"
+          },
+          {
+            "type": "director",
+            "count": 43,
+            "title": "Director"
+          },
+          {
+            "type": "actor",
+            "count": 4,
+            "title": "Actor"
+          },
+          {
+            "type": "editor",
+            "count": 4,
+            "title": "Editor"
+          }
+        ]
+      }
+    ]
+  }
+}

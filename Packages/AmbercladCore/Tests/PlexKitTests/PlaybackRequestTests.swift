@@ -418,14 +418,17 @@ final class PlaybackRequestTests: XCTestCase {
 
 /// Thread-safe stub protocol with configurable responses and request capture.
 /// `defaultHeaders` rides on the stubbed response (Phase 6: 503 Retry-After
-/// coverage for the download-queue media endpoint).
+/// coverage for the download-queue media endpoint). Enqueued responses take
+/// precedence FIFO over `defaultResponse` once (pagination loops: a full page
+/// followed by a partial one).
 final class StubURLProtocolBox: @unchecked Sendable {
     private let lock = NSLock()
     private var _requests: [URLRequest] = []
     private var _defaultResponse: (status: Int, body: Data) = (200, Data())
     private var _defaultHeaders: [String: String] = [:]
+    private var _queued: [(status: Int, body: Data)] = []
 
-    func reset() { lock.withLock { _requests = []; _defaultResponse = (200, Data()); _defaultHeaders = [:] } }
+    func reset() { lock.withLock { _requests = []; _defaultResponse = (200, Data()); _defaultHeaders = [:]; _queued = [] } }
     var requests: [URLRequest] { lock.withLock { _requests } }
     func record(_ request: URLRequest) { lock.withLock { _requests.append(request) } }
     var defaultResponse: (status: Int, body: Data) {
@@ -435,6 +438,14 @@ final class StubURLProtocolBox: @unchecked Sendable {
     var defaultHeaders: [String: String] {
         get { lock.withLock { _defaultHeaders } }
         set { lock.withLock { _defaultHeaders = newValue } }
+    }
+    func enqueue(_ response: (status: Int, body: Data)) { lock.withLock { _queued.append(response) } }
+    /// FIFO queue first, else the default response.
+    func nextResponse() -> (status: Int, body: Data) {
+        lock.withLock {
+            guard !_queued.isEmpty else { return _defaultResponse }
+            return _queued.removeFirst()
+        }
     }
 }
 
@@ -446,7 +457,7 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 
     override func startLoading() {
         Self.box.record(request)
-        let responseSpec = Self.box.defaultResponse
+        let responseSpec = Self.box.nextResponse()
         let headers = Self.box.defaultHeaders
         let response = HTTPURLResponse(
             url: request.url ?? URL(string: "https://localhost")!,

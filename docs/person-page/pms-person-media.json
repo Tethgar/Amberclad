@@ -1,0 +1,465 @@
+{
+  "MediaContainer": {
+    "size": 5,
+    "identifier": "com.plexapp.plugins.library",
+    "viewGroup": "movie",
+    "viewMode": 65592,
+    "Metadata": [
+      {
+        "ratingKey": "1169",
+        "key": "/library/metadata/1169",
+        "guid": "plex://movie/5d776875fb0d55001f510da7",
+        "slug": "let-me-in-2010-1",
+        "studio": "Hammer Film Productions",
+        "type": "movie",
+        "title": "Let Me In",
+        "librarySectionTitle": "Movies",
+        "librarySectionID": 1,
+        "librarySectionKey": "/library/sections/1",
+        "contentRating": "R",
+        "contentRatingAge": 18,
+        "summary": "A bullied young boy befriends a young female vampire who lives in secrecy with her guardian.",
+        "rating": 8.8,
+        "audienceRating": 7.6,
+        "year": 2010,
+        "tagline": "Innocence dies. Abby doesn't.",
+        "thumb": "/library/metadata/1169/thumb/1798704690",
+        "art": "/library/metadata/1169/art/1798704690",
+        "duration": 6947976,
+        "originallyAvailableAt": "2010-10-01",
+        "addedAt": 1788057354,
+        "updatedAt": 1798704690,
+        "audienceRatingImage": "rottentomatoes://image.rating.upright",
+        "chapterSource": "media",
+        "loudnessAnalysisVersion": "0.02",
+        "primaryExtraKey": "/library/metadata/1181",
+        "ratingImage": "rottentomatoes://image.rating.ripe",
+        "Media": [
+          {
+            "id": 1122,
+            "duration": 6947976,
+            "bitrate": 2766,
+            "width": 1920,
+            "height": 1080,
+            "aspectRatio": 1.78,
+            "audioChannels": 6,
+            "audioCodec": "opus",
+            "videoCodec": "av1",
+            "videoResolution": "1080",
+            "container": "mkv",
+            "videoFrameRate": "24p",
+            "videoProfile": "main",
+            "hasVoiceActivity": true,
+            "Part": [
+              {
+                "id": 1122,
+                "key": "/library/parts/1122/1795428731/file.mkv",
+                "duration": 6947976,
+                "size": 2402454837,
+                "container": "mkv",
+                "hasThumbnail": "1",
+                "videoProfile": "main"
+              }
+            ]
+          }
+        ],
+        "Image": [
+          {
+            "alt": "Let Me In",
+            "type": "coverPoster",
+            "url": "/library/metadata/1169/thumb/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "background",
+            "url": "/library/metadata/1169/art/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "clearLogo",
+            "url": "/library/metadata/1169/clearLogo/1798704690"
+          },
+          {
+            "alt": "Let Me In",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/1169/squareArt/1798704690"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "123242",
+          "topRight": "05090b",
+          "bottomRight": "0c2632",
+          "bottomLeft": "943e42"
+        },
+        "Genre": [
+          {
+            "tag": "Horror"
+          },
+          {
+            "tag": "Drama"
+          }
+        ],
+        "Country": [
+          {
+            "tag": "Sweden"
+          },
+          {
+            "tag": "United Kingdom"
+          }
+        ],
+        "Director": [
+          {
+            "tag": "Matt Reeves"
+          }
+        ],
+        "Writer": [
+          {
+            "tag": "John Ajvide Lindqvist"
+          },
+          {
+            "tag": "Matt Reeves"
+          }
+        ],
+        "Role": [
+          {
+            "tag": "Kodi Smit-McPhee"
+          },
+          {
+            "tag": "Chloë Grace Moretz"
+          },
+          {
+            "tag": "Richard Jenkins"
+          }
+        ]
+      },
+      {
+        "ratingKey": "2607",
+        "key": "/library/metadata/2607/children",
+        "guid": "plex://show/5d9c08482df347001e3aed3c",
+        "slug": "chicago-p-d",
+        "studio": "Universal Television",
+        "type": "show",
+        "title": "Chicago P.D.",
+        "librarySectionTitle": "TV Shows",
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "contentRating": "TV-14",
+        "contentRatingAge": 16,
+        "summary": "Follows the lives of the personnel of the fictional 21st District, which houses both uniformed officers and the department's elite Intelligence Unit as they fight every day to keep the city of Chicago, Illinois safe.",
+        "index": 1,
+        "audienceRating": 8.4,
+        "year": 2014,
+        "tagline": "Don't **** With My City.",
+        "thumb": "/library/metadata/2607/thumb/1797086903",
+        "art": "/library/metadata/2607/art/1797086903",
+        "theme": "/library/metadata/2607/theme/1797086903",
+        "duration": 2700000,
+        "originallyAvailableAt": "2014-01-08",
+        "leafCount": 272,
+        "viewedLeafCount": 0,
+        "childCount": 14,
+        "addedAt": 1788304781,
+        "updatedAt": 1797086903,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "primaryExtraKey": "/library/metadata/2610",
+        "Image": [
+          {
+            "alt": "Chicago P.D.",
+            "type": "coverPoster",
+            "url": "/library/metadata/2607/thumb/1797086903"
+          },
+          {
+            "alt": "Chicago P.D.",
+            "type": "background",
+            "url": "/library/metadata/2607/art/1797086903"
+          },
+          {
+            "alt": "Chicago P.D.",
+            "type": "clearLogo",
+            "url": "/library/metadata/2607/clearLogo/1797086903"
+          },
+          {
+            "alt": "Chicago P.D.",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/2607/squareArt/1797086903"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "022b61",
+          "topRight": "075bb3",
+          "bottomRight": "266194",
+          "bottomLeft": "071740"
+        },
+        "Genre": [
+          {
+            "tag": "Drama"
+          },
+          {
+            "tag": "Crime"
+          }
+        ],
+        "Country": [
+          {
+            "tag": "United States of America"
+          }
+        ],
+        "Role": [
+          {
+            "tag": "Jason Beghe"
+          },
+          {
+            "tag": "Marina Squerciati"
+          },
+          {
+            "tag": "Patrick John Flueger"
+          }
+        ]
+      },
+      {
+        "ratingKey": "3324",
+        "key": "/library/metadata/3324/children",
+        "guid": "plex://show/5d9c084208fddd001f29602a",
+        "slug": "chicago-fire",
+        "studio": "Universal Television",
+        "type": "show",
+        "title": "Chicago Fire",
+        "librarySectionTitle": "TV Shows",
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "contentRating": "TV-14",
+        "contentRatingAge": 15,
+        "summary": "Follows both the professional and personal lives of the firefighters, rescue personnel, and paramedics of the Chicago Fire Department at the fictional Firehouse 51 as they risk their lives to save and protect the city of Chicago, Illinois.",
+        "index": 1,
+        "audienceRating": 8.4,
+        "year": 2012,
+        "tagline": "Life in the heat of it.",
+        "thumb": "/library/metadata/3324/thumb/1797256489",
+        "art": "/library/metadata/3324/art/1797256489",
+        "theme": "/library/metadata/3324/theme/1797256489",
+        "duration": 2520000,
+        "originallyAvailableAt": "2012-10-10",
+        "leafCount": 303,
+        "viewedLeafCount": 0,
+        "childCount": 15,
+        "addedAt": 1788417704,
+        "updatedAt": 1797256489,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "primaryExtraKey": "/library/metadata/3327",
+        "Image": [
+          {
+            "alt": "Chicago Fire",
+            "type": "coverPoster",
+            "url": "/library/metadata/3324/thumb/1797256489"
+          },
+          {
+            "alt": "Chicago Fire",
+            "type": "background",
+            "url": "/library/metadata/3324/art/1797256489"
+          },
+          {
+            "alt": "Chicago Fire",
+            "type": "clearLogo",
+            "url": "/library/metadata/3324/clearLogo/1797256489"
+          },
+          {
+            "alt": "Chicago Fire",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/3324/squareArt/1797256489"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "4b1f0f",
+          "topRight": "8b4122",
+          "bottomRight": "1d0304",
+          "bottomLeft": "a62b09"
+        },
+        "Genre": [
+          {
+            "tag": "Drama"
+          },
+          {
+            "tag": "Action"
+          }
+        ],
+        "Country": [
+          {
+            "tag": "United States of America"
+          }
+        ],
+        "Role": [
+          {
+            "tag": "Taylor Kinney"
+          },
+          {
+            "tag": "David Eigenberg"
+          },
+          {
+            "tag": "Christian Stolte"
+          }
+        ]
+      },
+      {
+        "ratingKey": "3423",
+        "key": "/library/metadata/3423/children",
+        "guid": "plex://show/5d9c086c02391c001f5891b7",
+        "slug": "house",
+        "studio": "Universal Television",
+        "type": "show",
+        "title": "House",
+        "librarySectionTitle": "TV Shows",
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "contentRating": "TV-14",
+        "contentRatingAge": 15,
+        "summary": "The series follows the life of anti-social, pain killer addict, witty and arrogant medical doctor Gregory House (Hugh Laurie) with only half a muscle in his right leg. He and his team of medical doctors try to cure complex and rare diseases from very ill ordinary people in the United States of America.",
+        "index": 1,
+        "audienceRating": 8.6,
+        "year": 2004,
+        "tagline": "Genius has side effects. [UK]",
+        "thumb": "/library/metadata/3423/thumb/1795789246",
+        "art": "/library/metadata/3423/art/1795789246",
+        "theme": "/library/metadata/3423/theme/1795789246",
+        "duration": 2640000,
+        "originallyAvailableAt": "2004-11-15",
+        "leafCount": 176,
+        "viewedLeafCount": 158,
+        "childCount": 8,
+        "addedAt": 1788432310,
+        "updatedAt": 1795789246,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "Image": [
+          {
+            "alt": "House",
+            "type": "coverPoster",
+            "url": "/library/metadata/3423/thumb/1795789246"
+          },
+          {
+            "alt": "House",
+            "type": "background",
+            "url": "/library/metadata/3423/art/1795789246"
+          },
+          {
+            "alt": "House",
+            "type": "clearLogo",
+            "url": "/library/metadata/3423/clearLogo/1795789246"
+          },
+          {
+            "alt": "House",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/3423/squareArt/1795789246"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "0a2032",
+          "topRight": "141231",
+          "bottomRight": "101937",
+          "bottomLeft": "1e4463"
+        },
+        "Genre": [
+          {
+            "tag": "Drama"
+          },
+          {
+            "tag": "Mystery"
+          }
+        ],
+        "Country": [
+          {
+            "tag": "United States of America"
+          }
+        ],
+        "Role": [
+          {
+            "tag": "Hugh Laurie"
+          },
+          {
+            "tag": "Robert Sean Leonard"
+          },
+          {
+            "tag": "Omar Epps"
+          }
+        ]
+      },
+      {
+        "ratingKey": "5323",
+        "key": "/library/metadata/5323/children",
+        "guid": "plex://show/5d9c08683c3f87001f34eb20",
+        "slug": "chicago-med",
+        "studio": "Universal Television",
+        "type": "show",
+        "title": "Chicago Med",
+        "librarySectionTitle": "TV Shows",
+        "librarySectionID": 2,
+        "librarySectionKey": "/library/sections/2",
+        "contentRating": "TV-14",
+        "contentRatingAge": 14,
+        "summary": "An emotional thrill ride through the day-to-day chaos of the city's most explosive hospital and the courageous team of doctors who hold it together. They will tackle unique new cases inspired by topical events, forging fiery relationships in the pulse-pounding pandemonium of the emergency room.",
+        "index": 1,
+        "audienceRating": 8.2,
+        "year": 2015,
+        "tagline": "When crisis hits, they hit back",
+        "thumb": "/library/metadata/5323/thumb/1797086913",
+        "art": "/library/metadata/5323/art/1797086913",
+        "theme": "/library/metadata/5323/theme/1797086913",
+        "duration": 2700000,
+        "originallyAvailableAt": "2015-11-17",
+        "leafCount": 227,
+        "viewedLeafCount": 0,
+        "childCount": 12,
+        "addedAt": 1788646290,
+        "updatedAt": 1797086913,
+        "audienceRatingImage": "themoviedb://image.rating",
+        "primaryExtraKey": "/library/metadata/5326",
+        "Image": [
+          {
+            "alt": "Chicago Med",
+            "type": "coverPoster",
+            "url": "/library/metadata/5323/thumb/1797086913"
+          },
+          {
+            "alt": "Chicago Med",
+            "type": "background",
+            "url": "/library/metadata/5323/art/1797086913"
+          },
+          {
+            "alt": "Chicago Med",
+            "type": "clearLogo",
+            "url": "/library/metadata/5323/clearLogo/1797086913"
+          },
+          {
+            "alt": "Chicago Med",
+            "type": "backgroundSquare",
+            "url": "/library/metadata/5323/squareArt/1797086913"
+          }
+        ],
+        "UltraBlurColors": {
+          "topLeft": "071d17",
+          "topRight": "0e6c63",
+          "bottomRight": "256267",
+          "bottomLeft": "0a4c49"
+        },
+        "Genre": [
+          {
+            "tag": "Drama"
+          }
+        ],
+        "Country": [
+          {
+            "tag": "United States of America"
+          }
+        ],
+        "Role": [
+          {
+            "tag": "S. Epatha Merkerson"
+          },
+          {
+            "tag": "Oliver Platt"
+          },
+          {
+            "tag": "Marlyne Barrett"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -311,6 +311,9 @@ struct ContentArea: View {
             case .item(let ratingKey):
                 DetailView(ratingKey: ratingKey)
                     .id(ratingKey)
+            case .person(let tagKey, let name):
+                PersonView(tagKey: tagKey, name: name)
+                    .id(tagKey)
             case .player(let launch):
                 PlayerPage(launch: launch)
                     .id(launch)

@@ -316,6 +316,20 @@ public struct PlexServerClient: Sendable {
         return metadata
     }
 
+    /// `GET /library/people/{tagKey}/media` — the LOCAL filmography for one
+    /// person across every section in a single cross-section request
+    /// (person-page increment 2026-12-31; wire truth `docs/person-page/`).
+    /// Full metadata rows decode through the standard model; people arrays
+    /// arrive trimmed to bare `{tag}` samples, and rows carry their own
+    /// `plex://` guids so badge joins use the row guid tail. The hex
+    /// `tagKey` is the navigation identity (numeric person ids are
+    /// role-specific).
+    public func personMedia(tagKey: String) async throws -> [PlexMetadata] {
+        let data = try await request(components("/library/people/\(tagKey)/media"))
+        let response = try PlexJSON.decode(PlexMetadataResponse.self, from: data)
+        return response.container.metadata ?? []
+    }
+
     /// `GET /library/metadata/{ratingKey}?skipRefresh=1` — cheap watch-state
     /// read used by the sync engine's reconcile/settle refetch (PLAN.md
     /// Appendix C.2/C.3). Header-only credentials through `components`; the
