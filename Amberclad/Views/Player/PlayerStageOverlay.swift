@@ -190,7 +190,8 @@ struct PlayerStageOverlay: View {
         .background(MiniPlayerScrollMonitor(controller: presentation))
         .background(PlayerChromeActivityMonitor(
             activity: app.chromeActivity,
-            autoHideDelay: app.playerPreferences.autoHideChromeDelay
+            autoHideDelay: app.playerPreferences.autoHideChromeDelay,
+            app: app
         ))
         .background(DynamicTheaterWindowMonitor(
             controller: app.dynamicTheater,

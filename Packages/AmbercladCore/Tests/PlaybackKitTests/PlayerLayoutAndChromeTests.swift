@@ -57,6 +57,73 @@ final class PlayerLayoutAndChromeTests: XCTestCase {
         ))
     }
 
+    // MARK: - Cursor visibility
+
+    func testCursorHidesOnlyWithHiddenChromeOverActiveVideo() {
+        XCTAssertTrue(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .inline
+        ))
+        XCTAssertTrue(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .fullscreen
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: true, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .inline
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: false,
+            isPlayerOnTop: true, phase: .inline
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: false, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .inline
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: false, phase: .inline
+        ))
+    }
+
+    func testCursorStaysVisibleOutsideSteadyPlayerPhases() {
+        let phases: [PlayerPresentationPhase] = [
+            .hidden, .mini, .tracking(.minimize, .programmatic),
+            .settling(.fullscreen, committed: true), .awaitingAnchor(.inline), .closing
+        ]
+        for phase in phases {
+            XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+                playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+                isPlayerOnTop: true, phase: phase
+            ), "cursor must remain visible in phase \(phase)")
+        }
+    }
+
+    func testCursorStaysVisibleForPiPAndSeeking() {
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .inline, isPiPActive: true
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: true, chromeVisible: false, pointerOverVideo: true,
+            isPlayerOnTop: true, phase: .fullscreen, isSeeking: true
+        ))
+    }
+
+    func testLiveVideoPointerExcludesTopRevealBand() {
+        let video = CGRect(x: 0, y: 0, width: 1000, height: 500)
+        let reveal = CGRect(x: 0, y: 458, width: 1000, height: 42)
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.isPointerOverLiveVideo(
+            pointer: CGPoint(x: 100, y: 480), videoRect: video, topRevealRect: reveal
+        ))
+        XCTAssertTrue(PlayerCursorVisibilityPolicy.isPointerOverLiveVideo(
+            pointer: CGPoint(x: 100, y: 400), videoRect: video, topRevealRect: reveal
+        ))
+        XCTAssertFalse(PlayerCursorVisibilityPolicy.isPointerOverLiveVideo(
+            pointer: CGPoint(x: 100, y: 600), videoRect: video, topRevealRect: reveal
+        ))
+    }
+
     // MARK: - Esc cascade
 
     func testEscapeCascade() {

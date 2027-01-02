@@ -1,6 +1,97 @@
 import AppKit
 import SwiftUI
 
+/// Preserves SwiftUI's AppKit window controller while supplying the per-window
+/// full-screen presentation options requested for native full screen.
+@MainActor
+final class FullScreenPresentationDelegateProxy: NSObject, NSWindowDelegate {
+    nonisolated(unsafe) weak var forwardDelegate: (any NSWindowDelegate)?
+    private var savedPresentationOptions: NSApplication.PresentationOptions?
+
+    init(forwardDelegate: (any NSWindowDelegate)?) {
+        self.forwardDelegate = forwardDelegate
+        super.init()
+    }
+
+    override func forwardingTarget(for aSelector: Selector) -> Any? {
+        guard let forwardDelegate, forwardDelegate.responds(to: aSelector) else { return nil }
+        return forwardDelegate
+    }
+
+    override func responds(to aSelector: Selector) -> Bool {
+        super.responds(to: aSelector) || (forwardDelegate?.responds(to: aSelector) ?? false)
+    }
+
+    func window(_ window: NSWindow,
+                willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = []) -> NSApplication.PresentationOptions {
+        if savedPresentationOptions == nil {
+            savedPresentationOptions = Self.sanitizedBaseline(from: NSApp.presentationOptions)
+        }
+        var options = proposedOptions
+        options.remove(.autoHideDock)
+        options.remove(.hideMenuBar)
+        if !options.contains(.fullScreen) {
+            options.remove(.autoHideToolbar)
+        }
+        options.insert(.autoHideMenuBar)
+        options.insert(.hideDock)
+        // AppKit can let the system menu-bar preference override the
+        // per-window proposal. Set the same valid set for Amberclad only;
+        // other applications keep their own menu-bar behavior. The Dock is
+        // intentionally disabled in this full-screen mode (user decision
+        // 2027-01-01).
+        NSApp.presentationOptions = options
+        Log.note("fullScreen: auto-hide presentation options applied")
+        return options
+    }
+
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        if savedPresentationOptions == nil {
+            savedPresentationOptions = Self.sanitizedBaseline(from: NSApp.presentationOptions)
+        }
+        var options = NSApp.presentationOptions
+        options.remove(.autoHideDock)
+        options.remove(.hideMenuBar)
+        if !options.contains(.fullScreen) {
+            options.remove(.autoHideToolbar)
+        }
+        options.insert(.autoHideMenuBar)
+        options.insert(.hideDock)
+        NSApp.presentationOptions = options
+        forwardDelegate?.windowWillEnterFullScreen?(notification)
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        forwardDelegate?.windowDidExitFullScreen?(notification)
+        restorePresentationOptions()
+    }
+
+    func windowDidFailToEnterFullScreen(_ window: NSWindow) {
+        restorePresentationOptions()
+        forwardDelegate?.windowDidFailToEnterFullScreen?(window)
+    }
+
+    func restorePresentationOptions() {
+        guard let savedPresentationOptions else { return }
+        NSApp.presentationOptions = Self.sanitizedBaseline(from: savedPresentationOptions)
+        self.savedPresentationOptions = nil
+        Log.note("fullScreen: delegate restored windowed presentation options")
+    }
+
+    private static func sanitizedBaseline(from current: NSApplication.PresentationOptions)
+        -> NSApplication.PresentationOptions
+    {
+        var options = current
+        options.remove(.fullScreen)
+        options.remove(.autoHideToolbar)
+        options.remove(.autoHideMenuBar)
+        options.remove(.autoHideDock)
+        options.remove(.hideDock)
+        options.remove(.hideMenuBar)
+        return options
+    }
+}
+
 /// Ports SwifTube's native traffic-light padding (`SwifTubeApp.swift`
 /// `WindowConfigurator`): the standard titlebar controls container is inset
 /// from the top and left window edges by
@@ -64,11 +155,13 @@ struct WindowChromeConfigurator: NSViewRepresentable {
 
     static func dismantleNSView(_ nsView: ConfiguratorView, coordinator: ()) {
         nsView.stopObserving()
+        nsView.restoreWindowDelegate()
     }
 
     final class ConfiguratorView: NSView {
         var showsTrafficLights = true
         nonisolated(unsafe) private var layoutObservers: [NSObjectProtocol] = []
+        private var fullScreenDelegateProxy: FullScreenPresentationDelegateProxy?
         private weak var minSizeConfiguredWindow: NSWindow?
         /// Containers this view actually hid (main window titlebar controls
         /// and AppKit's native-full-screen helper container can both be
@@ -88,6 +181,9 @@ struct WindowChromeConfigurator: NSViewRepresentable {
 
         deinit {
             stopObserving()
+            MainActor.assumeIsolated {
+                restoreWindowDelegate()
+            }
         }
 
         func refreshPosition() {
@@ -99,8 +195,26 @@ struct WindowChromeConfigurator: NSViewRepresentable {
             layoutObservers.removeAll()
         }
 
+        func restoreWindowDelegate() {
+            guard let window, let proxy = fullScreenDelegateProxy else { return }
+            if window.delegate === proxy {
+                window.delegate = proxy.forwardDelegate
+            }
+            proxy.restorePresentationOptions()
+            fullScreenDelegateProxy = nil
+        }
+
         func configureWindow() {
             guard let window else { return }
+            if let existing = window.delegate as? FullScreenPresentationDelegateProxy {
+                fullScreenDelegateProxy = existing
+            } else {
+                let forwardDelegate = window.delegate
+                let proxy = FullScreenPresentationDelegateProxy(forwardDelegate: forwardDelegate)
+                fullScreenDelegateProxy = proxy
+                window.delegate = proxy
+                Log.note("fullScreen: delegate proxy installed forwardDelegate=\(forwardDelegate != nil)")
+            }
             window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true
             if !window.styleMask.contains(.fullSizeContentView) {

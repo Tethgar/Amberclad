@@ -29,6 +29,7 @@ final class PlayerChromeActivity {
         ProcessInfo.processInfo.systemUptime
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var started = false
+    @ObservationIgnored private weak var cursorView: PlayerChromeActivityMonitorView?
 
     // MARK: - Inputs
 
@@ -37,12 +38,22 @@ final class PlayerChromeActivity {
     func noteActivity(now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         lastActivity = now
         if isIdle { isIdle = false }
+        cursorView?.reevaluateCursor()
     }
 
     /// Presentation changes (entering the full-screen stage, route
     /// changes) reveal chrome for a full delay window.
     func notePresentationChange() {
         noteActivity()
+    }
+
+    func registerCursorView(_ view: PlayerChromeActivityMonitorView) {
+        cursorView = view
+        view.reevaluateCursor()
+    }
+
+    func unregisterCursorView(_ view: PlayerChromeActivityMonitorView) {
+        if cursorView === view { cursorView = nil }
     }
 
     func setMenuTracking(_ active: Bool) {
@@ -94,6 +105,7 @@ final class PlayerChromeActivity {
     }
 
     private func tick() {
+        defer { cursorView?.cursorActivityTick() }
         let now = ProcessInfo.processInfo.systemUptime
         // Holding the mouse, dragging the scrubber, or a tracking menu /
         // popover keeps chrome awake and restarts the idle window when it ends.
@@ -119,15 +131,20 @@ final class PlayerChromeActivity {
 struct PlayerChromeActivityMonitor: NSViewRepresentable {
     let activity: PlayerChromeActivity
     let autoHideDelay: TimeInterval
+    let app: AppState
 
     func makeNSView(context: Context) -> PlayerChromeActivityMonitorView {
-        PlayerChromeActivityMonitorView(activity: activity, autoHideDelay: autoHideDelay)
+        PlayerChromeActivityMonitorView(
+            activity: activity, autoHideDelay: autoHideDelay, app: app
+        )
     }
 
     func updateNSView(_ nsView: PlayerChromeActivityMonitorView, context: Context) {
         nsView.activity = activity
         nsView.autoHideDelay = autoHideDelay
+        nsView.app = app
         nsView.ensureInstalled()
+        nsView.reevaluateCursor()
     }
 
     static func dismantleNSView(_ nsView: PlayerChromeActivityMonitorView, coordinator: ()) {
@@ -138,22 +155,44 @@ struct PlayerChromeActivityMonitor: NSViewRepresentable {
 @MainActor
 final class PlayerChromeActivityMonitorView: NSView {
     weak var activity: PlayerChromeActivity?
+    weak var app: AppState?
     var autoHideDelay: TimeInterval {
-        didSet { activity?.autoHideDelay = autoHideDelay }
+        didSet {
+            activity?.autoHideDelay = autoHideDelay
+            reevaluateCursor()
+        }
     }
 
-    private var eventMonitor: Any?
-    private var observers: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var eventMonitor: Any?
+    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+    private var cursorHidden = false
+    private var lastMouseLocation: NSPoint?
 
-    init(activity: PlayerChromeActivity, autoHideDelay: TimeInterval) {
+    // The exact native menu-bar reveal threshold is not public. Keep a
+    // conservative screen-top band visible so the system reveal UI always
+    // retains a pointer; the windowed traffic-light band matches RootView.
+    private static let windowTopRevealHeight: CGFloat = 36
+    private static let nativeMenuBarRevealHeight: CGFloat = 42
+
+    init(activity: PlayerChromeActivity, autoHideDelay: TimeInterval, app: AppState) {
         self.activity = activity
         self.autoHideDelay = autoHideDelay
+        self.app = app
         super.init(frame: .zero)
         ensureInstalled()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        // `dismantleNSView` and view detachment perform the full actor-isolated
+        // stop. This nonisolated safety net only balances AppKit resources if
+        // a view is ever released without that path.
+        if cursorHidden { NSCursor.unhide() }
+        if let eventMonitor { NSEvent.removeMonitor(eventMonitor) }
+        for token in observers { NotificationCenter.default.removeObserver(token) }
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -165,6 +204,7 @@ final class PlayerChromeActivityMonitorView: NSView {
             // accepts mouse-moved events (AppKit default is false).
             window?.acceptsMouseMovedEvents = true
             ensureInstalled()
+            reevaluateCursor()
         } else {
             stop()
         }
@@ -175,9 +215,10 @@ final class PlayerChromeActivityMonitorView: NSView {
         super.viewWillMove(toWindow: newWindow)
     }
 
-    /// Attaches the local event monitor, menu-tracking observers and the
+    /// Attaches the local event monitor, menu/activity observers and the
     /// shared idle timer. Idempotent; also callable before window attachment.
     func ensureInstalled() {
+        activity?.registerCursorView(self)
         guard eventMonitor == nil else { return }
         activity?.autoHideDelay = autoHideDelay
         activity?.start()
@@ -201,9 +242,81 @@ final class PlayerChromeActivityMonitorView: NSView {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.activity?.setMenuTracking(false) }
         })
+        observers.append(center.addObserver(
+            forName: NSApplication.willResignActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restoreAfterLifecycleChange() }
+        })
+        observers.append(center.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.activity?.notePresentationChange()
+                self?.reevaluateCursor()
+            }
+        })
+        observers.append(center.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restoreCursor() }
+        })
+        for name in [NSWindow.willCloseNotification, NSWindow.willMiniaturizeNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                let objectID = (notification.object as? NSWindow).map { ObjectIdentifier($0) }
+                MainActor.assumeIsolated {
+                    guard let self, let objectID,
+                          self.isHostWindowNotification(objectID: objectID) else { return }
+                    self.restoreAfterLifecycleChange()
+                }
+            })
+        }
+        for name in [
+            NSWindow.willEnterFullScreenNotification,
+            NSWindow.didEnterFullScreenNotification,
+            NSWindow.willExitFullScreenNotification,
+            NSWindow.didExitFullScreenNotification
+        ] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                let objectID = (notification.object as? NSWindow).map { ObjectIdentifier($0) }
+                MainActor.assumeIsolated {
+                    guard let self, let objectID,
+                          self.isHostWindowNotification(objectID: objectID) else { return }
+                    self.restoreAfterLifecycleChange()
+                }
+            })
+        }
+        for name in [
+            NSWindow.didResizeNotification,
+            NSWindow.didChangeScreenNotification,
+            NSWindow.didChangeOcclusionStateNotification,
+            NSWindow.didMiniaturizeNotification,
+            NSWindow.didDeminiaturizeNotification,
+            NSWindow.didBecomeKeyNotification
+        ] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                let objectID = (notification.object as? NSWindow).map { ObjectIdentifier($0) }
+                MainActor.assumeIsolated {
+                    guard let self, let objectID,
+                          self.isHostWindowNotification(objectID: objectID) else { return }
+                    self.reevaluateCursor()
+                }
+            })
+        }
+        observers.append(center.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            let objectID = (notification.object as? NSWindow).map { ObjectIdentifier($0) }
+            MainActor.assumeIsolated {
+                guard let self, let objectID,
+                      self.isHostWindowNotification(objectID: objectID) else { return }
+                self.restoreCursor()
+            }
+        })
     }
 
     func stop() {
+        activity?.unregisterCursorView(self)
+        restoreCursor()
         if let eventMonitor {
             NSEvent.removeMonitor(eventMonitor)
             self.eventMonitor = nil
@@ -212,12 +325,150 @@ final class PlayerChromeActivityMonitorView: NSView {
             NotificationCenter.default.removeObserver(token)
         }
         observers.removeAll()
+        lastMouseLocation = nil
         activity?.stop()
     }
 
+    /// Re-evaluates cursor visibility from the same activity clock that drives
+    /// chrome. The timer also notices pointer movement while the cursor is
+    /// hidden, when SwiftUI hover callbacks may no longer arrive.
+    func cursorActivityTick() {
+        let location = NSEvent.mouseLocation
+        let moved = lastMouseLocation.map {
+            $0.x != location.x || $0.y != location.y
+        } ?? false
+        lastMouseLocation = location
+        if moved, NSApp.isActive, let window, pointerInWindow(window) {
+            activity?.noteActivity()
+        }
+        reevaluateCursor()
+    }
+
+    /// Hides the cursor only for steady inline/full-screen playback with hidden
+    /// chrome and the pointer over the live video rect. Every other state restores
+    /// the cursor, including loading, pause, mini, transitions and app deactivation.
+    func reevaluateCursor() {
+        guard let app, let activity, let window,
+              NSApp.isActive, window.isVisible, window.isKeyWindow,
+              !window.isMiniaturized, window.occlusionState.contains(.visible),
+              window.attachedSheet == nil, app.phase == .ready,
+              let playback = app.playback
+        else {
+            setCursorHidden(false)
+            return
+        }
+        let output = app.presentation.output
+        let playbackActive = playback.active && playback.firstFrameReady
+            && playback.isPlaying && !playback.isBuffering
+            && playback.failure == nil && !playback.ended
+        let chromeVisible = activity.isChromeVisible(
+            playback: playback, preferences: app.playerPreferences
+        )
+        let shouldHide = PlayerCursorVisibilityPolicy.shouldHideCursor(
+            playbackActive: playbackActive,
+            chromeVisible: chromeVisible,
+            pointerOverVideo: pointerOverVideo(app: app, window: window),
+            isPlayerOnTop: app.isPlayerOnTop,
+            phase: output.phase,
+            isPiPActive: playback.isPiPActive,
+            isSeeking: playback.isSeeking
+        )
+        setCursorHidden(shouldHide)
+    }
+
     private func handle(_ event: NSEvent) {
-        guard let activity, let window, event.window === window else { return }
-        activity.noteActivity()
+        guard let activity, let window else {
+            reevaluateCursor()
+            return
+        }
+        lastMouseLocation = NSEvent.mouseLocation
+        // Native full screen can route pointer events through a helper window;
+        // use the actual screen pointer to recognize activity in our window.
+        let fullScreenPointer = window.styleMask.contains(.fullScreen)
+            && pointerInWindow(window)
+        if NSApp.isActive && (event.window === window || fullScreenPointer) {
+            activity.noteActivity()
+        }
+        reevaluateCursor()
+    }
+
+    private func pointerInWindow(_ window: NSWindow) -> Bool {
+        guard let content = window.contentView else { return false }
+        let windowPoint = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+        let contentPoint = content.convert(windowPoint, from: nil)
+        return content.bounds.contains(contentPoint)
+    }
+
+    /// Converts the presentation's top-left stage rect into screen coordinates,
+    /// matching `miniRestoreRectInWindow()` and avoiding flipped-coordinate
+    /// errors. The optional reveal rect is excluded so traffic lights and the
+    /// native menu-bar hover strip remain usable with a visible cursor.
+    private func pointerOverVideo(app: AppState, window: NSWindow) -> Bool {
+        guard let stage = app.presentation.stageContainer,
+              stage.window === window,
+              let surface = app.presentation.output.surfaceRect,
+              app.presentation.output.surfaceOpacity > 0.001,
+              surface.rect.width > 1, surface.rect.height > 1
+        else { return false }
+        let videoRectInScreen = window.convertToScreen(stage.convert(surface.rect, to: nil))
+        guard videoRectInScreen.width > 1, videoRectInScreen.height > 1 else { return false }
+        let topRevealRect: CGRect?
+        if window.styleMask.contains(.fullScreen) {
+            guard let screen = window.screen else { return false }
+            let height = Self.nativeMenuBarRevealHeight
+            topRevealRect = CGRect(
+                x: screen.frame.minX,
+                y: screen.frame.maxY - height,
+                width: screen.frame.width,
+                height: height
+            )
+        } else if let content = window.contentView {
+            let height = min(Self.windowTopRevealHeight, content.bounds.height)
+            let width = min(WindowChromeConfigurator.trafficLightRevealWidth, content.bounds.width)
+            let revealInContent = CGRect(
+                x: content.bounds.minX,
+                y: content.bounds.maxY - height,
+                width: width,
+                height: height
+            )
+            topRevealRect = window.convertToScreen(content.convert(revealInContent, to: nil))
+        } else {
+            topRevealRect = nil
+        }
+        return PlayerCursorVisibilityPolicy.isPointerOverLiveVideo(
+            pointer: NSEvent.mouseLocation,
+            videoRect: videoRectInScreen,
+            topRevealRect: topRevealRect
+        )
+    }
+
+    private func isHostWindowNotification(objectID: ObjectIdentifier) -> Bool {
+        guard let window else { return false }
+        return ObjectIdentifier(window) == objectID
+    }
+
+    /// `NSCursor.hide()` and `unhide()` are cursor-stack operations, so every
+    /// hide is paired with exactly one unhide and teardown always restores.
+    private func setCursorHidden(_ hidden: Bool) {
+        guard cursorHidden != hidden else { return }
+        if hidden {
+            NSCursor.hide()
+        } else {
+            NSCursor.unhide()
+        }
+        cursorHidden = hidden
+    }
+
+    /// Lifecycle transitions reveal chrome for a fresh delay window and force
+    /// the cursor visible, preventing a queued tick from re-hiding it while the
+    /// window is closing, minimizing, deactivating, or changing full-screen state.
+    private func restoreAfterLifecycleChange() {
+        activity?.notePresentationChange()
+        restoreCursor()
+    }
+
+    private func restoreCursor() {
+        setCursorHidden(false)
     }
 }
 

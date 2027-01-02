@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 // Phase 5 Wave B Step 9: pure decision helpers for the player chrome
@@ -25,6 +26,42 @@ public enum PlayerChromeVisibilityPolicy {
         if !playbackActive || isMenuOpen || isScrubbing || isPopoverOpen { return true }
         guard autoHideDelay > 0 else { return true }
         return !isIdle
+    }
+}
+
+/// Cursor auto-hide follows the same active-playback and idle decision as the
+/// chrome, but is additionally scoped to the live video rect and steady
+/// inline/full-screen presentations. Mini, transitions, hidden surfaces,
+/// PiP, seeking and non-player routes always leave the system cursor visible.
+public enum PlayerCursorVisibilityPolicy {
+    public static func shouldHideCursor(playbackActive: Bool,
+                                        chromeVisible: Bool,
+                                        pointerOverVideo: Bool,
+                                        isPlayerOnTop: Bool,
+                                        phase: PlayerPresentationPhase,
+                                        isPiPActive: Bool = false,
+                                        isSeeking: Bool = false) -> Bool {
+        guard playbackActive, !isPiPActive, !isSeeking,
+              !chromeVisible, pointerOverVideo, isPlayerOnTop else {
+            return false
+        }
+        switch phase {
+        case .inline, .fullscreen:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Tests a pointer in a common coordinate space against the live video.
+    /// `topRevealRect` reserves the window traffic-light or native menu-bar
+    /// hover region so visible system UI never counts as live video.
+    public static func isPointerOverLiveVideo(pointer: CGPoint,
+                                               videoRect: CGRect,
+                                               topRevealRect: CGRect?) -> Bool {
+        guard videoRect.contains(pointer) else { return false }
+        if let topRevealRect { return !topRevealRect.contains(pointer) }
+        return true
     }
 }
 
