@@ -3,17 +3,19 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.9</title>
-            <pubDate>Thu, 31 Dec 2026 20:17:34 -0500</pubDate>
-            <sparkle:version>10</sparkle:version>
-            <sparkle:shortVersionString>0.1.9</sparkle:shortVersionString>
+            <title>0.1.10</title>
+            <pubDate>Fri, 01 Jan 2027 22:10:24 -0500</pubDate>
+            <sparkle:version>11</sparkle:version>
+            <sparkle:shortVersionString>0.1.10</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.8**
-- Detail pages: a Cast & Crew section on movies and episodes — headshots with character names for the cast and job titles for directors, writers, and producers, composed in the same order as the official Plex client. People who appear in more than one role show once, and entries without a photo fall back to initials.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.9**
+- Person pages: cast portraits now open a biography and filmography page with global credits and an “On this server” section.
+- Reliability: safer download resume, cancellation cleanup, and Compatible queue handling; more robust sync/playback session fencing and shared database resets.
+- Authentication and diagnostics: managed profiles stay read-only when their token cannot be resolved, and diagnostics redact token-bearing fields.
 
 **Install**
-1. Open `Amberclad-0.1.9.dmg`.
+1. Open `Amberclad-0.1.10.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -22,10 +24,11 @@
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
 
-- SHA-256: `038f773011d8bb436c960819d38081f24dc2d69adb5b92311b1bb39f92a585fa`
+- SHA-256: `14392d0ab16fe5d86ea1fdf3b2a77cdffe144c0d71f67db615c8452eb67d63c7`
 
-Existing installs receive this release through the signed Sparkle appcast via Check for Updates.]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.9/Amberclad-0.1.9.dmg" length="25077760" type="application/octet-stream" sparkle:edSignature="gyl9oKjS12ENUYlT3L5yrJ+eKVCdAwH187uveyFC9/iTWGOVX3zEYtBrsyLFz85XFvPe7dz5n2gGAQMtIq9XDA=="/>
+Existing installs receive this release through the signed Sparkle appcast via Check for Updates.
+]]></description>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.10/Amberclad-0.1.10.dmg" length="25266688" type="application/octet-stream" sparkle:edSignature="5v20QTonhmFaYtCpGe2SCdt8UJn4Vgejq+lnYe/3vcm4NZlhg8Pbg1GqbX9//P1SD36AFstrEJMDW+IaaUU5Bg=="/>
         </item>
     </channel>
 </rss>
