@@ -264,23 +264,28 @@ final class SyncCoordinator {
     /// Explicit mark-watched intent through the durable outbox. Returns
     /// false when sync is unavailable (store disabled or no active scope).
     @discardableResult
-    func markWatched(ratingKey: String, snapshot: HistoryItemSnapshot? = nil) async -> Bool {
-        await enqueueExplicit([.markWatched(ratingKey, snapshot: snapshot)])
+    func markWatched(ratingKey: String, snapshot: HistoryItemSnapshot? = nil,
+                     scope: SyncScope? = nil) async -> Bool {
+        await enqueueExplicit([.markWatched(ratingKey, snapshot: snapshot)], scope: scope)
     }
 
     /// Explicit mark-unwatched intent through the durable outbox.
     @discardableResult
-    func markUnWatched(ratingKey: String, snapshot: HistoryItemSnapshot? = nil) async -> Bool {
-        await enqueueExplicit([.markUnwatched(ratingKey, snapshot: snapshot)])
+    func markUnWatched(ratingKey: String, snapshot: HistoryItemSnapshot? = nil,
+                       scope: SyncScope? = nil) async -> Bool {
+        await enqueueExplicit([.markUnwatched(ratingKey, snapshot: snapshot)], scope: scope)
     }
 
     /// Enqueues one or more explicit intents (single or bulk leaf expansion)
     /// in one engine call. Each leaf becomes its own explicit outbox row.
     @discardableResult
-    func enqueueExplicit(_ intents: [WatchIntent]) async -> Bool {
-        guard let engine = await ensureReady(), let scope = activeScope,
-              !intents.isEmpty else { return false }
+    func enqueueExplicit(_ intents: [WatchIntent], scope requestedScope: SyncScope? = nil) async -> Bool {
+        guard let engine = await ensureReady(), !intents.isEmpty,
+              let scope = requestedScope ?? activeScope, activeScope == scope else { return false }
         await engine.enqueueExplicit(intents, scope: scope, now: Self.now())
+        // The engine also fences this call by scope epoch. Do not report a
+        // successful enqueue if the active scope changed while it was suspended.
+        guard activeScope == scope else { return false }
         await refresh()
         return true
     }

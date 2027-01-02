@@ -40,15 +40,20 @@ extension DownloadEngine {
                                                   attempted: "enqueue a duplicate of an existing download")
         }
 
-        let snapshot = DownloadSnapshot(item: item, mediaIndex: mediaIndex, partIndex: partIndex,
+        var snapshot = DownloadSnapshot(item: item, mediaIndex: mediaIndex, partIndex: partIndex,
                                         profile: DownloadVariant.compatible.label, serverName: serverName,
                                         policy: policy, capturedAt: nowInt(), serverID: scope.serverID)
+        // A Compatible row's source container is not the transcode output
+        // container. Leave it unknown until TranscodeSession reports one.
+        snapshot.container = nil
         let id = UUID().uuidString
         let rootKind = defaultRootKind
         let relativePath = DownloadPaths.mediaRelativePath(
             title: item.title, year: item.year, ratingKey: item.ratingKey,
             profileLabel: DownloadVariant.compatible.label, container: snapshot.container,
-            partIndex: partIndex, partCount: snapshot.partCount)
+            partIndex: partIndex, partCount: snapshot.partCount,
+            versionID: DownloadPaths.versionIdentity(item: item, mediaIndex: mediaIndex,
+                                                      partIndex: partIndex))
         let tempRelativePath = DownloadPaths.partialRelativePath(id: id)
         let posterPath = DownloadPaths.artworkRelativePath(id: id, kind: .poster)
         let backdropPath = DownloadPaths.artworkRelativePath(id: id, kind: .backdrop)
@@ -90,6 +95,13 @@ extension DownloadEngine {
 
     // MARK: - Queue cycle
 
+    private func compatibleCycleIsCurrent(_ record: DownloadRecord,
+                                          scope: DownloadScope, generation: Int) -> Bool {
+        activeScope == scope
+            && transferGenerations[record.id] == generation
+            && compatibleCycleGenerations[record.id] == generation
+    }
+
     /// One poll cycle for a due Compatible row. Runs inside `pump`'s
     /// isolation but awaits queue-client calls (the actor reenters at await
     /// points), so every write re-reads the row and requires it to still be
@@ -99,31 +111,54 @@ extension DownloadEngine {
         // synchronous under actor isolation, so an overlapping pump bails
         // instead of double-polling the item.
         guard inFlightCycles.insert(record.id).inserted else { return }
-        defer { inFlightCycles.remove(record.id) }
-        guard let scope = activeScope else { return }
+        guard let scope = activeScope else {
+            inFlightCycles.remove(record.id)
+            return
+        }
+        let generation = retireGeneration(record.id)
+        compatibleCycleGenerations[record.id] = generation
+        defer {
+            inFlightCycles.remove(record.id)
+            compatibleCycleGenerations.removeValue(forKey: record.id)
+            // If a user action superseded this cycle (notably pause → resume),
+            // its caller's pump may have been skipped while the old claim was
+            // still present. Re-pump after releasing that claim so the resumed
+            // row is not left queued with no active cycle.
+            if activeScope != nil, transferGenerations[record.id] != generation {
+                Task { await self.pump() }
+            }
+        }
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         guard let client = compatibleQueueClient else {
             // Compatible was requested but no queue client is installed (the
             // store subsystem degraded, say): surface an actionable failure —
             // never silently fall back to original bytes.
             await applyQueueFailure(record, kind: .serverError,
-                                    message: "Compatible downloads are unavailable right now.")
+                                    message: "Compatible downloads are unavailable right now.",
+                                    generation: generation)
             return
         }
 
         // 1. Queue id: the scope's persisted id, else get-or-create + persist.
         let queueID: String
-        if let state = await queueStateOrNil(scope: scope), !state.queueID.isEmpty {
+        let queueState = await queueStateOrNil(scope: scope)
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+        if let state = queueState, !state.queueID.isEmpty {
             queueID = state.queueID
         } else {
             do {
                 queueID = try await client.ensureQueue()
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             } catch {
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
                 await applyQueueFailure(record, kind: .network,
-                                        message: "Could not reach the download queue.")
+                                        message: "Could not reach the download queue.",
+                                        generation: generation)
                 return
             }
             try? await store.setQueueState(DownloadQueueState(queueID: queueID,
                                                               updatedAt: nowInt()), scope: scope)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         }
 
         // 2. Item association: persisted on the row; add when missing. The
@@ -133,16 +168,21 @@ extension DownloadEngine {
         if itemID == nil || itemID!.isEmpty {
             do {
                 itemID = try await client.addItem(queueID: queueID, ratingKey: record.ratingKey)
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             } catch {
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
                 await applyQueueFailure(record, kind: .network,
-                                        message: "Could not add the item to the download queue.")
+                                        message: "Could not add the item to the download queue.",
+                                        generation: generation)
                 return
             }
-            if var associated = await freshQueuedRecord(record.id, scope: scope) {
-                associated.queueItemID = itemID
-                associated.updatedAt = nowInt()
-                try? await store.upsert(associated)
-            }
+            guard let freshAssociated = await freshQueuedRecord(record.id, scope: scope) else { return }
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+            var associated = freshAssociated
+            associated.queueItemID = itemID
+            associated.updatedAt = nowInt()
+            try? await store.upsert(associated)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         }
 
         // 3. Poll the item's state. A gone item (the server dropped it) is
@@ -150,21 +190,28 @@ extension DownloadEngine {
         let state: CompatibleQueueItemState
         do {
             state = try await client.itemState(queueID: queueID, itemID: itemID!)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         } catch {
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             do {
                 itemID = try await client.addItem(queueID: queueID, ratingKey: record.ratingKey)
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             } catch {
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
                 await applyQueueFailure(record, kind: .network,
-                                        message: "Could not reach the download queue.")
+                                        message: "Could not reach the download queue.",
+                                        generation: generation)
                 return
             }
-            if var requeued = await freshQueuedRecord(record.id, scope: scope) {
-                requeued.queueItemID = itemID
-                requeued.queueStatus = CompatibleQueuePolicy.queueStatusLabel(.waiting)
-                requeued.queuePollAfter = nowInt()
-                requeued.updatedAt = nowInt()
-                try? await store.upsert(requeued)
-            }
+            guard let freshRequeued = await freshQueuedRecord(record.id, scope: scope) else { return }
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+            var requeued = freshRequeued
+            requeued.queueItemID = itemID
+            requeued.queueStatus = CompatibleQueuePolicy.queueStatusLabel(.waiting)
+            requeued.queuePollAfter = nowInt()
+            requeued.updatedAt = nowInt()
+            try? await store.upsert(requeued)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             scheduleRepump(after: CompatibleQueuePolicy.minPollInterval)
             return
         }
@@ -176,7 +223,8 @@ extension DownloadEngine {
             let kind: DownloadFailureKind = state.status == .expired ? .restricted : .serverError
             await applyQueueFailure(record, kind: kind,
                                     message: state.errorText ?? kind.userMessage,
-                                    serverText: state.errorText)
+                                    serverText: state.errorText,
+                                    generation: generation)
             return
         }
 
@@ -185,9 +233,12 @@ extension DownloadEngine {
         let media: CompatibleMediaRequest
         do {
             media = try await client.mediaRequest(queueID: queueID, itemID: itemID!)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         } catch {
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             await applyQueueFailure(record, kind: .network,
-                                    message: "Could not reach the download queue.")
+                                    message: "Could not reach the download queue.",
+                                    generation: generation)
             return
         }
 
@@ -200,13 +251,15 @@ extension DownloadEngine {
             let delay = retryAfter.flatMap {
                 CompatibleQueuePolicy.retryDelay(statusCode: 503, retryAfterSeconds: $0)
             } ?? CompatibleQueuePolicy.pollInterval(for: state.status)
-            if var waiting = await freshQueuedRecord(record.id, scope: scope) {
-                waiting.queueItemID = itemID
-                waiting.queueStatus = CompatibleQueuePolicy.queueStatusLabel(state.status)
-                waiting.queuePollAfter = nowInt() + Int(delay)
-                waiting.updatedAt = nowInt()
-                try? await store.upsert(waiting)
-            }
+            guard let freshWaiting = await freshQueuedRecord(record.id, scope: scope) else { return }
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+            var waiting = freshWaiting
+            waiting.queueItemID = itemID
+            waiting.queueStatus = CompatibleQueuePolicy.queueStatusLabel(state.status)
+            waiting.queuePollAfter = nowInt() + Int(delay)
+            waiting.updatedAt = nowInt()
+            try? await store.upsert(waiting)
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             scheduleRepump(after: delay)
         case .ready(let url, let headers, let expectedSize):
             await startCompatibleFetch(record, itemID: itemID!, state: state,
@@ -224,13 +277,35 @@ extension DownloadEngine {
                                       state: CompatibleQueueItemState,
                                       url: URL, headers: [String: String],
                                       expectedSize: Int64?) async {
-        guard let scope = activeScope, let root = rootProvider(record.rootKind) else {
+        guard let scope = activeScope else { return }
+        // This fetch is owned by an active queue cycle. A pause/cancel/delete
+        // during queue polls or this re-read advances/prunes that generation
+        // and wins; never retire a generation outside the cycle and then fail
+        // the ownership check.
+        guard let generation = compatibleCycleGenerations[record.id] else { return }
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+        guard let root = rootProvider(record.rootKind) else {
             await applyQueueFailure(record, kind: .permissionDenied,
-                                    message: DownloadFailureKind.permissionDenied.userMessage)
+                                    message: DownloadFailureKind.permissionDenied.userMessage,
+                                    generation: generation)
             return
         }
-        // Re-read: a pause/cancel may have landed during the queue polls.
         guard var fresh = await freshQueuedRecord(record.id, scope: scope) else { return }
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
+
+        // TranscodeSession.container is the output container. Never inherit the
+        // source part container for a Compatible final filename.
+        if let outputContainer = state.container, !outputContainer.isEmpty {
+            fresh.container = outputContainer
+            fresh.relativePath = DownloadPaths.mediaRelativePath(
+                title: fresh.title, year: fresh.year, ratingKey: fresh.ratingKey,
+                profileLabel: fresh.profileLabel ?? DownloadVariant.compatible.label,
+                container: outputContainer, partIndex: fresh.partIndex,
+                partCount: fresh.partCount,
+                versionID: DownloadPaths.versionIdentity(item: fresh.snapshot.item,
+                                                          mediaIndex: fresh.mediaIndex,
+                                                          partIndex: fresh.partIndex))
+        }
         let partURL = DownloadPaths.resolve(root,
                                             relativePath: fresh.tempRelativePath ?? DownloadPaths.partialRelativePath(id: fresh.id))
         let finalURL = fresh.relativePath.map { DownloadPaths.resolve(root, relativePath: $0) }
@@ -243,6 +318,7 @@ extension DownloadEngine {
         if let expected, let available = fileSystem.freeCapacity(at: root) {
             let remaining = max(0, expected - resumeOffset)
             if !DownloadSpacePolicy.isSufficient(remainingBytes: remaining, availableBytes: available) {
+                guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
                 var full = fresh
                 full.status = .failed
                 full.failureKind = .diskFull
@@ -268,16 +344,23 @@ extension DownloadEngine {
         fresh.errorMessage = nil
         fresh.nextAttemptAt = nil
         fresh.updatedAt = nowInt()
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         try? await store.upsert(fresh)
+        // The store await can reenter pause/cancel/delete. Do not register a
+        // writer or recreate a partial after that newer action wins.
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
 
         do {
             try fileSystem.ensureDirectory(at: DownloadPaths.partialDirectory(root))
         } catch {
+            let kind = TransferError.fileFailure(for: error)
+            guard case .fileFailure(let failureKind) = kind else { return }
             var denied = fresh
             denied.status = .failed
-            denied.failureKind = .permissionDenied
-            denied.errorMessage = DownloadFailureKind.permissionDenied.userMessage
+            denied.failureKind = failureKind
+            denied.errorMessage = failureKind.userMessage
             denied.updatedAt = nowInt()
+            guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
             try? await store.upsert(denied)
             return
         }
@@ -287,13 +370,16 @@ extension DownloadEngine {
         let recordID = fresh.id
         let sink = PartTransferSink(fileSystem: fileSystem, partURL: partURL,
                                     expectedTotal: fresh.partSize, resumeOffset: resumeOffset,
+                                    generation: generation,
                                     onValidators: { etag, lastModified in
                                         await self.persistValidators(recordID: recordID,
+                                                                     generation: generation,
                                                                      etag: etag, lastModified: lastModified)
                                     })
         let request = DownloadHTTPRequest(url: url, headers: fetchHeaders)
         beginTransfer(recordID: recordID, httpRequest: request, sink: sink,
-                      partURL: partURL, finalURL: finalURL, root: root)
+                      partURL: partURL, finalURL: finalURL, root: root,
+                      generation: generation)
     }
 
     // MARK: - Queue-cycle helpers
@@ -302,11 +388,14 @@ extension DownloadEngine {
     /// server sent one. `nextAttemptAt` stays nil so the pump never loops on
     /// a dead item — the user's retry restarts the item server-side.
     private func applyQueueFailure(_ record: DownloadRecord, kind: DownloadFailureKind,
-                                   message: String, serverText: String? = nil) async {
-        guard let scope = activeScope else { return }
+                                   message: String, serverText: String? = nil,
+                                   generation: Int) async {
+        guard let scope = activeScope,
+              compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         // Re-read: a pause/cancel may have landed while the cycle awaited
         // the queue client. Only a still-`.queued` row fails here.
         guard var failed = await freshQueuedRecord(record.id, scope: scope) else { return }
+        guard compatibleCycleIsCurrent(record, scope: scope, generation: generation) else { return }
         failed.attempts += 1
         failed.status = .failed
         failed.failureKind = kind

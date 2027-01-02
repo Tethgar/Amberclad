@@ -396,6 +396,10 @@ struct ScrubBar: View {
             previewLoader.cancel()
             previewEndTask?.cancel()
             previewEndTask = nil
+            if dragFraction != nil {
+                dragFraction = nil
+                onScrubbingChanged(false)
+            }
             if previewWasActive {
                 previewWasActive = false
                 let end = previewEndProvider

@@ -252,6 +252,39 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertFalse(fs.exists(at: part), "cancel removes the partial file")
     }
 
+    func testCancelCleanupFailureStillPumpsAndReports() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let stub = ResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                               expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs, stub: stub,
+                                preferences: DownloadPreferences(maxConcurrent: 1))
+        await engine.activate(scope: scope)
+
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [payload(16, byte: 0x41)], hold: true)
+        let first = try await engine.enqueue(item: episode())
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [payload(Int(testTotal), byte: 0x42)])
+        let second = try await engine.enqueue(item: movie())
+        fs.failRemovals(with: TransferError.fileFailure(kind: .permissionDenied))
+
+        do {
+            try await engine.cancel(id: first.id)
+            XCTFail("file cleanup failure must be surfaced after the row is removed")
+        } catch {
+            XCTAssertEqual(error as? DownloadError,
+                           .transferFailure("One or more download files could not be removed."))
+        }
+        let remaining = try await store.record(id: first.id, scope: scope)
+        XCTAssertNil(remaining, "the row stays deleted even when file cleanup fails")
+        _ = await waitForRequests(2, transport: transport)
+        let completed = await waitForRecord(second.id, status: .completed, store: store)
+        XCTAssertEqual(completed?.status, .completed,
+                       "cancel must pump the next queued row despite cleanup failure")
+    }
+
     // MARK: - Part-key re-resolution
 
     func testPartKeyIsReResolvedAndStoredKeyIsNeverTrusted() async throws {
@@ -350,8 +383,9 @@ final class DownloadEngineTests: XCTestCase {
         // The source changed: the server answers 200 (ignoring If-Range) with a
         // different body. The engine restarts from zero.
         let changed = payload(Int(testTotal), byte: 0x44)
-        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal,
-                                                        etag: "etag-2"),
+        // The accepted replacement response omits both validators. They must
+        // clear the old resource's If-Range state rather than remain stale.
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
                               chunks: [changed])
         try await engine.resume(id: record.id)
 
@@ -360,6 +394,8 @@ final class DownloadEngineTests: XCTestCase {
                        "the resume advertises the persisted ETag via If-Range")
         let completed = await waitForRecord(record.id, status: .completed, store: store)
         XCTAssertEqual(fs.content(at: finalURL(for: try XCTUnwrap(completed))), changed)
+        XCTAssertNil(completed?.etag, "an accepted response without ETag clears the old validator")
+        XCTAssertNil(completed?.lastModified, "an accepted response without Last-Modified clears the old validator")
     }
 
     // MARK: - Size mismatch
@@ -623,6 +659,59 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertEqual(updated?.availability, .remoteRemoved)
         XCTAssertTrue(fs.exists(at: finalURL(for: record)),
                       "reconciliation never deletes the local file")
+    }
+
+    func testTransportThrowBeforeSinkCleansUpAndAllowsRetry() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let stub = ResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                               expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs, stub: stub)
+        await engine.activate(scope: scope)
+
+        // No step is queued: the transport throws before any sink callback.
+        let record = try await engine.enqueue(item: episode())
+        let failed = await waitForRecord(record.id, status: .failed, store: store)
+        XCTAssertEqual(failed?.status, .failed)
+
+        // A retry can only pump if the failed task/sink bookkeeping was
+        // cleared; the fresh scripted transfer must complete normally.
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [payload(Int(testTotal), byte: 0x42)])
+        try await engine.retry(id: record.id)
+        let completed = await waitForRecord(record.id, status: .completed, store: store)
+        XCTAssertEqual(completed?.status, .completed)
+        XCTAssertEqual(fs.content(at: finalURL(for: record)), payload(Int(testTotal), byte: 0x42))
+    }
+
+    func testSinkThrowClassifiesFilesystemFailureAndAllowsRetry() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let stub = ResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                               expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs, stub: stub)
+        await engine.activate(scope: scope)
+
+        // The sink's append callback throws a raw POSIX error. The engine must
+        // normalize it as a local failure, invalidate the sink, and clear the
+        // active task/generation before a manual retry can pump.
+        fs.failAppends(with: NSError(domain: NSPOSIXErrorDomain, code: 13))
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [payload(16, byte: 0x41)])
+        let record = try await engine.enqueue(item: episode())
+        let failed = await waitForRecord(record.id, status: .failed, store: store)
+        XCTAssertEqual(failed?.failureKind, .permissionDenied)
+
+        fs.clearAppendFailure()
+        let body = payload(Int(testTotal), byte: 0x42)
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [body])
+        try await engine.retry(id: record.id)
+        let completed = await waitForRecord(record.id, status: .completed, store: store)
+        XCTAssertEqual(completed?.status, .completed)
+        XCTAssertEqual(fs.content(at: finalURL(for: try XCTUnwrap(completed))), body)
     }
 
     // MARK: - Artwork capture

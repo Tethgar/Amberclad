@@ -106,6 +106,12 @@ public actor SyncEngine {
     // MARK: - Runtime state (persisted state lives in `store`)
 
     private var activeScope: SyncScope?
+    /// Monotonic per-scope generation. Wipe/deactivate/activation advances it
+    /// before the first suspension so late transport completions cannot commit
+    /// rows, mirrors, sessions, or history into a wiped scope.
+    private var scopeEpochs: [SyncScope: Int] = [:]
+    /// Deactivation retains a narrowly scoped exception for its bounded flush.
+    private var deactivatingScopes: Set<SyncScope> = []
     private var parkedScopes: Set<SyncScope> = []
     private var sleepingScopes: Set<SyncScope> = []
     private var connectivity: [SyncScope: SyncConnectivity] = [:]
@@ -163,6 +169,24 @@ public actor SyncEngine {
 
     private static func isLive(_ status: OutboxRow.Status) -> Bool {
         status == .pending || status == .sending || status == .sentUnconfirmed
+    }
+
+    private func scopeEpoch(_ scope: SyncScope) -> Int { scopeEpochs[scope] ?? 0 }
+
+    private func advanceScopeEpoch(_ scope: SyncScope) {
+        scopeEpochs[scope] = scopeEpoch(scope) + 1
+    }
+
+    /// True only while the captured generation still owns this scope. The
+    /// deactivating exception is used solely by the bounded flush inside
+    /// `deactivateScope`; ordinary step/send/reconcile work never uses it.
+    private func isCurrent(_ scope: SyncScope, _ epoch: Int,
+                           allowDeactivatingFlush: Bool = false) -> Bool {
+        guard scopeEpoch(scope) == epoch else { return false }
+        if activeScope == scope && !deactivatingScopes.contains(scope) { return true }
+        return allowDeactivatingFlush
+            && deactivatingScopes.contains(scope)
+            && (activeScope == nil || activeScope == scope)
     }
 
     private static let infinityNow: TimeInterval = -1_000_000_000_000
@@ -346,7 +370,14 @@ public actor SyncEngine {
     /// one `SyncStore.commit`.
     private func commit(scope: SyncScope, batch: RowBatch, mirrors: inout [String: WatchStateRow],
                         now: TimeInterval, sessions records: [SyncSessionRecord] = [],
-                        deleteSessions: [UUID] = [], history: [HistoryEntry] = []) async {
+                        deleteSessions: [UUID] = [], history: [HistoryEntry] = [],
+                        epoch: Int, allowDeactivatingFlush: Bool = false) async {
+        // Every caller captures the operation's generation before its first
+        // suspension. A missing/stale generation must never become a new
+        // generation merely because the commit happens later.
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else {
+            return
+        }
         var mirrorUpserts: [WatchStateRow] = []
         for key in batch.affectedKeys.sorted() {
             guard var mirror = mirrors[key] else { continue }
@@ -376,10 +407,16 @@ public actor SyncEngine {
         }
     }
 
-    private func persistRuntimeSession(_ sid: UUID, now: TimeInterval) async {
+    private func persistRuntimeSession(_ sid: UUID, now: TimeInterval,
+                                       epoch: Int? = nil,
+                                       allowDeactivatingFlush: Bool = false) async {
         guard let rt = sessions[sid] else { return }
+        let epoch = epoch ?? scopeEpoch(rt.scope)
+        guard isCurrent(rt.scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         let rows = await loadRows(scope: rt.scope)
+        guard isCurrent(rt.scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         let record = sessionRecord(for: rt, rows: rows, now: now)
+        guard isCurrent(rt.scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         _ = try? await store.commit(SyncCommit(upsertSessions: [record]))
     }
 
@@ -406,6 +443,8 @@ public actor SyncEngine {
                              policy: WatchPolicy, markers: [PlaybackMarker] = [],
                              historyItem: HistoryItemSnapshot? = nil,
                              now: TimeInterval) async {
+        guard activeScope == scope else { return }
+        let epoch = scopeEpoch(scope)
         // M-C: a NEW playback session for the key is a rewatch intent — it
         // lifts a *past* explicit-unwatch suppression (including a stamp
         // recovered from history or set by a confirmed unscrobble), so
@@ -424,8 +463,14 @@ public actor SyncEngine {
         // so it is never a permanent kill switch). Stronger persisted
         // reconstruction is deferred.
         let existingRows = await loadRows(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let hasLiveUnscrobbleIntent = existingRows.contains {
             $0.ratingKey == ratingKey && $0.kind == .unscrobble && $0.explicit
+                && Self.isLive($0.status)
+        }
+        let hasLiveExplicitIntent = existingRows.contains {
+            $0.ratingKey == ratingKey && $0.explicit
+                && ($0.kind == .scrobble || $0.kind == .unscrobble)
                 && Self.isLive($0.status)
         }
         if !hasLiveUnscrobbleIntent {
@@ -439,13 +484,21 @@ public actor SyncEngine {
         let commands = tracker.handle(.started, now: now)
         var batch = RowBatch(rows: existingRows)
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let offline = connectivity[scope] == .offline
         let base = ServerWatchBase(viewCount: tracker.baselineViewCount,
                                    viewOffsetMs: mirrors[ratingKey]?.serverViewOffsetMs,
                                    lastViewedAt: nil)
         for command in commands {
-            batch.appendCommand(command, sessionID: command.sessionID, scope: scope,
-                                policy: Self.coalescePolicy, now: now, offline: offline, base: base)
+            let priorRows = batch.rows
+            if let appended = batch.appendCommand(command, sessionID: command.sessionID, scope: scope,
+                                                   policy: Self.coalescePolicy, now: now,
+                                                   offline: offline, base: base),
+               let prior = priorRows.first(where: {
+                   $0.rowID == appended.rowID && $0.commandID != appended.commandID
+               }) {
+                tracker.reconcilePendingCommand(from: prior.commandID, to: appended.commandID)
+            }
         }
 
         var mirror = mirrors[ratingKey] ?? WatchStateRow(scope: scope, ratingKey: ratingKey)
@@ -459,15 +512,19 @@ public actor SyncEngine {
         }
         mirror.durationMs = max(mirror.durationMs, durationMs)
         let playhead = tracker.playheadMs
-        if playhead > 0 || mirror.positionMs == 0 { mirror.positionMs = playhead }
         if let viewCountAtStart {
             mirror.serverPlayCount = viewCountAtStart
             mirror.serverWatched = viewCountAtStart > 0
-            mirror.watched = viewCountAtStart > 0
-            mirror.playCount = viewCountAtStart
         }
-        mirror.localUpdatedAt = Int(now)
-        mirror.source = .playback
+        if !hasLiveExplicitIntent {
+            if playhead > 0 || mirror.positionMs == 0 { mirror.positionMs = playhead }
+            if let viewCountAtStart {
+                mirror.watched = viewCountAtStart > 0
+                mirror.playCount = viewCountAtStart
+            }
+            mirror.localUpdatedAt = Int(now)
+            mirror.source = .playback
+        }
         mirrors[ratingKey] = mirror
         batch.affectedKeys.insert(ratingKey)
 
@@ -484,17 +541,21 @@ public actor SyncEngine {
                                        positionMs: playhead, at: now)
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
                      sessions: [sessionRecord(for: runtime, rows: batch.rows, now: now, state: .active)],
-                     history: [started])
+                     history: [started], epoch: epoch)
     }
 
     public func handle(_ event: PlaybackSyncEvent, sessionID: UUID, now: TimeInterval) async {
         guard let runtime = sessions[sessionID], runtime.state == .active else { return }
-        await applyEvent(event, sessionID: sessionID, now: now)
+        let epoch = scopeEpoch(runtime.scope)
+        await applyEvent(event, sessionID: sessionID, now: now, epoch: epoch)
     }
 
-    private func applyEvent(_ event: PlaybackSyncEvent, sessionID: UUID, now: TimeInterval) async {
+    private func applyEvent(_ event: PlaybackSyncEvent, sessionID: UUID, now: TimeInterval,
+                            epoch: Int? = nil) async {
         guard let runtime = sessions[sessionID], runtime.state == .active else { return }
         let scope = runtime.scope
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch) else { return }
         var rt = runtime
         var commands = rt.tracker.handle(event, now: now)
         // An explicit "mark unwatched" for the key suppresses automatic
@@ -539,17 +600,31 @@ public actor SyncEngine {
 
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let offline = connectivity[scope] == .offline
         if !commands.isEmpty {
             let base = ServerWatchBase(viewCount: rt.tracker.baselineViewCount,
                                        viewOffsetMs: mirrors[rt.ratingKey]?.serverViewOffsetMs,
                                        lastViewedAt: nil)
             for command in commands {
-                batch.appendCommand(command, sessionID: command.sessionID, scope: scope,
-                                    policy: Self.coalescePolicy, now: now, offline: offline, base: base)
+                let priorRows = batch.rows
+                if let appended = batch.appendCommand(command, sessionID: command.sessionID, scope: scope,
+                                                       policy: Self.coalescePolicy, now: now,
+                                                       offline: offline, base: base),
+                   let prior = priorRows.first(where: {
+                       $0.rowID == appended.rowID && $0.commandID != appended.commandID
+                   }) {
+                    rt.tracker.reconcilePendingCommand(from: prior.commandID,
+                                                       to: appended.commandID)
+                }
             }
         }
-        if mirrorNow {
+        let hasPendingExplicit = batch.rows.contains {
+            $0.ratingKey == rt.ratingKey && $0.explicit
+                && ($0.kind == .scrobble || $0.kind == .unscrobble)
+                && Self.isLive($0.status)
+        }
+        if mirrorNow && !hasPendingExplicit {
             var mirror = mirrors[rt.ratingKey] ?? WatchStateRow(scope: scope, ratingKey: rt.ratingKey)
             let playhead = rt.tracker.playheadMs
             // Never persist a zero position over a known one.
@@ -563,16 +638,20 @@ public actor SyncEngine {
         }
         sessions[sessionID] = rt
         let record = sessionRecord(for: rt, rows: batch.rows, now: now, state: .active)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: [record])
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: [record],
+                     epoch: epoch)
     }
 
     public func endSession(sessionID: UUID, timeMs: Int, now: TimeInterval) async {
         guard let runtime = sessions[sessionID], runtime.state == .active else { return }
         let scope = runtime.scope
+        let epoch = scopeEpoch(scope)
+        guard isCurrent(scope, epoch) else { return }
         var rt = runtime
         let commands = rt.tracker.handle(.stopped(timeMs: timeMs), now: now)
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let offline = connectivity[scope] == .offline
         let base = ServerWatchBase(viewCount: rt.tracker.baselineViewCount,
                                    viewOffsetMs: mirrors[rt.ratingKey]?.serverViewOffsetMs,
@@ -588,9 +667,16 @@ public actor SyncEngine {
 
         var mirror = mirrors[rt.ratingKey] ?? WatchStateRow(scope: scope, ratingKey: rt.ratingKey)
         let playhead = rt.tracker.playheadMs
-        if playhead > 0 || mirror.positionMs == 0 { mirror.positionMs = playhead }
+        let hasPendingExplicit = batch.rows.contains {
+            $0.ratingKey == rt.ratingKey && $0.explicit
+                && ($0.kind == .scrobble || $0.kind == .unscrobble)
+                && Self.isLive($0.status)
+        }
+        if !hasPendingExplicit {
+            if playhead > 0 || mirror.positionMs == 0 { mirror.positionMs = playhead }
+            mirror.localUpdatedAt = Int(now)
+        }
         mirror.durationMs = max(mirror.durationMs, rt.tracker.durationMs)
-        mirror.localUpdatedAt = Int(now)
         mirrors[rt.ratingKey] = mirror
         batch.affectedKeys.insert(rt.ratingKey)
 
@@ -606,7 +692,7 @@ public actor SyncEngine {
         let recordState: SyncSessionState = live ? .active : .ended
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
                      sessions: [sessionRecord(for: rt, rows: batch.rows, now: now, state: recordState)],
-                     history: [stopped])
+                     history: [stopped], epoch: epoch)
     }
 
     /// Legacy engine-level progress mirror write (throttled ~5 s). The tracker
@@ -614,13 +700,16 @@ public actor SyncEngine {
     public func recordProgress(scope: SyncScope, ratingKey: String, positionMs: Int,
                                durationMs: Int, now: TimeInterval) async {
         guard activeScope == scope else { return }
+        let epoch = scopeEpoch(scope)
         let key = WatchStateKey(scope: scope, ratingKey: ratingKey)
         if let rt = sessions.values.first(where: { $0.scope == scope && $0.ratingKey == ratingKey && $0.state == .active }),
            let last = rt.lastMirrorWriteAt, now - last < timing.mirrorWriteInterval {
             return
         }
         var batch = RowBatch(rows: await loadRows(scope: scope))
+        guard isCurrent(scope, epoch) else { return }
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         var mirror = mirrors[ratingKey] ?? WatchStateRow(scope: scope, ratingKey: ratingKey)
         if positionMs > 0 || mirror.positionMs == 0 {
             mirror.positionMs = max(0, positionMs)
@@ -636,14 +725,17 @@ public actor SyncEngine {
             sessions[sid] = rt
         }
         _ = key
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, epoch: epoch)
     }
 
     // MARK: - Explicit intents
 
     public func enqueueExplicit(_ intents: [WatchIntent], scope: SyncScope, now: TimeInterval) async {
+        guard activeScope == scope else { return }
+        let epoch = scopeEpoch(scope)
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let offline = connectivity[scope] == .offline
         for intent in intents {
             let key = intent.ratingKey
@@ -693,13 +785,15 @@ public actor SyncEngine {
                 lastExplicitUnscrobbleAt[intentKey] = TimeInterval(Int(now))
             }
         }
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, epoch: epoch)
     }
 
     public func retry(rowID: String, now: TimeInterval) async {
         guard let scope = activeScope else { return }
+        let epoch = scopeEpoch(scope)
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         guard let row = batch.rows.first(where: { $0.rowID == rowID }),
               row.status == .failed || row.status == .conflict else { return }
         var updated = row
@@ -714,24 +808,31 @@ public actor SyncEngine {
         // (reconcile-only): it reconciles first, then may be sent.
         orphanRowIDs.remove(rowID)
         batch.put(updated)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, epoch: epoch)
     }
 
     public func discard(rowID: String, now: TimeInterval) async {
         guard let scope = activeScope else { return }
+        let epoch = scopeEpoch(scope)
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         guard let row = batch.rows.first(where: { $0.rowID == rowID }),
               row.status == .failed || row.status == .conflict else { return }
         batch.remove(row)
         rowsNeedingReconcile.remove(rowID)
         orphanRowIDs.remove(rowID)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, epoch: epoch)
     }
 
     // MARK: - Scope lifecycle
 
     public func activateScope(_ scope: SyncScope, now: TimeInterval) async {
+        // Activation starts a new generation, invalidating any old-scope work
+        // still suspended in a transport when switching back.
+        advanceScopeEpoch(scope)
+        let epoch = scopeEpoch(scope)
+        deactivatingScopes.remove(scope)
         activeScope = scope
         parkedScopes.remove(scope)
         if connectivity[scope] == nil || connectivity[scope] == .needsAuth {
@@ -755,6 +856,7 @@ public actor SyncEngine {
 
         // Sessions frozen by an earlier deactivation become flushable again.
         let frozen = await loadStoredSessions(scope: scope).filter { $0.state == .frozen }
+        guard isCurrent(scope, epoch) else { return }
         if !frozen.isEmpty {
             let updated = frozen.map { record -> SyncSessionRecord in
                 var copy = record
@@ -771,9 +873,16 @@ public actor SyncEngine {
     /// then blocks the scope so no old-scope row is ever sent from `step`.
     public func deactivateScope(flushTimeout: TimeInterval, now: TimeInterval) async -> FlushOutcome {
         guard let scope = activeScope else { return .idle }
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        advanceScopeEpoch(scope)
+        deactivatingScopes.insert(scope)
+        let epoch = scopeEpoch(scope)
+        defer { deactivatingScopes.remove(scope) }
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch,
+                                 allowDeactivatingFlush: true)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: true) else { return .idle }
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: true) else { return .idle }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         let offline = connectivity[scope] == .offline
@@ -803,8 +912,10 @@ public actor SyncEngine {
         let hadLiveWork = batch.rows.contains { Self.isLive($0.status) }
         if !records.isEmpty || !batch.upserted.isEmpty || !batch.deleted.isEmpty {
             await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                         sessions: records, history: history)
+                         sessions: records, history: history,
+                         epoch: epoch, allowDeactivatingFlush: true)
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: true) else { return .idle }
         // Block the old scope before/after the bounded flush attempt.
         activeScope = nil
         remoteMode[scope] = .polling
@@ -815,13 +926,16 @@ public actor SyncEngine {
             monitors[scope] = monitor
         }
         let rowsAfterFreeze = await loadRows(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: true) else { return .idle }
         let liveAfterFreeze = rowsAfterFreeze.filter { Self.isLive($0.status) }
         guard !liveAfterFreeze.isEmpty else { return hadLiveWork ? .flushed : .idle }
         if let transport = transportProvider(scope), !parkedScopes.contains(scope) {
             await executeDueWork(scope: scope, now: now, transport: transport,
-                                 maxIterations: 32, callTimeout: flushTimeout)
+                                 maxIterations: 32, callTimeout: flushTimeout,
+                                 epoch: epoch, allowDeactivatingFlush: true)
         }
         let remaining = (await loadRows(scope: scope)).filter { Self.isLive($0.status) }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: true) else { return .idle }
         if remaining.isEmpty { return .flushed }
         return .timedOut(remaining: remaining.count)
     }
@@ -842,16 +956,24 @@ public actor SyncEngine {
     /// `scrobbleDeliveryFailed`, an ambiguous `mayComplete` through the
     /// refetch-only ack path, passive rows through reconcile-before-resend.
     public func recover(scope: SyncScope, now: TimeInterval) async {
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        guard activeScope == scope else { return }
+        let epoch = scopeEpoch(scope)
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         let storedSessions = await loadStoredSessions(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         let storedRows = await loadRows(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         var batch = RowBatch(rows: storedRows)
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         var records: [SyncSessionRecord] = []
         let history: [HistoryEntry] = []
 
         var completedHistorySessions: Set<UUID> = []
-        if let entries = try? await store.history(scope: scope, includeDeleted: true, limit: nil) {
+        let historyEntries = try? await store.history(scope: scope, includeDeleted: true, limit: nil)
+        guard isCurrent(scope, epoch) else { return }
+        if let entries = historyEntries {
             completedHistorySessions = Set(entries.filter { $0.event == .completed }
                 .compactMap(\.sessionID))
             // Reconstruct "the latest explicit intent was mark-unwatched" so the
@@ -1050,7 +1172,7 @@ public actor SyncEngine {
         }
 
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
+                     sessions: records, history: history, epoch: epoch)
     }
 
     // MARK: - Termination / sleep / wake
@@ -1060,9 +1182,13 @@ public actor SyncEngine {
     /// durable work to flush before quitting.
     public func prepareForTermination(now: TimeInterval) async -> Bool {
         guard let scope = activeScope else { return false }
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        let epoch = scopeEpoch(scope)
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return false }
         var batch = RowBatch(rows: await loadRows(scope: scope))
+        guard isCurrent(scope, epoch) else { return false }
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return false }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         let offline = connectivity[scope] == .offline
@@ -1093,8 +1219,9 @@ public actor SyncEngine {
         }
         if !records.isEmpty || !batch.upserted.isEmpty || !batch.deleted.isEmpty {
             await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                         sessions: records, history: history)
+                         sessions: records, history: history, epoch: epoch)
         }
+        guard isCurrent(scope, epoch) else { return false }
         let live = batch.rows.filter { Self.isLive($0.status) }
         return !live.isEmpty
     }
@@ -1102,14 +1229,19 @@ public actor SyncEngine {
     /// Bounded flush before quitting. Returns true when everything was flushed.
     public func flushForTermination(timeout: TimeInterval, now: TimeInterval) async -> Bool {
         guard let scope = activeScope else { return true }
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        let epoch = scopeEpoch(scope)
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return false }
         let liveBefore = (await loadRows(scope: scope)).filter { Self.isLive($0.status) }
+        guard isCurrent(scope, epoch) else { return false }
         guard !liveBefore.isEmpty else { return true }
         if let transport = transportProvider(scope), !parkedScopes.contains(scope) {
             await executeDueWork(scope: scope, now: now, transport: transport,
-                                 maxIterations: 32, callTimeout: timeout)
+                                 maxIterations: 32, callTimeout: timeout, epoch: epoch)
         }
+        guard isCurrent(scope, epoch) else { return false }
         let remaining = (await loadRows(scope: scope)).filter { Self.isLive($0.status) }
+        guard isCurrent(scope, epoch) else { return false }
         return remaining.isEmpty
     }
 
@@ -1117,9 +1249,12 @@ public actor SyncEngine {
     /// ticking (no phantom progress while asleep). No network is attempted.
     public func sleep(now: TimeInterval) async {
         guard let scope = activeScope else { return }
+        let epoch = scopeEpoch(scope)
         sleepingScopes.insert(scope)
         var batch = RowBatch(rows: await loadRows(scope: scope))
+        guard isCurrent(scope, epoch) else { return }
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch) else { return }
         var records: [SyncSessionRecord] = []
         let offline = connectivity[scope] == .offline
         for var rt in sessions.values.filter({ $0.scope == scope && $0.state == .active }) {
@@ -1141,7 +1276,8 @@ public actor SyncEngine {
             records.append(sessionRecord(for: rt, rows: batch.rows, now: now, state: .active))
         }
         if !records.isEmpty || !batch.upserted.isEmpty || !batch.deleted.isEmpty {
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                         sessions: records, epoch: epoch)
         }
     }
 
@@ -1157,7 +1293,9 @@ public actor SyncEngine {
     public func reconcile(reason: ReconcileReason, now: TimeInterval) async {
         guard let scope = activeScope, let transport = transportProvider(scope),
               !parkedScopes.contains(scope) else { return }
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        let epoch = scopeEpoch(scope)
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         switch reason {
         case .launch, .wake, .activation, .reconnect, .manualRefresh:
             monitors[scope]?.requestImmediatePoll()
@@ -1167,7 +1305,9 @@ public actor SyncEngine {
         if reason == .timer {
             guard monitors[scope]?.pollDue(now: now) ?? false else { return }
         }
-        await reconcileScope(scope: scope, keys: nil, transport: transport, now: now)
+        await reconcileScope(scope: scope, keys: nil, transport: transport, now: now,
+                             epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         monitors[scope]?.notePoll(now: now)
     }
 
@@ -1200,20 +1340,27 @@ public actor SyncEngine {
         return keys
     }
 
-    private func processDueHints(scope: SyncScope, now: TimeInterval) async {
-        guard var monitor = monitors[scope], let keys = monitor.dueHintKeys(now: now),
-              !keys.isEmpty else { return }
+    private func processDueHints(scope: SyncScope, now: TimeInterval, epoch: Int? = nil) async {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch), var monitor = monitors[scope],
+              let keys = monitor.dueHintKeys(now: now), !keys.isEmpty else { return }
         _ = monitor.consumeHintKeys()
         monitors[scope] = monitor
         guard let transport = transportProvider(scope), !parkedScopes.contains(scope) else { return }
-        await reconcileScope(scope: scope, keys: keys, transport: transport, now: now)
+        await reconcileScope(scope: scope, keys: keys, transport: transport, now: now,
+                             epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         noteHubInvalidation(keys)
     }
 
     private func reconcileScope(scope: SyncScope, keys: [String]?, transport: any SyncTransport,
-                                now: TimeInterval, callTimeout: TimeInterval? = nil) async {
+                                now: TimeInterval, callTimeout: TimeInterval? = nil,
+                                epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         var keysToCheck: [String]
@@ -1237,11 +1384,13 @@ public actor SyncEngine {
                     try await transport.fetchWatchState(ratingKey: key)
                 }
             } catch {
+                guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
                 let failure = SyncFailureClassifier.classify(error)
                 applyFailureSideEffects(failure, scope: scope, message: failureText(error))
                 if failure == .auth { break }
                 continue
             }
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
             checked += 1
             applyServerState(state, ratingKey: key, scope: scope, mirrors: &mirrors,
                              rows: batch.rows, now: now)
@@ -1298,9 +1447,13 @@ public actor SyncEngine {
         }
         if checked > 0 { lastRemoteCheckAt[scope] = Int(now) }
         if !parkedScopes.contains(scope) { connectivity[scope] = .online }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
-        await closeEndedSessionsIfDrained(scope: scope, now: now)
+                     sessions: records, history: history, epoch: epoch,
+                     allowDeactivatingFlush: allowDeactivatingFlush)
+        await closeEndedSessionsIfDrained(scope: scope, now: now, epoch: epoch,
+                                          allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         if !invalidated.isEmpty { noteHubInvalidation(invalidated) }
     }
 
@@ -1506,35 +1659,48 @@ public actor SyncEngine {
     /// One deterministic pump tick: heartbeat active sessions, process due
     /// hints, poll when due, then send/settle/reconcile due rows (bounded).
     public func step(now: TimeInterval) async {
-        guard let scope = activeScope else { return }
-        await rebaseClockIfNeeded(scope: scope, now: now)
+        guard let scope = activeScope, !deactivatingScopes.contains(scope) else { return }
+        let epoch = scopeEpoch(scope)
+        await rebaseClockIfNeeded(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         if !sleepingScopes.contains(scope) {
             let active = sessions.values.filter { $0.scope == scope && $0.state == .active }
                 .sorted { $0.sessionID.uuidString < $1.sessionID.uuidString }
             for rt in active {
-                await applyEvent(.tick(timeMs: rt.tracker.playheadMs), sessionID: rt.sessionID, now: now)
+                await applyEvent(.tick(timeMs: rt.tracker.playheadMs), sessionID: rt.sessionID, now: now,
+                                 epoch: epoch)
+                guard isCurrent(scope, epoch) else { return }
             }
         }
-        await processDueHints(scope: scope, now: now)
+        await processDueHints(scope: scope, now: now, epoch: epoch)
+        guard isCurrent(scope, epoch) else { return }
         if !parkedScopes.contains(scope), monitors[scope]?.pollDue(now: now) == true,
            let transport = transportProvider(scope) {
-            await reconcileScope(scope: scope, keys: nil, transport: transport, now: now)
+            await reconcileScope(scope: scope, keys: nil, transport: transport, now: now,
+                                 epoch: epoch)
+            guard isCurrent(scope, epoch) else { return }
             monitors[scope]?.notePoll(now: now)
         }
         guard let transport = transportProvider(scope), !parkedScopes.contains(scope) else {
-            await closeEndedSessionsIfDrained(scope: scope, now: now)
+            await closeEndedSessionsIfDrained(scope: scope, now: now, epoch: epoch)
             return
         }
-        await executeDueWork(scope: scope, now: now, transport: transport, maxIterations: 64)
+        await executeDueWork(scope: scope, now: now, transport: transport, maxIterations: 64,
+                             epoch: epoch)
     }
 
     /// Shifts pending schedule timestamps when the wall clock jumps backward so
     /// backoff/settle never stalls; ordering itself is `seq`-based.
-    private func rebaseClockIfNeeded(scope: SyncScope, now: TimeInterval) async {
+    private func rebaseClockIfNeeded(scope: SyncScope, now: TimeInterval,
+                                     epoch: Int? = nil,
+                                     allowDeactivatingFlush: Bool = false) async {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         if let last = lastObservedNow[scope], now < last {
             let shift = Int(ceil(last - now))
             if shift > 0 {
                 let rows = await loadRows(scope: scope)
+                guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
                 var changed: [OutboxRow] = []
                 for var row in rows {
                     var didChange = false
@@ -1552,6 +1718,7 @@ public actor SyncEngine {
                     }
                 }
                 if !changed.isEmpty {
+                    guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
                     _ = try? await store.commit(SyncCommit(upsertRows: changed))
                 }
             }
@@ -1562,16 +1729,25 @@ public actor SyncEngine {
     }
 
     private func executeDueWork(scope: SyncScope, now: TimeInterval, transport: any SyncTransport,
-                                maxIterations: Int, callTimeout: TimeInterval? = nil) async {
+                                maxIterations: Int, callTimeout: TimeInterval? = nil,
+                                epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async {
+        let epoch = epoch ?? scopeEpoch(scope)
         for _ in 0..<maxIterations {
-            if parkedScopes.contains(scope) { break }
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+                  !parkedScopes.contains(scope) else { break }
             let rows = await loadRows(scope: scope)
-            guard let candidate = nextDueRow(in: rows, now: now) else { break }
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+                  let candidate = nextDueRow(in: rows, now: now) else { break }
             let progressed = await process(row: candidate, scope: scope, now: now,
-                                           transport: transport, callTimeout: callTimeout)
-            if !progressed { break }
+                                           transport: transport, callTimeout: callTimeout,
+                                           epoch: epoch,
+                                           allowDeactivatingFlush: allowDeactivatingFlush)
+            if !progressed || !isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) {
+                break
+            }
         }
-        await closeEndedSessionsIfDrained(scope: scope, now: now)
+        await closeEndedSessionsIfDrained(scope: scope, now: now, epoch: epoch,
+                                          allowDeactivatingFlush: allowDeactivatingFlush)
     }
 
     /// Selection rules: due reads (`refetch`) first; otherwise the lowest-`seq`
@@ -1609,41 +1785,56 @@ public actor SyncEngine {
     }
 
     private func process(row initial: OutboxRow, scope: SyncScope, now: TimeInterval,
-                         transport: any SyncTransport, callTimeout: TimeInterval?) async -> Bool {
+                         transport: any SyncTransport, callTimeout: TimeInterval?,
+                         epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         if initial.kind != .refetch, initial.status == .pending,
            rowsNeedingReconcile.contains(initial.rowID) {
             rowsNeedingReconcile.remove(initial.rowID)
             let proceed = await reconcileBeforeSend(row: initial, scope: scope, now: now,
-                                                    transport: transport, callTimeout: callTimeout)
+                                                    transport: transport, callTimeout: callTimeout,
+                                                    epoch: epoch,
+                                                    allowDeactivatingFlush: allowDeactivatingFlush)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             if !proceed { return true }
         }
         switch initial.kind {
         case .timeline:
             if initial.status == .sentUnconfirmed {
                 return await settleRow(initial, scope: scope, now: now, transport: transport,
-                                       callTimeout: callTimeout)
+                                       callTimeout: callTimeout, epoch: epoch,
+                                       allowDeactivatingFlush: allowDeactivatingFlush)
             }
             return await sendTimeline(initial, scope: scope, now: now, transport: transport,
-                                      callTimeout: callTimeout)
+                                      callTimeout: callTimeout, epoch: epoch,
+                                      allowDeactivatingFlush: allowDeactivatingFlush)
         case .scrobble, .unscrobble:
             if initial.status == .sentUnconfirmed {
                 return await settleRow(initial, scope: scope, now: now, transport: transport,
-                                       callTimeout: callTimeout)
+                                       callTimeout: callTimeout, epoch: epoch,
+                                       allowDeactivatingFlush: allowDeactivatingFlush)
             }
             return await sendExplicit(initial, scope: scope, now: now, transport: transport,
-                                      callTimeout: callTimeout)
+                                      callTimeout: callTimeout, epoch: epoch,
+                                      allowDeactivatingFlush: allowDeactivatingFlush)
         case .refetch:
             return await executeRefetch(initial, scope: scope, now: now, transport: transport,
-                                        callTimeout: callTimeout)
+                                        callTimeout: callTimeout, epoch: epoch,
+                                        allowDeactivatingFlush: allowDeactivatingFlush)
         }
     }
 
     // MARK: - Row execution
 
     private func sendTimeline(_ row: OutboxRow, scope: SyncScope, now: TimeInterval,
-                              transport: any SyncTransport, callTimeout: TimeInterval?) async -> Bool {
+                              transport: any SyncTransport, callTimeout: TimeInterval?,
+                              epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         guard case .timeline(let originalReport) = row.payload else {
-            await dropRow(row, scope: scope, now: now)
+            await dropRow(row, scope: scope, now: now, epoch: epoch,
+                              allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
         // Completion-shaped reports are governed by the tracker's pending map
@@ -1660,7 +1851,8 @@ public actor SyncEngine {
         // is superseded: never send a second completion-shaped report.
         if completionShaped, let sid = row.sessionID, let rt = sessions[sid],
            rt.tracker.isCompletionHandled {
-            await dropRow(row, scope: scope, now: now)
+            await dropRow(row, scope: scope, now: now, epoch: epoch,
+                              allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
 
@@ -1677,6 +1869,7 @@ public actor SyncEngine {
            TimeInterval(row.eventEpoch) >= unscrobbleAt {
             var batch = RowBatch(rows: await loadRows(scope: scope))
             var mirrors = await loadMirrors(scope: scope)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             var records: [SyncSessionRecord] = []
             if let sid = row.sessionID, var rt = sessions[sid] {
                 var tracker = rt.tracker
@@ -1689,18 +1882,23 @@ public actor SyncEngine {
             if let current = batch.rows.first(where: { $0.rowID == row.rowID }) {
                 batch.remove(current)
             }
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records,
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
 
         // 1) Persist `sending` BEFORE the network call.
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              batch.rows.contains(where: { $0.rowID == row.rowID && $0.status == .pending }) else { return false }
         var sending = row
         sending.status = .sending
         sending.updatedAt = Int(now)
         batch.put(sending)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                     epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         // Offline-queued reports carry offline=1 and the ORIGINAL updated epoch.
         var report = originalReport
@@ -1710,18 +1908,28 @@ public actor SyncEngine {
             let ack = try await runWithTimeout(callTimeout) { [transport, report, sessionID] in
                 try await transport.sendTimeline(report, sessionID: sessionID)
             }
-            return await handleTimelineAck(row, ack: ack, report: report, scope: scope, now: now)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+            return await handleTimelineAck(row, ack: ack, report: report, scope: scope, now: now,
+                                           epoch: epoch,
+                                           allowDeactivatingFlush: allowDeactivatingFlush)
         } catch {
-            return await handleRowFailure(row, error: error, scope: scope, now: now)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+            return await handleRowFailure(row, error: error, scope: scope, now: now,
+                                          epoch: epoch,
+                                          allowDeactivatingFlush: allowDeactivatingFlush)
         }
     }
 
     private func handleTimelineAck(_ row: OutboxRow, ack: TimelineAck, report: TimelineReport,
-                                   scope: SyncScope, now: TimeInterval) async -> Bool {
+                                   scope: SyncScope, now: TimeInterval,
+                                   epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         let nowInt = Int(now)
         let rows = await loadRows(scope: scope)
         var batch = RowBatch(rows: rows)
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
 
@@ -1797,6 +2005,7 @@ public actor SyncEngine {
         // A `complete` ack means the server's watched rule applied: tell other
         // active sessions for the key so a racing session never re-completes.
         if case .complete(let viewCount) = ack, let count = viewCount, count > 0 {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             await noteExternalCountForOtherSessions(scope: scope, ratingKey: row.ratingKey,
                                                     excluding: row.sessionID, viewCount: count,
                                                     now: now, batch: &batch, history: &history,
@@ -1810,8 +2019,11 @@ public actor SyncEngine {
             }
         }
 
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
+                     sessions: records, history: history, epoch: epoch,
+                     allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         lastConfirmedAt[scope] = nowInt
         lastError[scope] = nil
         connectivity[scope] = .online
@@ -1819,16 +2031,23 @@ public actor SyncEngine {
     }
 
     private func sendExplicit(_ row: OutboxRow, scope: SyncScope, now: TimeInterval,
-                              transport: any SyncTransport, callTimeout: TimeInterval?) async -> Bool {
+                              transport: any SyncTransport, callTimeout: TimeInterval?,
+                              epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         let watched = row.kind == .scrobble
         // 1) Persist `sending` before the network call.
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              batch.rows.contains(where: { $0.rowID == row.rowID && $0.status == .pending }) else { return false }
         var sending = row
         sending.status = .sending
         sending.updatedAt = Int(now)
         batch.put(sending)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                     epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         do {
             try await runWithTimeout(callTimeout) { [transport, ratingKey = row.ratingKey, watched] in
@@ -1836,15 +2055,20 @@ public actor SyncEngine {
             }
             batch = RowBatch(rows: await loadRows(scope: scope))
             mirrors = await loadMirrors(scope: scope)
-            var unconfirmed = row
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+                  let current = batch.rows.first(where: { $0.rowID == row.rowID }),
+                  current.status == .sending else { return false }
+            // Use the fresh row, never the pre-await snapshot: reconcile may
+            // have changed its status or removed it while the send was suspended.
+            var unconfirmed = current
             unconfirmed.status = .sentUnconfirmed
             unconfirmed.sentAt = Int(now)
-            let settle = row.explicit ? timing.explicitSettleDelay : timing.settleDelay
+            let settle = current.explicit ? timing.explicitSettleDelay : timing.settleDelay
             unconfirmed.settleAfter = Int(ceil(now + settle))
             unconfirmed.updatedAt = Int(now)
             unconfirmed.lastError = nil
             batch.put(unconfirmed)
-            if var mirror = mirrors[row.ratingKey], !row.explicit {
+            if var mirror = mirrors[row.ratingKey], !current.explicit {
                 // Automatic completion scrobble: reflect it optimistically.
                 mirror.watched = true
                 mirror.playCount = max((mirror.serverPlayCount ?? 0) + 1, mirror.playCount)
@@ -1852,25 +2076,35 @@ public actor SyncEngine {
                 mirror.positionMs = 0
                 mirrors[row.ratingKey] = mirror
             }
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             lastError[scope] = nil
             connectivity[scope] = .online
             return true
         } catch {
-            return await handleRowFailure(row, error: error, scope: scope, now: now)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+            return await handleRowFailure(row, error: error, scope: scope, now: now,
+                                          epoch: epoch,
+                                          allowDeactivatingFlush: allowDeactivatingFlush)
         }
     }
 
     /// Confirms a `sent_unconfirmed` row by reading server state after the
     /// settle window, then confirms/resends/conflicts it.
-    private func settleRow(_ row: OutboxRow, scope: SyncScope, now: TimeInterval,
-                           transport: any SyncTransport, callTimeout: TimeInterval?) async -> Bool {
+    private func settleRow(_ initialRow: OutboxRow, scope: SyncScope, now: TimeInterval,
+                           transport: any SyncTransport, callTimeout: TimeInterval?,
+                           epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+        var row = initialRow
         let state: PlexWatchState
         do {
             state = try await runWithTimeout(callTimeout) { [transport, key = row.ratingKey] in
                 try await transport.fetchWatchState(ratingKey: key)
             }
         } catch {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             // Confirmation read failed: keep the row unconfirmed, retry the settle.
             if let sid = row.sessionID, var rt = sessions[sid] {
                 rt.tracker.refetchFailed()
@@ -1880,6 +2114,10 @@ public actor SyncEngine {
             applyFailureSideEffects(failure, scope: scope, message: failureText(error))
             var batch = RowBatch(rows: await loadRows(scope: scope))
             var mirrors = await loadMirrors(scope: scope)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+                  let current = batch.rows.first(where: { $0.rowID == row.rowID }),
+                  current.status == .sentUnconfirmed else { return false }
+            row = current
             var updated = row
             let attempt = max(1, row.attempts)
             updated.settleAfter = Int(ceil(now + retryPolicy.delay(attempt: attempt, random: random())))
@@ -1890,12 +2128,18 @@ public actor SyncEngine {
             if let sid = row.sessionID, let rt = sessions[sid] {
                 records.append(sessionRecord(for: rt, rows: batch.rows, now: now))
             }
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records,
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              let current = batch.rows.first(where: { $0.rowID == row.rowID }),
+              current.status == .sentUnconfirmed else { return false }
+        row = current
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         batch.affectedKeys.insert(row.ratingKey)
@@ -1941,11 +2185,13 @@ public actor SyncEngine {
             records.append(sessionRecord(for: rt, rows: batch.rows, now: now))
         }
         if let count = state.viewCount, count > 0 {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             await noteExternalCountForOtherSessions(scope: scope, ratingKey: row.ratingKey,
                                                     excluding: row.sessionID, viewCount: count,
                                                     now: now, batch: &batch, history: &history,
                                                     records: &records)
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         let context = reconcileContext(scope: scope, key: row.ratingKey, rows: batch.rows, row: row)
         let decision = OutboxReconciler.decide(row: row, server: state, context: context, now: now)
@@ -1990,8 +2236,11 @@ public actor SyncEngine {
         }
         reconcileMirrorLocal(server: state, key: row.ratingKey, mirrors: &mirrors,
                              rows: batch.rows, now: now)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
+                     sessions: records, history: history, epoch: epoch,
+                     allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         lastRemoteCheckAt[scope] = Int(now)
         if !parkedScopes.contains(scope) { connectivity[scope] = .online }
         return true
@@ -2001,19 +2250,28 @@ public actor SyncEngine {
     /// Returns true when the row should proceed to be sent.
     private func reconcileBeforeSend(row: OutboxRow, scope: SyncScope, now: TimeInterval,
                                      transport: any SyncTransport,
-                                     callTimeout: TimeInterval?) async -> Bool {
+                                     callTimeout: TimeInterval?,
+                                     epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         let state: PlexWatchState
         do {
             state = try await runWithTimeout(callTimeout) { [transport, key = row.ratingKey] in
                 try await transport.fetchWatchState(ratingKey: key)
             }
         } catch {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             rowsNeedingReconcile.insert(row.rowID)
-            _ = await handleRowFailure(row, error: error, scope: scope, now: now)
+            _ = await handleRowFailure(row, error: error, scope: scope, now: now,
+                                      epoch: epoch,
+                                      allowDeactivatingFlush: allowDeactivatingFlush)
             return false
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              batch.rows.contains(where: { $0.rowID == row.rowID && $0.status == .pending }) else { return false }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         batch.affectedKeys.insert(row.ratingKey)
@@ -2042,8 +2300,11 @@ public actor SyncEngine {
                                           onlyRowID: row.rowID)
         reconcileMirrorLocal(server: state, key: row.ratingKey, mirrors: &mirrors,
                              rows: batch.rows, now: now)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
+                     sessions: records, history: history, epoch: epoch,
+                     allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         lastRemoteCheckAt[scope] = Int(now)
         if !parkedScopes.contains(scope) { connectivity[scope] = .online }
         guard changed else { return true }
@@ -2053,15 +2314,22 @@ public actor SyncEngine {
     }
 
     private func executeRefetch(_ row: OutboxRow, scope: SyncScope, now: TimeInterval,
-                                transport: any SyncTransport, callTimeout: TimeInterval?) async -> Bool {
+                                transport: any SyncTransport, callTimeout: TimeInterval?,
+                                epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         // 1) Persist `sending` before the read (a crash re-issues a read-only refetch).
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              batch.rows.contains(where: { $0.rowID == row.rowID && $0.status == .pending }) else { return false }
         var sending = row
         sending.status = .sending
         sending.updatedAt = Int(now)
         batch.put(sending)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                     epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         let state: PlexWatchState
         do {
@@ -2069,11 +2337,17 @@ public actor SyncEngine {
                 try await transport.fetchWatchState(ratingKey: key)
             }
         } catch {
-            return await handleRefetchFailure(row, error: error, scope: scope, now: now)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+            return await handleRefetchFailure(row, error: error, scope: scope, now: now,
+                                              epoch: epoch,
+                                              allowDeactivatingFlush: allowDeactivatingFlush)
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         batch = RowBatch(rows: await loadRows(scope: scope))
         mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              batch.rows.contains(where: { $0.rowID == row.rowID && $0.status == .sending }) else { return false }
         var history: [HistoryEntry] = []
         var records: [SyncSessionRecord] = []
         batch.affectedKeys.insert(row.ratingKey)
@@ -2119,11 +2393,13 @@ public actor SyncEngine {
             records.append(sessionRecord(for: rt, rows: batch.rows, now: now))
         }
         if let count = state.viewCount, count > 0 {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             await noteExternalCountForOtherSessions(scope: scope, ratingKey: row.ratingKey,
                                                     excluding: row.sessionID, viewCount: count,
                                                     now: now, batch: &batch, history: &history,
                                                     records: &records)
         }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
 
         // The read-only refetch row is done; reconcile any other live rows for the key.
         batch.remove(row)
@@ -2131,8 +2407,11 @@ public actor SyncEngine {
                                 batch: &batch, mirrors: &mirrors, history: &history)
         reconcileMirrorLocal(server: state, key: row.ratingKey, mirrors: &mirrors,
                              rows: batch.rows, now: now)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                     sessions: records, history: history)
+                     sessions: records, history: history, epoch: epoch,
+                     allowDeactivatingFlush: allowDeactivatingFlush)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         lastConfirmedAt[scope] = Int(now)
         lastRemoteCheckAt[scope] = Int(now)
         lastError[scope] = nil
@@ -2141,7 +2420,10 @@ public actor SyncEngine {
     }
 
     private func handleRefetchFailure(_ row: OutboxRow, error: Error, scope: SyncScope,
-                                      now: TimeInterval) async -> Bool {
+                                      now: TimeInterval, epoch: Int? = nil,
+                                      allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         let failure = SyncFailureClassifier.classify(error)
         var reason: RefetchReason?
         if let sid = row.sessionID, var rt = sessions[sid] {
@@ -2152,8 +2434,12 @@ public actor SyncEngine {
         // M4/M5: an `.afterScrobbleFailure` confirmation keeps its slot; the
         // refetch row backs off and the heartbeat re-issues the confirmation.
         if reason == .afterScrobbleFailure {
-            await persistRuntimeSessionIfPresent(row.sessionID, now: now)
-            return await handleRowFailure(row, error: error, scope: scope, now: now)
+            await persistRuntimeSessionIfPresent(row.sessionID, now: now, epoch: epoch,
+                                                 allowDeactivatingFlush: allowDeactivatingFlush)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
+            return await handleRowFailure(row, error: error, scope: scope, now: now,
+                                          epoch: epoch,
+                                          allowDeactivatingFlush: allowDeactivatingFlush)
         }
         if let sid = row.sessionID, let reason {
             // The tracker cleared its awaiting slot: the next heartbeat re-arms
@@ -2161,6 +2447,7 @@ public actor SyncEngine {
             // report is not queued behind stale rows.
             var batch = RowBatch(rows: await loadRows(scope: scope))
             var mirrors = await loadMirrors(scope: scope)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             batch.remove(row)
             if reason != .confirmComplete {
                 for other in batch.rows where other.sessionID == sid && other.kind == .timeline
@@ -2173,19 +2460,30 @@ public actor SyncEngine {
             if let rt = sessions[sid] {
                 records.append(sessionRecord(for: rt, rows: batch.rows, now: now))
             }
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now, sessions: records,
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
-        return await handleRowFailure(row, error: error, scope: scope, now: now)
+        return await handleRowFailure(row, error: error, scope: scope, now: now,
+                                      epoch: epoch,
+                                      allowDeactivatingFlush: allowDeactivatingFlush)
     }
 
-    private func persistRuntimeSessionIfPresent(_ sid: UUID?, now: TimeInterval) async {
-        if let sid { await persistRuntimeSession(sid, now: now) }
+    private func persistRuntimeSessionIfPresent(_ sid: UUID?, now: TimeInterval,
+                                                epoch: Int? = nil,
+                                                allowDeactivatingFlush: Bool = false) async {
+        if let sid {
+            await persistRuntimeSession(sid, now: now, epoch: epoch,
+                                        allowDeactivatingFlush: allowDeactivatingFlush)
+        }
     }
 
     /// Applies the failure policy to a row whose network call failed.
     private func handleRowFailure(_ row: OutboxRow, error: Error, scope: SyncScope,
-                                  now: TimeInterval) async -> Bool {
+                                  now: TimeInterval, epoch: Int? = nil,
+                                  allowDeactivatingFlush: Bool = false) async -> Bool {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         let failure = SyncFailureClassifier.classify(error)
         let message = failureText(error)
         let nowInt = Int(now)
@@ -2198,6 +2496,7 @@ public actor SyncEngine {
             sessions[sid] = rt
             var batch = RowBatch(rows: await loadRows(scope: scope))
             var mirrors = await loadMirrors(scope: scope)
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
             if let current = batch.rows.first(where: { $0.rowID == row.rowID }) {
                 batch.remove(current)
             }
@@ -2211,12 +2510,14 @@ public actor SyncEngine {
             }
             applyFailureSideEffects(failure, scope: scope, message: message)
             await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
-                         sessions: [sessionRecord(for: rt, rows: batch.rows, now: now)])
+                         sessions: [sessionRecord(for: rt, rows: batch.rows, now: now)],
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         }
 
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return false }
         guard let current = batch.rows.first(where: { $0.rowID == row.rowID }) else {
             // Row was removed concurrently; nothing to persist.
             applyFailureSideEffects(failure, scope: scope, message: message)
@@ -2253,7 +2554,8 @@ public actor SyncEngine {
             lastError[scope] = "Item \(current.ratingKey) no longer exists on this server"
             applyFailureSideEffects(failure, scope: scope, message: message)
             lastError[scope] = "Item \(current.ratingKey) no longer exists on this server"
-            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+            await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                         epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
             return true
         case .client:
             updated.attempts = current.attempts + 1
@@ -2264,16 +2566,22 @@ public actor SyncEngine {
         batch.put(updated)
         applyFailureSideEffects(failure, scope: scope, message: message)
         if updated.status == .failed { lastError[scope] = updated.lastError }
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                     epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
         return true
     }
 
-    private func dropRow(_ row: OutboxRow, scope: SyncScope, now: TimeInterval) async {
+    private func dropRow(_ row: OutboxRow, scope: SyncScope, now: TimeInterval,
+                         epoch: Int? = nil, allowDeactivatingFlush: Bool = false) async {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         var batch = RowBatch(rows: await loadRows(scope: scope))
         var mirrors = await loadMirrors(scope: scope)
-        guard let current = batch.rows.first(where: { $0.rowID == row.rowID }) else { return }
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush),
+              let current = batch.rows.first(where: { $0.rowID == row.rowID }) else { return }
         batch.remove(current)
-        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now)
+        await commit(scope: scope, batch: batch, mirrors: &mirrors, now: now,
+                     epoch: epoch, allowDeactivatingFlush: allowDeactivatingFlush)
     }
 
     /// Propagates a server-confirmed completion count to every other active
@@ -2304,8 +2612,13 @@ public actor SyncEngine {
 
     // MARK: - End-of-session bookkeeping
 
-    private func closeEndedSessionsIfDrained(scope: SyncScope, now: TimeInterval) async {
+    private func closeEndedSessionsIfDrained(scope: SyncScope, now: TimeInterval,
+                                             epoch: Int? = nil,
+                                             allowDeactivatingFlush: Bool = false) async {
+        let epoch = epoch ?? scopeEpoch(scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         let rows = await loadRows(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
         var records: [SyncSessionRecord] = []
         let ended = sessions.values.filter { $0.scope == scope && $0.state == .ended }
         var removed = Set<UUID>()
@@ -2316,10 +2629,12 @@ public actor SyncEngine {
                 removed.insert(rt.sessionID)
             }
         }
-        for sid in removed { sessions.removeValue(forKey: sid) }
         // Persisted sessions finalized elsewhere (e.g. by recovery) whose
         // tracker is already stopped/ended and whose rows have drained.
-        for record in await loadStoredSessions(scope: scope) where record.state == .active {
+        let storedSessions = await loadStoredSessions(scope: scope)
+        guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
+        for sid in removed { sessions.removeValue(forKey: sid) }
+        for record in storedSessions where record.state == .active {
             guard sessions[record.sessionID] == nil else { continue }
             let live = rows.contains { $0.sessionID == record.sessionID && Self.isLive($0.status) }
             guard !live else { continue }
@@ -2331,6 +2646,7 @@ public actor SyncEngine {
             records.append(copy)
         }
         if !records.isEmpty {
+            guard isCurrent(scope, epoch, allowDeactivatingFlush: allowDeactivatingFlush) else { return }
             _ = try? await store.commit(SyncCommit(upsertSessions: records))
         }
     }
@@ -2366,7 +2682,13 @@ public actor SyncEngine {
     /// confirmation; clears the active-scope marker too so no wiped row can be
     /// sent afterwards (the app deactivates with a bounded flush first).
     public func wipeScope(_ scope: SyncScope) async -> ScopeWipeResult {
+        // Advance before the first await so every older in-flight operation is
+        // stale as soon as this wipe begins.
+        advanceScopeEpoch(scope)
+        let epoch = scopeEpoch(scope)
+        deactivatingScopes.remove(scope)
         let scopeRows = await loadRows(scope: scope)
+        guard scopeEpoch(scope) == epoch else { return ScopeWipeResult(scope: scope) }
         for row in scopeRows {
             rowsNeedingReconcile.remove(row.rowID)
             orphanRowIDs.remove(row.rowID)
@@ -2389,6 +2711,7 @@ public actor SyncEngine {
         lastRemoteChangeAt = lastRemoteChangeAt.filter { $0.key.scope != scope }
         hubInvalidationKeys.removeAll()
         if activeScope == scope { activeScope = nil }
+        guard scopeEpoch(scope) == epoch else { return ScopeWipeResult(scope: scope) }
         do {
             return try await store.wipeScope(scope)
         } catch {

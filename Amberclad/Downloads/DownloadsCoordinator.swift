@@ -83,6 +83,19 @@ final class DownloadsCoordinator {
     /// offline (part resolution needs the server; the feed then reads the
     /// store directly so rows and badges still render).
     @ObservationIgnored private var engineActiveScope: DownloadScope?
+    /// Invalidates older activation/sleep/wake/termination transitions when a
+    /// newer one starts, including while an engine call is suspended.
+    @ObservationIgnored private var transitionGeneration = 0
+    @ObservationIgnored private var databaseResetGeneration: Int?
+
+    private func beginTransition() -> Int {
+        transitionGeneration &+= 1
+        return transitionGeneration
+    }
+
+    private func transitionIsCurrent(_ generation: Int, scope: DownloadScope? = nil) -> Bool {
+        generation == transitionGeneration && (scope == nil || activeScope == scope)
+    }
 
     /// Where downloads live right now (Settings card reads this).
     var locationState: DownloadLocationStore.LocationState { location.state }
@@ -124,26 +137,85 @@ final class DownloadsCoordinator {
         sessionBridge.set(app)
         // The Compatible-variant queue adapter is created once and installed
         // into the engine before each activation (see `activate`/`systemDidWake`).
-        queueClient = PlexDownloadQueueClientAdapter(
-            bridge: sessionBridge,
-            clientIdentifier: app.auth.currentIdentity.clientIdentifier)
+        queueClient = PlexDownloadQueueClientAdapter(bridge: sessionBridge)
         do {
             let databaseURL = try StoreLocation.defaultDatabaseURL()
             let downloadsStore = try SQLiteDownloadsStore(path: databaseURL.path)
             self.store = downloadsStore
-            self.engine = DownloadEngine(
-                store: downloadsStore,
-                transport: URLSessionDownloadTransport(),
-                fileSystem: fileSystem,
-                rootProvider: { kind in locationStore.resolveRoot(kind: kind) },
-                resolve: Self.makeResolveClosure(bridge: sessionBridge),
-                artwork: Self.makeArtworkClosure(bridge: sessionBridge))
+            self.engine = makeEngine(store: downloadsStore)
             Log.note("downloads: store ready — \(databaseURL.lastPathComponent)")
         } catch {
             let message = PlexRedactor.redact(
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
             storeError = message
             Log.note("downloads: subsystem disabled — \(message)")
+        }
+    }
+
+    private func makeEngine(store: SQLiteDownloadsStore) -> DownloadEngine {
+        let locationStore = location
+        return DownloadEngine(
+            store: store,
+            transport: URLSessionDownloadTransport(),
+            fileSystem: fileSystem,
+            rootProvider: { kind in locationStore.resolveRoot(kind: kind) },
+            resolve: Self.makeResolveClosure(bridge: sessionBridge),
+            artwork: Self.makeArtworkClosure(bridge: sessionBridge))
+    }
+
+    /// Closes every downloads connection before a shared-database reset. The
+    /// engine is deactivated first so no transfer can write through a closed
+    /// store after the file has been deleted.
+    func closeForDatabaseReset() async {
+        let generation = beginTransition()
+        databaseResetGeneration = generation
+        let oldEngine = engine
+        let oldStore = store
+        // Invalidate and detach synchronously before the first await. A newer
+        // transition can then install its own stack without this close clearing it.
+        engine = nil
+        store = nil
+        engineActiveScope = nil
+        activeScope = nil
+        records = []
+        downloadedKeysCache = nil
+        activeCount = 0
+        failedCount = 0
+        storageSummary = .empty
+        interruptedAtSleep = []
+        await oldEngine?.deactivate()
+        await oldStore?.close()
+    }
+
+    /// Reopens the downloads store/engine after the shared file has been
+    /// recreated. Returns false and leaves a redacted error if rewiring fails.
+    func reopenStoreAfterReset() async -> Bool {
+        guard databaseResetGeneration != nil else { return false }
+        // A newer transition may have installed a live stack while the reset
+        // awaited file I/O. Never clobber it; only recreate missing handles.
+        if store != nil && engine != nil {
+            databaseResetGeneration = nil
+            return true
+        }
+        await engine?.deactivate()
+        await store?.close()
+        engine = nil
+        store = nil
+        engineActiveScope = nil
+        do {
+            let databaseURL = try StoreLocation.defaultDatabaseURL()
+            let downloadsStore = try SQLiteDownloadsStore(path: databaseURL.path)
+            store = downloadsStore
+            engine = makeEngine(store: downloadsStore)
+            databaseResetGeneration = nil
+            storeError = nil
+            return true
+        } catch {
+            let message = PlexRedactor.redact(
+                (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+            storeError = message
+            Log.note("downloads: store reopen after reset failed — \(message)")
+            return false
         }
     }
 
@@ -192,7 +264,8 @@ final class DownloadsCoordinator {
     /// the engine inactive but the rows must still render. Views poll this
     /// while the Downloads page is visible (the engine has no progress
     /// stream yet).
-    func refresh() async {
+    func refresh(generation: Int? = nil) async {
+        guard generation == nil || generation == transitionGeneration else { return }
         guard let scope = activeScope else {
             records = []
             downloadedKeysCache = nil
@@ -209,6 +282,8 @@ final class DownloadsCoordinator {
         } else {
             fetched = []
         }
+        guard generation == nil || generation == transitionGeneration,
+              activeScope == scope else { return }
         records = fetched
         downloadedKeysCache = nil
         activeCount = fetched.count { $0.status == .downloading || $0.status == .queued }
@@ -446,32 +521,42 @@ final class DownloadsCoordinator {
     /// the engine already active is a refresh only — engine activation would
     /// run crash recovery over rows whose transfers are still in flight.
     func activate(scope: DownloadScope) async {
+        let generation = beginTransition()
         activeScope = scope
         guard let engine else {
             // Store failure: the feed still reads whatever the store gives.
-            await refresh()
+            await refresh(generation: generation)
             return
         }
         if engineActiveScope == scope {
-            await refresh()
+            await refresh(generation: generation)
             return
         }
         if engineActiveScope != nil {
+            // Clear the old ownership before the await. If a newer transition
+            // wins while deactivate is suspended, the stale scope must not
+            // remain marked as live on the old engine.
+            engineActiveScope = nil
             await engine.deactivate()
+            guard transitionIsCurrent(generation, scope: scope) else { return }
         }
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         await engine.setDefaultRootKind(location.hasCustomBookmark ? .custom : .container)
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         // Install the /downloadQueue adapter before the engine pumps (Step
         // 11): the UI gates enqueueing on the Compatible preference (default
         // OFF); the engine never falls back to original bytes when the queue
         // is unavailable.
         await engine.setCompatibleQueueClient(queueClient)
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         await engine.activate(scope: scope, preferences: preferences)
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         engineActiveScope = scope
-        await refresh()
+        await refresh(generation: generation)
         // `autoResumeOnLaunch` off: crash/quit-recovered rows (queued with a
         // resumable `.part`) stay paused until the user resumes them.
-        if !preferences.autoResumeOnLaunch {
-            await pauseRecoveredRecords()
+        if !preferences.autoResumeOnLaunch, transitionIsCurrent(generation, scope: scope) {
+            await pauseRecoveredRecords(generation: generation)
         }
     }
 
@@ -480,27 +565,35 @@ final class DownloadsCoordinator {
     /// rows must not pump while offline. The reconnect path (`activate`)
     /// takes over from here.
     func prepareOfflineFeed(scope: DownloadScope) async {
+        let generation = beginTransition()
         activeScope = scope
-        await refresh()
+        await refresh(generation: generation)
     }
 
     func deactivate() async {
+        let generation = beginTransition()
         activeScope = nil
-        guard let engine else { return }
-        await engine.deactivate()
         engineActiveScope = nil
-        await refresh()
+        guard let engine else {
+            await refresh(generation: generation)
+            return
+        }
+        await engine.deactivate()
+        guard transitionIsCurrent(generation) else { return }
+        await refresh(generation: generation)
     }
 
     /// Rows the engine recovered as `queued` that still hold a resumable
     /// `.part` — paused when auto-resume is off.
-    private func pauseRecoveredRecords() async {
-        guard let engine else { return }
+    private func pauseRecoveredRecords(generation: Int? = nil) async {
+        guard let engine, generation == nil || generation == transitionGeneration else { return }
         let candidates = records.filter { $0.status == .queued && resumablePartExists(for: $0) }
         for record in candidates {
+            guard generation == nil || generation == transitionGeneration else { return }
             try? await engine.pause(id: record.id)
+            guard generation == nil || generation == transitionGeneration else { return }
         }
-        await refresh()
+        await refresh(generation: generation)
     }
 
     /// A `.part` that exists and is below the expected total (resumable).
@@ -516,34 +609,41 @@ final class DownloadsCoordinator {
     /// System sleep: pause every transfer (tasks cancelled, rows normalized
     /// to `paused`; `.part` offsets survive for the wake).
     func systemWillSleep() async {
+        let generation = beginTransition()
         guard let engine else { return }
         interruptedAtSleep = Set(records.filter { $0.status == .downloading }.map(\.id))
-        await engine.deactivate()
         engineActiveScope = nil
-        await refresh()
+        await engine.deactivate()
+        guard transitionIsCurrent(generation, scope: activeScope) else { return }
+        await refresh(generation: generation)
     }
 
     /// System wake: re-activate the scope and — when auto-resume is on —
     /// resume exactly the rows that were downloading at sleep time.
     func systemDidWake() async {
+        let generation = beginTransition()
         guard let engine, let scope = activeScope else { return }
         // `deactivate` preserves the installed queue client, so this is
         // usually redundant — but an offline launch (`prepareOfflineFeed`)
         // never ran `activate(scope:)`, and wake can be the engine's first
         // activation. The setter is idempotent, so install unconditionally.
         await engine.setCompatibleQueueClient(queueClient)
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         await engine.activate(scope: scope, preferences: preferences)
+        guard transitionIsCurrent(generation, scope: scope) else { return }
         engineActiveScope = scope
-        await refresh()
-        guard preferences.autoResumeOnLaunch else { return }
+        await refresh(generation: generation)
+        guard preferences.autoResumeOnLaunch, transitionIsCurrent(generation, scope: scope) else { return }
         let ids = interruptedAtSleep
         interruptedAtSleep = []
         for id in ids {
+            guard transitionIsCurrent(generation, scope: scope) else { return }
             guard let record = record(id: id), record.status == .paused,
                   resumablePartExists(for: record) else { continue }
             try? await engine.resume(id: id)
+            guard transitionIsCurrent(generation, scope: scope) else { return }
         }
-        await refresh()
+        await refresh(generation: generation)
     }
 
     // MARK: - Sign-out wipe
@@ -555,18 +655,26 @@ final class DownloadsCoordinator {
     /// reports what it removed.
     func wipeScope(_ scope: DownloadScope) async -> DownloadWipeResult {
         guard let store else { return DownloadWipeResult(scope: scope, rows: 0) }
+        let generation = beginTransition()
         if let engine, engineActiveScope == scope {
             let results = (try? await engine.wipeScope()) ?? []
+            guard transitionIsCurrent(generation, scope: scope) else {
+                return results.first ?? DownloadWipeResult(scope: scope, rows: 0)
+            }
             engineActiveScope = nil
-            await refresh()
+            await refresh(generation: generation)
             return results.first ?? DownloadWipeResult(scope: scope, rows: 0)
         }
         let existing = (try? await store.records(scope: scope)) ?? []
+        guard transitionIsCurrent(generation, scope: scope) else {
+            return DownloadWipeResult(scope: scope, rows: 0)
+        }
         for record in existing {
             removeFiles(for: record)
         }
         let wiped = (try? await store.wipeScope(scope)) ?? DownloadWipeResult(scope: scope, rows: 0)
-        await refresh()
+        guard transitionIsCurrent(generation, scope: scope) else { return wiped }
+        await refresh(generation: generation)
         return wiped
     }
 
@@ -598,10 +706,12 @@ final class DownloadsCoordinator {
     /// `downloading` rows to `paused` (the `.part` survives; the next
     /// launch resumes from the offset).
     func prepareForTermination() async {
+        let generation = beginTransition()
         guard let engine else { return }
-        await engine.deactivate()
         engineActiveScope = nil
-        await refresh()
+        await engine.deactivate()
+        guard transitionIsCurrent(generation) else { return }
+        await refresh(generation: generation)
     }
 
     // MARK: - Entitlement reconciliation

@@ -10,6 +10,8 @@ final class FakeFileSystem: DownloadFileSystem, @unchecked Sendable {
     private let lock = NSLock()
     private var files: [String: Data] = [:]
     private var directories: Set<String> = []
+    private var appendError: Error?
+    private var removeError: Error?
     /// Free capacity (bytes) reported by `freeCapacity`. Tests shrink this to
     /// trigger the admission pre-check; the default is effectively unlimited.
     var freeBytes: Int64 = Int64.max
@@ -37,15 +39,29 @@ final class FakeFileSystem: DownloadFileSystem, @unchecked Sendable {
         directories.insert(key(url))
     }
 
+    func failAppends(with error: Error) {
+        lock.lock(); appendError = error; lock.unlock()
+    }
+
+    func clearAppendFailure() {
+        lock.lock(); appendError = nil; lock.unlock()
+    }
+
     func append(data: Data, to url: URL) throws {
         lock.lock(); defer { lock.unlock() }
+        if let appendError { throw appendError }
         var existing = files[key(url)] ?? Data()
         existing.append(data)
         files[key(url)] = existing
     }
 
+    func failRemovals(with error: Error) {
+        lock.lock(); removeError = error; lock.unlock()
+    }
+
     func removeIfExists(at url: URL) throws {
         lock.lock(); defer { lock.unlock() }
+        if let removeError { throw removeError }
         files.removeValue(forKey: key(url))
         directories.remove(key(url))
     }

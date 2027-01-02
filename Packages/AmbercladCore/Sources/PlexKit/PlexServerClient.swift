@@ -72,7 +72,15 @@ public struct PlexServerClient: Sendable {
         result.scheme = baseURL.scheme
         result.host = baseURL.host
         result.port = baseURL.port
-        result.path = baseURL.path + path
+        // Normalize at the join boundary. A base ending in `/` plus a path
+        // beginning in `/` must not produce `//identity` or similar routes.
+        var basePath = baseURL.path
+        while basePath.hasSuffix("/") {
+            basePath.removeLast()
+        }
+        var requestPath = path
+        while requestPath.hasPrefix("/") { requestPath.removeFirst() }
+        result.path = basePath + (requestPath.isEmpty ? "/" : "/" + requestPath)
         var items: [URLQueryItem] = []
         for (name, value) in query {
             if let value, !value.isEmpty {

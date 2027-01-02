@@ -247,11 +247,31 @@ public enum OutboxCoalescer {
                 $0.kind == .timeline && $0.mayComplete && isLive($0)
             }
             if mayCompleteBlocker {
-                let row = newRow(kind: .timeline, payload: .timeline(report), mayComplete: false,
-                                 explicit: false, eventEpoch: report.updated)
-                keyRows.append(row)
-                upserted.append(row)
-                primary = row
+                // Keep one plain progress row queued behind the completion
+                // blocker. Replacing that row bounds offline heartbeat growth
+                // without dropping or overwriting the completion protection.
+                if let index = keyRows.lastIndex(where: {
+                    $0.kind == .timeline && $0.status == .pending && !$0.mayComplete
+                        && $0.sessionID == sessionID
+                }) {
+                    var row = keyRows[index]
+                    row.payload = .timeline(report)
+                    row.mayComplete = false
+                    row.offline = offline
+                    row.eventEpoch = report.updated
+                    row.commandID = command.id
+                    row.updatedAt = nowInt
+                    if let base { row.base = base }
+                    keyRows[index] = row
+                    upserted.append(row)
+                    primary = row
+                } else {
+                    let row = newRow(kind: .timeline, payload: .timeline(report), mayComplete: false,
+                                     explicit: false, eventEpoch: report.updated)
+                    keyRows.append(row)
+                    upserted.append(row)
+                    primary = row
+                }
             } else {
                 // Rule: a new session start for the key drops the old session's
                 // unsent passive progress. Completion-shaped (`mayComplete`)

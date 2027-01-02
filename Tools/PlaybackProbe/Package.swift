@@ -15,5 +15,10 @@ let package = Package(
             ],
             path: "Sources/PlaybackProbe"
         ),
+        .testTarget(
+            name: "PlaybackProbeTests",
+            dependencies: ["PlaybackProbe"],
+            path: "Tests/PlaybackProbeTests"
+        ),
     ]
 )

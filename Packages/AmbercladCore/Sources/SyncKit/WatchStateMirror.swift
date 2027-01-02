@@ -184,6 +184,13 @@ public enum WatchStateMerge {
             positionMs = activePlayheadMs
             positionSource = .activeSession
             isLocalOnly = false
+        } else if hasPendingLocal, let local, local.source == .explicit {
+            // An explicit intent owns the local position too. In particular,
+            // its zero position means “start at the beginning”, not “resume
+            // the stale server offset”.
+            positionMs = local.positionMs
+            positionSource = .pendingLocal
+            isLocalOnly = false
         } else if hasPendingLocal, let local, local.positionMs > 0 {
             positionMs = local.positionMs
             positionSource = .pendingLocal

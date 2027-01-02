@@ -42,6 +42,13 @@ public final class URLSessionDownloadTransport: DownloadTransferring, @unchecked
         let session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
         let task = session.dataTask(with: urlRequest)
         task.resume()
+        // Every exit—including sink exceptions and cancellation—must tear down
+        // the task/session and terminate the delegate continuation.
+        defer {
+            task.cancel()
+            session.invalidateAndCancel()
+            delegate.eventContinuation?.finish()
+        }
 
         var sawResponse = false
         var aborted = false
@@ -154,13 +161,15 @@ private final class _StreamDelegate: NSObject, URLSessionDataDelegate, @unchecke
             return RangeResponseFacts(statusCode: 0)
         }
         let statusCode = http.statusCode
-        let contentRange = http.value(forHTTPHeaderField: "Content-Range")
-            .flatMap(ContentRange.parse)
+        let contentRangeHeader = http.value(forHTTPHeaderField: "Content-Range")
+        let contentRange = contentRangeHeader.flatMap(ContentRange.parse)
+        let unsatisfiedTotal = contentRangeHeader.flatMap(ContentRange.unsatisfiedTotal)
         let contentLength = http.value(forHTTPHeaderField: "Content-Length")
             .flatMap { Int64($0) }
         let etag = http.value(forHTTPHeaderField: "ETag")
         let lastModified = http.value(forHTTPHeaderField: "Last-Modified")
         return RangeResponseFacts(statusCode: statusCode, contentRange: contentRange,
+                                  unsatisfiedTotal: unsatisfiedTotal,
                                   contentLength: contentLength, etag: etag,
                                   lastModified: lastModified)
     }

@@ -770,7 +770,7 @@ struct SettingsView: View {
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            Text("Browsing and playback keep working; Plex remains authoritative. Resetting deletes this Mac's local sync database (pending sync activity, cached watch state and local history) and starts a fresh one. Your Plex watch state is not changed.")
+            Text("Browsing and playback keep working; Plex remains authoritative. Resetting deletes this Mac's shared local database (pending sync activity, cached watch state, local history, download rows and watchlist cache) and starts a fresh one. Downloaded media files are not deleted. Your Plex watch state is not changed.")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -778,7 +778,7 @@ struct SettingsView: View {
                 // Q14: explicit user-tapped reset only — never automatic.
                 Task { await app.resetSyncDatabase() }
             } label: {
-                Label("Reset sync database", systemImage: "trash")
+                Label("Reset local database", systemImage: "trash")
                     .font(.system(size: 12.5, weight: .semibold))
             }
             .buttonStyle(HoverButtonStyle(theme: theme, radius: 9, hoverFill: theme.danger.opacity(0.16)))

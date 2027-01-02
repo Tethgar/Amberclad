@@ -22,5 +22,10 @@ let package = Package(
             dependencies: [.product(name: "PlexKit", package: "AmbercladCore")],
             path: "Sources/AmberProbe"
         ),
+        .testTarget(
+            name: "AmberProbeTests",
+            dependencies: ["AmberProbe"],
+            path: "Tests/AmberProbeTests"
+        ),
     ]
 )

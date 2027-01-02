@@ -47,15 +47,19 @@ public struct CompatibleQueueItemState: Sendable, Equatable {
     /// expected total the byte fetch validates against (Content-Length via
     /// the range policy; final byte count at completion).
     public var size: Int64?
+    /// Container reported by the transcode output, when available. It must not
+    /// be confused with the source part's container.
+    public var container: String?
     /// Server error text for `error`/`expired` items (nil otherwise).
     public var errorText: String?
 
     public init(itemID: String, status: PlexDownloadQueueStatus, progress: Double? = nil,
-                size: Int64? = nil, errorText: String? = nil) {
+                size: Int64? = nil, container: String? = nil, errorText: String? = nil) {
         self.itemID = itemID
         self.status = status
         self.progress = progress
         self.size = size
+        self.container = container
         self.errorText = errorText
     }
 }

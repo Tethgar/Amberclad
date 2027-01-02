@@ -292,9 +292,11 @@ public enum PlaybackPlanner {
             case .profile5: return "Dolby Vision Profile 5"
             case .profile7: return "Dolby Vision Profile 7"
             case .profile81: return "Dolby Vision Profile 8.1"
+            case .profile82: return "Dolby Vision Profile 8.2"
             case .profile84: return "Dolby Vision Profile 8.4"
             case .profile10: return "Dolby Vision Profile 10"
-            case .unknown(let number): return "Dolby Vision Profile \(number)"
+            case .unknown(let number):
+                return number == 0 ? "Dolby Vision Profile unknown" : "Dolby Vision Profile \(number)"
             case .none: return "Dolby Vision"
             }
         case .hdr10: return "HDR10"
@@ -338,13 +340,21 @@ public enum PlaybackPlanner {
             for (pIndex, part) in parts.enumerated() {
                 guard mIndex != mediaIndex || pIndex != partIndex else { continue }
                 guard let key = part.key, !key.isEmpty else { continue }
+                // P7 policy is version-specific. Do not propagate the selected
+                // version's P7 warning/base-layer choice to a different version.
+                let alternateFacts = ExpectedMediaFacts.project(item, mediaIndex: mIndex,
+                                                                partIndex: pIndex)
+                let alternateP7 = p7Outcome(facts: alternateFacts, policy: settings.p7Policy)
+                var alternateWarnings = warnings
+                if let warning = alternateP7?.warning { alternateWarnings.append(warning) }
                 result.append(EngineLoadPlan(
                     source: .originalPart(resolve(partKey: key, baseURL: baseURL)),
                     headers: headers,
                     startPosition: startPosition,
                     preferredAudioLanguages: settings.preferredAudioLanguages,
                     preferredSubtitleLanguages: settings.preferredSubtitleLanguages,
-                    warnings: warnings,
+                    warnings: dedupeWarnings(alternateWarnings),
+                    preferHDR10BaseLayer: alternateP7?.preferHDR10BaseLayer ?? false,
                     note: "Alternate version (media \(mIndex), part \(pIndex))"
                 ))
             }
@@ -398,7 +408,10 @@ public enum PlaybackPlanner {
 
     public static func startPosition(item: PlexMetadata, launch: PlaybackLaunch) -> Double {
         if launch.startFromBeginning { return 0 }
-        if let ms = launch.startAtMs, ms > 0 { return Double(ms) / 1000 }
+        // `startAtMs` is an explicit start coordinate, including zero. A
+        // version switch at the playhead zero must not fall back to the item's
+        // old server resume offset.
+        if let ms = launch.startAtMs { return Double(max(0, ms)) / 1000 }
         guard let offset = item.viewOffset, offset > 0 else { return 0 }
         if let duration = item.duration, duration > 0, offset >= duration { return 0 }
         return Double(offset) / 1000

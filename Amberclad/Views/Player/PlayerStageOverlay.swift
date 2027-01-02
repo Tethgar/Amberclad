@@ -484,7 +484,12 @@ private struct PlayerEndedCard: View {
     private func playAgain() {
         guard let item = playback.item else { return }
         Task {
-            await playback.start(PlaybackLaunch(ratingKey: item.ratingKey, startFromBeginning: true))
+            await playback.start(PlaybackLaunch(
+                ratingKey: item.ratingKey,
+                startFromBeginning: true,
+                mediaIndex: playback.activeMediaIndex,
+                partIndex: playback.activePartIndex,
+                downloadID: playback.launch?.downloadID))
         }
     }
 

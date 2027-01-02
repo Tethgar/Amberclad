@@ -46,11 +46,17 @@ public enum DownloadRangePolicy {
                               expectedTotal: Int64?) -> RangeDecision {
         guard (200..<300).contains(facts.statusCode) else {
             if facts.statusCode == 416 {
-                // Range not satisfiable. A 416 on a fresh request is a server
-                // bug; on a resume it means our offset is past the end.
+                // RFC 9110 distinguishes `bytes N-M/total` from the
+                // unsatisfied `bytes */total` form. Content-Length describes
+                // the error body, never the resource, so it is not a fallback.
                 guard resumeOffset > 0 else { return .fail(kind: .serverError) }
-                let total = facts.contentRange?.total ?? facts.contentLength
-                if let total, resumeOffset >= total { return .alreadyComplete }
+                guard let total = facts.contentRange?.total ?? facts.unsatisfiedTotal else {
+                    return .fail(kind: .serverError)
+                }
+                if let expected = expectedTotal, total != expected {
+                    return .sizeMismatch(expected: expected, observed: total)
+                }
+                if resumeOffset >= total { return .alreadyComplete }
                 return .restartFromZero
             }
             return .fail(kind: failureKind(forStatus: facts.statusCode))

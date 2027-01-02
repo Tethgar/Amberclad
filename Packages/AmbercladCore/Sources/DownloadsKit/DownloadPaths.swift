@@ -1,4 +1,5 @@
 import Foundation
+import PlexKit
 
 /// File-name and relative-path construction for downloads (Phase 6 PLAN §4).
 ///
@@ -35,13 +36,32 @@ public enum DownloadPaths {
     /// `<Title (Year)> [<ratingKey>] - <profile>` plus a ` (Part i of n)`
     /// suffix for multi-part items, with `.<container>` appended when known.
     /// A missing title falls back to the ratingKey so names stay unique.
+    /// Stable identity of the selected media version and part. Numeric Plex
+    /// ids are preferred; index fallbacks still prevent cross-version collisions
+    /// when a server omits ids.
+    public static func versionIdentity(item: PlexMetadata, mediaIndex: Int, partIndex: Int) -> String {
+        let media = item.media?.indices.contains(mediaIndex) == true
+            ? item.media?[mediaIndex] : nil
+        let part = media?.parts?.indices.contains(partIndex) == true
+            ? media?.parts?[partIndex] : nil
+        // Out-of-range indices must not accidentally identify the first
+        // version/part; the index fallback keeps those records distinct too.
+        let mediaID = media?.id.map(String.init) ?? "index-\(mediaIndex)"
+        let partID = part?.id.map(String.init) ?? "index-\(partIndex)"
+        return "m\(mediaID)-p\(partID)"
+    }
+
     public static func fileName(title: String?, year: Int?, ratingKey: String,
                                 profileLabel: String, container: String?,
-                                partIndex: Int, partCount: Int) -> String {
+                                partIndex: Int, partCount: Int,
+                                versionID: String? = nil) -> String {
         let safeTitle = sanitizeComponent(title ?? "").isEmpty ? ratingKey : sanitizeComponent(title ?? "")
         var name = safeTitle
         if let year, year > 0 { name += " (\(year))" }
         name += " [\(sanitizeComponent(ratingKey))]"
+        if let versionID, !versionID.isEmpty {
+            name += " [v\(sanitizeComponent(versionID))]"
+        }
         let safeProfile = sanitizeComponent(profileLabel).isEmpty ? "Original" : sanitizeComponent(profileLabel)
         name += " - \(safeProfile)"
         if partCount > 1 {
@@ -55,10 +75,11 @@ public enum DownloadPaths {
     /// Root-relative final media file path for one record.
     public static func mediaRelativePath(title: String?, year: Int?, ratingKey: String,
                                          profileLabel: String, container: String?,
-                                         partIndex: Int, partCount: Int) -> String {
+                                         partIndex: Int, partCount: Int,
+                                         versionID: String? = nil) -> String {
         fileName(title: title, year: year, ratingKey: ratingKey,
                  profileLabel: profileLabel, container: container,
-                 partIndex: partIndex, partCount: partCount)
+                 partIndex: partIndex, partCount: partCount, versionID: versionID)
     }
 
     /// Root-relative `.part` path, named by download id.

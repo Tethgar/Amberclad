@@ -11,6 +11,7 @@ final class ServerTokenVaultTests: XCTestCase {
     private final class MemoryBackend: @unchecked Sendable {
         private let lock = NSLock()
         private var items: [String: Data] = [:]
+        var failingDeleteAccount: String?
 
         var vault: ServerTokenVault {
             ServerTokenVault(
@@ -26,8 +27,11 @@ final class ServerTokenVaultTests: XCTestCase {
                 },
                 delete: { account in
                     self.lock.lock()
+                    defer { self.lock.unlock() }
+                    if account == self.failingDeleteAccount {
+                        throw NSError(domain: "ServerTokenVaultTests", code: 1)
+                    }
                     self.items.removeValue(forKey: account)
-                    self.lock.unlock()
                 },
                 listAccounts: {
                     self.lock.lock()
@@ -121,6 +125,25 @@ final class ServerTokenVaultTests: XCTestCase {
         try vault.setToken("", forServer: "srv") // empty == removal
         XCTAssertNil(try vault.token(forServer: "srv"))
         XCTAssertEqual(backend.count(), 0)
+    }
+
+    func testRemoveAllTokensAttemptsRemainingEntriesAfterDeleteFailure() throws {
+        try vault.setToken("token-a", forServer: "server-a")
+        try vault.setToken("token-b", forServer: "server-b")
+        backend.failingDeleteAccount = "serverToken.server-a"
+
+        XCTAssertThrowsError(try vault.removeAllTokens())
+        XCTAssertEqual(backend.storedKeys(), ["serverToken.server-a"],
+                       "the other entry is still attempted and removed")
+    }
+
+    func testRemoveAllTokensSurfacesListingFailure() {
+        let vault = ServerTokenVault(
+            read: { _ in nil },
+            write: { _, _ in },
+            delete: { _ in },
+            listAccounts: { throw NSError(domain: "ServerTokenVaultTests", code: 2) })
+        XCTAssertThrowsError(try vault.removeAllTokens())
     }
 
     func testKeychainBackedVaultConstructs() {

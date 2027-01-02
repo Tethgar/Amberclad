@@ -398,10 +398,12 @@ final class SyncOutboxCoalescerTests: XCTestCase {
         let inFlight = rows[0]
         let third = enqueue(timeline(2_530_000, mayComplete: true, now: 1020), into: &rows,
                             sessionID: sessionA, now: 1020)
-        XCTAssertEqual(rows.count, 3)
+        XCTAssertEqual(rows.count, 2, "the queued plain-progress row is coalesced, not appended")
         XCTAssertEqual(rows.first { $0.rowID == inFlight.rowID }, inFlight)
         XCTAssertEqual(third.row?.mayComplete, false)
-        XCTAssertGreaterThan(third.row?.seq ?? 0, queued.seq)
+        XCTAssertEqual(third.row?.rowID, queued.rowID)
+        XCTAssertEqual(third.row?.seq, queued.seq)
+        XCTAssertEqual(third.row?.eventEpoch, 1020)
         XCTAssertEqual(third.deletedRowIDs, [])
     }
 

@@ -360,7 +360,12 @@ final class PlaybackCoordinator {
                 artworkKey: resolved.item.thumb ?? resolved.item.art,
                 durationMs: resolved.item.duration
             )
-            syncToken = await sync.start(
+            // Publish the token before the first await so stop/replacement can
+            // address this exact session even while sync.start is suspended.
+            let token = sync.prepare(sessionID: sessionID)
+            syncToken = token
+            let started = await sync.start(
+                token: token,
                 client: resolved.client,
                 scope: resolved.scope,
                 sessionID: sessionID,
@@ -372,6 +377,13 @@ final class PlaybackCoordinator {
                 markers: PlaybackMarkers.markers(from: resolved.item),
                 historyItem: historyItem
             )
+            guard started, gen == generation, active, syncToken == token else {
+                // The adapter also cleans up a beginSession that completed after
+                // invalidation; this stop is a idempotent backstop for the race.
+                await sync.stop(timeMs: 0, token: token)
+                if syncToken == token { syncToken = nil }
+                return
+            }
         }
 
         candidates = [resolved.plan.load] + resolved.plan.fallbacks
@@ -1935,7 +1947,13 @@ final class PlaybackCoordinator {
     }
 
     private func rebuildPlanAndLoad(generation gen: Int) async {
-        guard let app, let launch else { return }
+        guard let app, var launch else { return }
+        // Recovery is a fresh plan for the current version and playhead, not a
+        // replay of the original launch (which may be at zero or an old part).
+        launch.mediaIndex = activeMediaIndex
+        launch.partIndex = activePartIndex
+        launch.startFromBeginning = false
+        launch.startAtMs = Int(max(currentTime, host.currentTime, 0) * 1000)
         guard let resolved = await resolvePlan(launch: launch, app: app, generation: gen) else { return }
         guard gen == generation, active else { return }
         plan = resolved.plan

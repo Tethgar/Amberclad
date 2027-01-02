@@ -72,6 +72,9 @@ func iso8601(_ date: Date) -> String {
 final class Probe {
     let config = ProbeConfiguration()
     var state: ProbeState!
+    /// Header values used by the current request are retained only in memory
+    /// so response previews cannot echo a bearer token into logs or fixtures.
+    private var sensitiveHeaderValues: Set<String> = []
 
     // MARK: - State
 
@@ -169,6 +172,16 @@ final class Probe {
         return headers
     }
 
+    func rememberSensitiveHeaders(_ headers: [String: String]) {
+        for (key, value) in headers where !value.isEmpty {
+            let lower = key.lowercased()
+            if lower.contains("token") || lower.contains("authorization")
+                || lower.contains("client-identifier") || value == state.authToken {
+                sensitiveHeaderValues.insert(value)
+            }
+        }
+    }
+
     @discardableResult
     func request(
         _ url: URL,
@@ -177,6 +190,7 @@ final class Probe {
         body: Data? = nil,
         label: String
     ) async throws -> (Data, HTTPURLResponse) {
+        rememberSensitiveHeaders(headers)
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.timeoutInterval = 25
@@ -190,7 +204,7 @@ final class Probe {
             throw CommandError("\(label): non-HTTP response")
         }
         if !(200..<300).contains(http.statusCode) {
-            let snippet = String(data: data.prefix(600), encoding: .utf8) ?? "<non-UTF8>"
+            let snippet = redactedBodyPreview(data, limit: 600)
             throw CommandError("\(label) failed: HTTP \(http.statusCode)\n\(snippet)")
         }
         return (data, http)
@@ -217,7 +231,9 @@ final class Probe {
         guard let object = JSON.object(data),
               let pinID = object["id"] as? Int,
               let code = object["code"] as? String else {
-            throw CommandError("PIN response missing id/code: \(String(data: data.prefix(400), encoding: .utf8) ?? "")")
+            // PIN responses can contain authToken. Withhold the body rather
+            // than risking a token-bearing error preview.
+            throw CommandError("PIN response missing id/code (body withheld)")
         }
         print("PIN id=\(pinID), code=\(code), strong=\(object["strong"] ?? "n/a")")
         if let existing = object["authToken"] as? String, !existing.isEmpty {
@@ -335,7 +351,8 @@ final class Probe {
         } else if let object = JSON.object(data), let array = object["resources"] as? [Any] {
             items = array
         } else {
-            throw CommandError("Unexpected resources response: \(String(data: data.prefix(300), encoding: .utf8) ?? "")")
+            // Resource responses can contain per-server accessToken values.
+            throw CommandError("Unexpected resources response (body withheld)")
         }
         var servers: [ServerResource] = []
         for item in items {
@@ -373,10 +390,9 @@ final class Probe {
 
     func probeTestServer(_ target: String) async throws {
         let servers = try await fetchResources()
-        let normalized = target.replacingOccurrences(of: "http://", with: "").replacingOccurrences(of: "https://", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let baseURLString = normalized.hasPrefix("http") ? normalized : "http://\(normalized)"
-        let base = URL(string: baseURLString)!
-        let hostPort = base.host.map { "\($0):\(base.port ?? (base.scheme == "https" ? 443 : 80))" } ?? normalized
+        let base = try parseTarget(target)
+        let baseURLString = base.absoluteString
+        let hostPort = base.host.map { "\($0):\(base.port ?? (base.scheme == "https" ? 443 : 80))" } ?? baseURLString
 
         // First identify the server unauthenticated.
         let identityURL = base.appendingPathComponent("identity")
@@ -423,12 +439,20 @@ final class Probe {
         let baseURL: URL
     }
 
-    func parseTarget(_ target: String) -> URL {
+    func parseTarget(_ target: String) throws -> URL {
         let normalized = target.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let url = URL(string: normalized), let scheme = url.scheme, scheme == "http" || scheme == "https" {
+        if let url = URL(string: normalized), let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https", url.host != nil {
             return url
         }
-        return URL(string: "http://\(normalized)")!
+        // A bare host:port is a diagnostic convenience; an explicitly supplied
+        // HTTP(S) URL is never rewritten or downgraded.
+        let candidate = normalized.contains("://") ? normalized : "http://\(normalized)"
+        guard let url = URL(string: candidate), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", url.host != nil else {
+            throw CommandError("Invalid server target")
+        }
+        return url
     }
 
     func findServer(matching base: URL) async throws -> ServerResource {
@@ -496,12 +520,7 @@ final class Probe {
             return array.map(sanitize)
         }
         if let string = value as? String {
-            var cleaned = string
-            if let regex = try? NSRegularExpression(pattern: "([?&]X-Plex-Token=)[^&\"' ]+", options: [.caseInsensitive]) {
-                let range = NSRange(cleaned.startIndex..., in: cleaned)
-                cleaned = regex.stringByReplacingMatches(in: cleaned, range: range, withTemplate: "$1<redacted>")
-            }
-            return cleaned
+            return redactTokenShapes(in: string)
         }
         if let number = value as? NSNumber { return number }
         return value
@@ -518,7 +537,7 @@ final class Probe {
 
     func snapshot(outDirectory: URL, target: String) async throws {
         guard let accountToken = state.authToken, !accountToken.isEmpty else { throw CommandError("Not signed in. Run `login` first.") }
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let serverToken = server.accessToken, !serverToken.isEmpty else { throw CommandError("No per-server token") }
 
@@ -611,7 +630,7 @@ final class Probe {
     }
 
     func rangeTest(_ path: String, target: String, byteCount: Int = 1024) async throws {
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken else { throw CommandError("No per-server token") }
         let context = ServerContext(server: server, token: token, baseURL: base)
@@ -637,7 +656,7 @@ final class Probe {
     }
 
     func getPath(_ path: String, target: String, maxBytes: Int = 4000) async throws {
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken else { throw CommandError("No per-server token") }
         let context = ServerContext(server: server, token: token, baseURL: base)
@@ -645,9 +664,9 @@ final class Probe {
         let safe = Self.sanitize(value)
         let data = try JSONSerialization.data(withJSONObject: safe, options: [.prettyPrinted, .sortedKeys])
         if data.count <= maxBytes {
-            print(String(data: data, encoding: .utf8) ?? "")
+            print(redactedBodyPreview(data, limit: maxBytes))
         } else {
-            print(String(data: data.prefix(maxBytes), encoding: .utf8) ?? "")
+            print(redactedBodyPreview(data, limit: maxBytes))
             print("… [truncated, \(data.count) bytes total]")
         }
     }
@@ -666,7 +685,9 @@ final class Probe {
 
     /// Resolve a PMS path against the server base (metadata reads and the like).
     func pmsURL(_ base: URL, path: String, query: [URLQueryItem] = []) throws -> URL {
-        var components = URLComponents(url: base, resolvingAgainstBaseURL: false)!
+        guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
+            throw CommandError("Invalid server base URL")
+        }
         var fullPath = components.path
         if !fullPath.hasSuffix("/") { fullPath += "/" }
         fullPath += path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
@@ -687,6 +708,7 @@ final class Probe {
         timeout: TimeInterval = 30,
         label: String
     ) async throws -> (Data, HTTPURLResponse) {
+        rememberSensitiveHeaders(headers)
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = method
         urlRequest.timeoutInterval = timeout
@@ -752,7 +774,10 @@ final class Probe {
                    mediaIndex: Int = 0, partIndex: Int = 0,
                    byteRange: String? = nil, resumeAt: Int? = nil, ifRange: String? = nil) async throws {
         try requireLiveProbe(command: "part-range")
-        let base = parseTarget(target)
+        guard mediaIndex >= 0, partIndex >= 0 else {
+            throw CommandError("media and part indices must be non-negative")
+        }
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken, !token.isEmpty else { throw CommandError("No per-server token") }
 
@@ -885,7 +910,7 @@ final class Probe {
     /// behind the engine's resolve-by-`ratingKey`-before-every-start discipline.
     func partKeyRefresh(ratingKey: String, target: String, outDirectory: URL) async throws {
         try requireLiveProbe(command: "part-key-refresh")
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken, !token.isEmpty else { throw CommandError("No per-server token") }
         let headers = serverAuthHeaders(token)
@@ -1025,14 +1050,73 @@ final class Probe {
         return hit ? components.joined(separator: "/") : nil
     }
 
-    /// Body preview for logs with the client identifier redacted (the server
-    /// echoes it; it must not appear in the evidence logs either).
-    func redactedBodyPreview(_ data: Data, limit: Int = 500) -> String {
-        let text = String(data: data.prefix(limit), encoding: .utf8) ?? "<non-UTF8: \(data.count) bytes>"
-        if !state.clientIdentifier.isEmpty && text.contains(state.clientIdentifier) {
-            return text.replacingOccurrences(of: state.clientIdentifier, with: "<redacted-client>")
+    /// Redact token-shaped values even when they were returned by the server
+    /// rather than supplied in a request header. Covers JSON/XML assignments,
+    /// bearer credentials, and token query parameters. If a sensitive
+    /// assignment has an unfamiliar shape, withhold the whole preview instead
+    /// of risking a partial token disclosure.
+    static func redactTokenShapes(in text: String) -> String {
+        let tokenKey = #"(?:authToken|accessToken|authenticationToken|refreshToken|deviceJWT|X-Plex-Token|token|jwt|authorization|access_token|auth_token|refresh_token)"#
+        let patterns: [(String, String)] = [
+            ("<(" + tokenKey + ")>[^<]*(</" + tokenKey + ")>?", "<redacted-token>"),
+            (#"([?&]"# + tokenKey + #"=[^&\"' ]+"#, "$1<redacted-token>"),
+            (#"([\"']?"# + tokenKey + #"[\"']?\s*[:=]\s*)([\"'])([^\"']*)\2"#, "$1$2<redacted-token>$2"),
+            (#"Bearer\s+[A-Za-z0-9._~+/=-]+"#, "Bearer <redacted-token>"),
+            (#"([\"']?"# + tokenKey + #"[\"']?\s*[:=]\s*[\"']?)[^,\s}\"'&]+"#, "$1<redacted-token>"),
+        ]
+        var result = text
+        for (pattern, template) in patterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { continue }
+            let range = NSRange(result.startIndex..., in: result)
+            result = regex.stringByReplacingMatches(in: result, range: range, withTemplate: template)
         }
-        return text
+
+        // A quoted value may contain spaces, and an unquoted value may contain
+        // punctuation not handled by the replacement above. Detect any value
+        // left other than the exact placeholder and fail closed.
+        let checkPattern = tokenKey + #"\s*[:=]\s*(?:\"([^\"]*)\"|'([^']*)'|([^,}&]+))"#
+        if let check = try? NSRegularExpression(pattern: checkPattern, options: [.caseInsensitive]) {
+            let range = NSRange(result.startIndex..., in: result)
+            for match in check.matches(in: result, range: range) {
+                for group in 1...3 {
+                    guard match.range(at: group).location != NSNotFound,
+                          let valueRange = Range(match.range(at: group), in: result) else { continue }
+                    if String(result[valueRange]) != "<redacted-token>" {
+                        return "<redacted token-bearing response>"
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /// Body preview for logs with known credentials, the client identifier,
+    /// and token-shaped response fields redacted. Valid JSON is sanitized as a
+    /// tree before serialization, so quoted values and nested token fields are
+    /// covered even when they contain whitespace or escapes.
+    func redactedBodyPreview(_ data: Data, limit: Int = 500) -> String {
+        var text: String
+        if let json = try? JSONSerialization.jsonObject(with: data) {
+            guard let safeData = try? JSONSerialization.data(withJSONObject: Self.sanitize(json),
+                                                              options: [.sortedKeys]),
+                  let decoded = String(data: safeData, encoding: .utf8) else {
+                return "<redacted token-bearing response>"
+            }
+            text = decoded
+        } else {
+            text = String(data: data, encoding: .utf8) ?? "<non-UTF8: \(data.count) bytes>"
+        }
+        for secret in sensitiveHeaderValues {
+            if !secret.isEmpty { text = text.replacingOccurrences(of: secret, with: "<redacted-token>") }
+        }
+        if let token = state.authToken, !token.isEmpty {
+            text = text.replacingOccurrences(of: token, with: "<redacted-token>")
+        }
+        text = Self.redactTokenShapes(in: text)
+        if !state.clientIdentifier.isEmpty && text.contains(state.clientIdentifier) {
+            text = text.replacingOccurrences(of: state.clientIdentifier, with: "<redacted-client>")
+        }
+        return String(text.prefix(max(0, limit)))
     }
 
     /// Resolve the first item's id. The captured PMS 1.43.6 shape uses
@@ -1051,10 +1135,11 @@ final class Probe {
         return nil
     }
 
-    /// JSON object for fixture writing, or the raw text if it isn't JSON.
+    /// JSON object for fixture writing. Non-JSON error bodies are withheld:
+    /// they may echo a bearer token and are not needed for shape diagnostics.
     static func objOrRaw(_ data: Data) -> Any {
         if let obj = JSON.object(data) { return obj }
-        return String(data: data, encoding: .utf8) ?? "<non-UTF8: \(data.count) bytes>"
+        return "<non-JSON response withheld>"
     }
 
     /// Best-effort cleanup: remove the queue itself so nothing can keep running.
@@ -1077,7 +1162,7 @@ final class Probe {
                            platform: String? = nil,
                            pollRounds: Int = 8, pollIntervalSeconds: Double = 2.0) async throws {
         try requireLiveProbe(command: "download-queue")
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken, !token.isEmpty else { throw CommandError("No per-server token") }
         var headers = serverAuthHeaders(token)
@@ -1203,7 +1288,7 @@ final class Probe {
                             "etag": mHTTP.value(forHTTPHeaderField: "ETag") ?? "",
                             "bytes": mData.count,
                             "headers": capturedHeaders(mHTTP),
-                            "bodyPreview": String(data: mData.prefix(200), encoding: .utf8) ?? "",
+                            "bodyPreview": redactedBodyPreview(mData, limit: 200),
                         ]
                         if mHTTP.statusCode == 503 {
                             print("    media probe -> 503, Retry-After: \(retryAfter ?? "<none>") (backpressure)")
@@ -1286,7 +1371,7 @@ final class Probe {
     /// profile (the D14 gap) and is recorded as fixture-blocked, not fabricated.
     func entitlement(ratingKey: String, target: String, outDirectory: URL) async throws {
         try requireLiveProbe(command: "entitlement")
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken, !token.isEmpty else { throw CommandError("No per-server token") }
         let headers = serverAuthHeaders(token)
@@ -1304,24 +1389,24 @@ final class Probe {
         badHeaders["X-Plex-Token"] = "amberclad-probe-invalid-token-0000000000"
         let (badData, badHTTP) = try await rawRequest(metaURL, headers: badHeaders, label: "metadata (bad token)")
         print("  bad token -> HTTP \(badHTTP.statusCode)")
-        print("    body: \(String(data: badData.prefix(300), encoding: .utf8) ?? "<non-UTF8>")")
+        print("    body: \(redactedBodyPreview(badData, limit: 300))")
         try Self.writeFixture([
             "scenario": "bad-token",
             "ratingKey": ratingKey,
             "status": badHTTP.statusCode,
-            "bodyPreview": String(data: badData.prefix(300), encoding: .utf8) ?? "",
+            "bodyPreview": redactedBodyPreview(badData, limit: 300),
         ], name: "entitlement-401.json", directory: outDirectory)
 
         // Removed/invalid key → expect 404. A ratingKey that does not exist.
         let bogusURL = try pmsURL(base, path: "library/metadata/999999999")
         let (bogusData, bogusHTTP) = try await rawRequest(bogusURL, headers: headers, label: "metadata (nonexistent key)")
         print("  nonexistent key -> HTTP \(bogusHTTP.statusCode)")
-        print("    body: \(String(data: bogusData.prefix(300), encoding: .utf8) ?? "<non-UTF8>")")
+        print("    body: \(redactedBodyPreview(bogusData, limit: 300))")
         try Self.writeFixture([
             "scenario": "nonexistent-key",
             "requestedKey": 999_999_999,
             "status": bogusHTTP.statusCode,
-            "bodyPreview": String(data: bogusData.prefix(300), encoding: .utf8) ?? "",
+            "bodyPreview": redactedBodyPreview(bogusData, limit: 300),
         ], name: "entitlement-404.json", directory: outDirectory)
 
         print("  NOTE: exists-but-restricted text needs a restricted test profile (D14 gap);")
@@ -1378,9 +1463,36 @@ final class Probe {
         if profiles.isEmpty, let doc = try? XMLDocument(data: data), let root = doc.rootElement() {
             profiles = Self.xmlProfiles(in: root)
         }
-        // Dedup by title (an element can match via both attribute and child).
-        var seen = Set<String>()
-        return profiles.filter { seen.insert($0.title.lowercased()).inserted }
+        return Self.deduplicateHomeProfiles(profiles)
+    }
+
+    /// The same element can match through both attribute and child paths.
+    /// Stable ids deduplicate that duplication without collapsing two
+    /// different profiles that happen to share a title.
+    static func deduplicateHomeProfiles(_ profiles: [HomeUserProfile]) -> [HomeUserProfile] {
+        var seenIDs = Set<String>()
+        return profiles.filter { profile in
+            profile.id.isEmpty || seenIDs.insert(profile.id).inserted
+        }
+    }
+
+    /// Pure selection policy shared by the live switch command and synthetic
+    /// tests: exact titles must be unique; a unique id/title prefix is allowed.
+    static func selectHomeProfile(_ profiles: [HomeUserProfile], query: String) throws -> HomeUserProfile {
+        let q = query.lowercased()
+        let exactMatches = profiles.filter { $0.title.lowercased() == q }
+        let prefixMatches = profiles.filter {
+            $0.title.lowercased().hasPrefix(q) || (!$0.id.isEmpty && $0.id.lowercased().hasPrefix(q))
+        }
+        if exactMatches.count == 1 { return exactMatches[0] }
+        if exactMatches.count > 1 {
+            throw CommandError("Ambiguous user title \"\(query)\": use a unique id prefix instead.")
+        }
+        if prefixMatches.count == 1 { return prefixMatches[0] }
+        if prefixMatches.isEmpty {
+            throw CommandError("No home user matches \"\(query)\". Run `home-users` to list profiles.")
+        }
+        throw CommandError("Ambiguous user \"\(query)\": \(prefixMatches.map(\.title).joined(separator: ", "))")
     }
 
     /// Map a JSON profile dict (title/name + optional capability flags).
@@ -1470,16 +1582,7 @@ final class Probe {
     /// Shared by `as-user` and `discover-search --roundtrip --user`.
     func switchToHomeUser(_ userQuery: String) async throws -> (profile: HomeUserProfile, token: String, switchStatus: Int) {
         let profiles = try await fetchHomeUsers()
-        let q = userQuery.lowercased()
-        let exact = profiles.first(where: { $0.title.lowercased() == q })
-        let prefixMatches = profiles.filter {
-            $0.title.lowercased().hasPrefix(q) || (!$0.id.isEmpty && $0.id.lowercased().hasPrefix(q))
-        }
-        let chosen: HomeUserProfile
-        if let exact { chosen = exact }
-        else if prefixMatches.count == 1 { chosen = prefixMatches[0] }
-        else if prefixMatches.isEmpty { throw CommandError("No home user matches \"\(userQuery)\". Run `home-users` to list profiles.") }
-        else { throw CommandError("Ambiguous user \"\(userQuery)\": \(prefixMatches.map(\.title).joined(separator: ", "))") }
+        let chosen = try Self.selectHomeProfile(profiles, query: userQuery)
 
         guard let accountToken = state.authToken, !accountToken.isEmpty else { throw CommandError("Not signed in. Run `login` first.") }
         var switchHeaders = identityHeaders()
@@ -1533,7 +1636,7 @@ final class Probe {
         print("  switch -> HTTP \(switchStatus); user token acquired (memory-only, never printed)")
 
         // 2. Identify the target server unauthenticated (mirrors findServer).
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let (idData, _) = try await rawRequest(base.appendingPathComponent("identity"), headers: ["Accept": "application/json"], label: "Server identity")
         guard let rawIdentity = JSON.object(idData) else { throw CommandError("Identity response was not JSON") }
         let identity = (rawIdentity["MediaContainer"] as? [String: Any]) ?? rawIdentity
@@ -1651,7 +1754,7 @@ final class Probe {
 
     /// Resolve a PMS server context for the activity probes (mirrors getPath).
     func activityContext(target: String) async throws -> ServerContext {
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken, !token.isEmpty else { throw CommandError("No per-server token") }
         return ServerContext(server: server, token: token, baseURL: base)
@@ -1857,7 +1960,7 @@ final class Probe {
     }
 
     func decisionTest(_ ratingKey: String, target: String, hasMDE: Bool, platform: String) async throws {
-        let base = parseTarget(target)
+        let base = try parseTarget(target)
         let server = try await findServer(matching: base)
         guard let token = server.accessToken else { throw CommandError("No per-server token") }
 
@@ -1911,8 +2014,7 @@ final class Probe {
         print("GET decision rk=\(ratingKey) mode=\(hasMDE ? "MDE(hasMDE=1)" : "legacy") platform=\(platform)")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CommandError("Non-HTTP response") }
-        var text = String(data: data, encoding: .utf8) ?? "<non-UTF8: \(data.count) bytes>"
-        if let cleaned = Self.sanitize(text) as? String { text = cleaned }
+        let text = redactedBodyPreview(data, limit: 6000)
         print("HTTP \(http.statusCode) · \(text.count) bytes")
 
         // Summary of the decision attributes, then the (sanitized, truncated) XML.
@@ -2195,6 +2297,7 @@ final class Probe {
         var addPreview = ""
         var removeStatus = 0
         var removePreview = ""
+        var removeEstablished = false
         if alreadyWatchlisted {
             print("    item already watchlisted — skipping add and remove (net-zero preserved)")
         } else {
@@ -2205,6 +2308,9 @@ final class Probe {
             addStatus = addHTTP.statusCode
             addPreview = redactedBodyPreview(addData, limit: 120)
             print("    addToWatchlist -> HTTP \(addStatus): \(addPreview)")
+            guard (200..<300).contains(addStatus) else {
+                throw CommandError("addToWatchlist failed (HTTP \(addStatus)) — refusing remove/cleanup")
+            }
         }
         // Read membership BETWEEN the two mutations (verifier follow-up
         // 2026-12-29): an after-add read taken post-remove sees the removed
@@ -2215,6 +2321,15 @@ final class Probe {
         print("    userState body: \(afterAdd.preview)")
 
         if !alreadyWatchlisted {
+            // Only a confirmed transition caused by this run authorizes the
+            // remove. If the add or post-add read is ambiguous, stop rather
+            // than deleting membership another actor may own.
+            guard (200..<300).contains(afterAdd.status),
+                  afterAdd.watchlisted == true,
+                  afterAddCount > beforeCount else {
+                throw CommandError("post-add membership was not confirmed — refusing remove/cleanup")
+            }
+            removeEstablished = true
             guard let removeURL = URL(string: "https://discover.provider.plex.tv/actions/removeFromWatchlist?ratingKey=\(ratingKey)") else {
                 throw CommandError("Invalid removeFromWatchlist URL")
             }
@@ -2236,7 +2351,10 @@ final class Probe {
         let verdict: String
         if alreadyWatchlisted {
             verdict = "SKIPPED — catalog item already watchlisted; add/remove not performed (net-zero preserved)"
-        } else if addAccepted, removeAccepted, afterAddCount > beforeCount, afterRemoveCount == beforeCount {
+        } else if removeEstablished, addAccepted, removeAccepted,
+                  afterAdd.watchlisted == true, afterAddCount > beforeCount,
+                  (200..<300).contains(afterRemove.status), afterRemove.watchlisted == false,
+                  afterRemoveCount == beforeCount {
             verdict = "PASS — search ratingKey added to and removed from the live watchlist (count \(beforeCount) → \(afterAddCount) → \(beforeCount), net-zero)"
         } else {
             verdict = "INCONCLUSIVE — inspect statuses/counts above"

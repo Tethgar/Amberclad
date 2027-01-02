@@ -100,7 +100,7 @@ enum TransferOutcome: Sendable, Equatable {
 actor PartTransferSink: DownloadSink {
     private let fileSystem: any DownloadFileSystem
     private let partURL: URL
-    private let expectedTotal: Int64?
+    private var expectedTotal: Int64?
     private let resumeOffset: Int64
 
     private var outcome: TransferOutcome?
@@ -119,14 +119,17 @@ actor PartTransferSink: DownloadSink {
     /// moment the head arrives — not only at completion — which is what makes
     /// `If-Range` available when a paused/interrupted transfer later resumes.
     private let onValidators: (@Sendable (String?, String?) async -> Void)?
+    /// Transfer generation owns validator writes as well as byte writes.
+    private let generation: Int
 
     init(fileSystem: any DownloadFileSystem, partURL: URL,
-         expectedTotal: Int64?, resumeOffset: Int64,
+         expectedTotal: Int64?, resumeOffset: Int64, generation: Int,
          onValidators: (@Sendable (String?, String?) async -> Void)? = nil) {
         self.fileSystem = fileSystem
         self.partURL = partURL
         self.expectedTotal = expectedTotal
         self.resumeOffset = resumeOffset
+        self.generation = generation
         self.onValidators = onValidators
     }
 
@@ -141,21 +144,47 @@ actor PartTransferSink: DownloadSink {
     func didReceiveResponse(facts: RangeResponseFacts) async throws -> TransferDirective {
         // Already terminal (abort/complete earlier) or invalidated? Stop.
         if outcome != nil || invalidated { return .abort(TransferError.cancelled) }
-        // Capture the response validators for persistence + a later If-Range.
-        responseETag = facts.etag
-        responseLastModified = facts.lastModified
-        if let onValidators {
-            await onValidators(facts.etag, facts.lastModified)
+        // A 416 can be the first response to reveal the resource total when
+        // Compatible queue metadata did not include one. Never use an error
+        // body's Content-Length; only a 2xx length or Content-Range total is
+        // resource metadata. Carrying it into finalization prevents an
+        // oversized partial from being accepted with an unknown partSize.
+        if expectedTotal == nil {
+            expectedTotal = facts.contentRange?.total
+                ?? (facts.statusCode >= 200 && facts.statusCode < 300 ? facts.contentLength : nil)
+                ?? facts.unsatisfiedTotal
         }
         let decision = DownloadRangePolicy.decide(facts: facts,
                                                   resumeOffset: resumeOffset,
                                                   expectedTotal: expectedTotal)
         switch decision {
         case .append(let offset):
+            // Validators belong only to an accepted response. Assign both
+            // values, including nil, so an omitted validator clears stale state.
+            responseETag = facts.etag
+            responseLastModified = facts.lastModified
+            if let onValidators {
+                await onValidators(facts.etag, facts.lastModified)
+            }
             return .append(offset: offset)
         case .restartFromZero:
-            // Drop the partial; appends below recreate it from byte 0.
-            try? fileSystem.removeIfExists(at: partURL)
+            // Removal is mandatory: appending after a failed removal would
+            // mix two different resources in one partial file.
+            do {
+                try fileSystem.removeIfExists(at: partURL)
+            } catch {
+                let transferError = TransferError.fileFailure(for: error)
+                guard case .fileFailure(let kind) = transferError else {
+                    return .abort(transferError)
+                }
+                outcome = .failed(kind: kind, message: kind.userMessage)
+                return .abort(transferError)
+            }
+            responseETag = facts.etag
+            responseLastModified = facts.lastModified
+            if let onValidators {
+                await onValidators(facts.etag, facts.lastModified)
+            }
             bytesReceived = 0
             return .restart
         case .alreadyComplete:
@@ -173,7 +202,15 @@ actor PartTransferSink: DownloadSink {
 
     func didReceiveData(_ data: Data) async throws {
         guard outcome == nil, !invalidated else { return }
-        try fileSystem.append(data: data, to: partURL)
+        do {
+            try fileSystem.append(data: data, to: partURL)
+        } catch {
+            if error is CancellationError { throw error }
+            // Injected file systems may throw a raw POSIX/Foundation error.
+            // Normalize it here so the engine cannot mislabel a local write
+            // failure as a network failure.
+            throw TransferError.fileFailure(for: error)
+        }
         bytesReceived += Int64(data.count)
     }
 
@@ -193,6 +230,8 @@ actor PartTransferSink: DownloadSink {
                               message: snippet.isEmpty ? kind.userMessage : snippet)
         case .writeFailure:
             outcome = .failed(kind: .diskFull, message: DownloadFailureKind.diskFull.userMessage)
+        case .fileFailure(let kind):
+            outcome = .failed(kind: kind, message: kind.userMessage)
         case .invalidResponse(let detail):
             outcome = .failed(kind: .serverError, message: detail)
         case .cancelled:
@@ -205,6 +244,10 @@ actor PartTransferSink: DownloadSink {
     /// The terminal outcome once the transport has returned (nil if still
     /// running or cancelled without a verdict).
     func currentOutcome() -> TransferOutcome? { outcome }
+
+    /// The resource total learned from an accepted response (including a 416),
+    /// when the row did not already know its expected size.
+    func capturedExpectedTotal() -> Int64? { expectedTotal }
 
     /// The ETag observed on the response head, if any.
     func capturedETag() -> String? { responseETag }
@@ -271,6 +314,14 @@ public actor DownloadEngine {
     /// otherwise a stale backpressure upsert would clobber the fetch's
     /// `.downloading` row.
     var inFlightCycles: Set<String> = []
+    /// The generation owned by each active Compatible queue cycle. It is
+    /// shared with the later byte fetch so queue polling and transfer startup
+    /// cannot validate different generations of the same row.
+    var compatibleCycleGenerations: [String: Int] = [:]
+    /// Original-variant resolve/start claim. Unlike activeTasks, this is set
+    /// before the resolver await and remains set until the transfer is
+    /// registered, preventing two pumps from passing the post-resolve check.
+    var inFlightStarts: Set<String> = []
 
     /// Installs (or clears) the Compatible-variant queue client.
     public func setCompatibleQueueClient(_ client: (any DownloadQueueClient)?) {
@@ -328,6 +379,7 @@ public actor DownloadEngine {
         activeSinks.removeAll()
         transferGenerations.removeAll() // no live transfers; prune so the map
                                         // does not accumulate a per-row entry
+        compatibleCycleGenerations.removeAll()
         if let scope = activeScope {
             await normalizeInterrupted(scope)
         }
@@ -398,7 +450,9 @@ public actor DownloadEngine {
         let relativePath = DownloadPaths.mediaRelativePath(
             title: item.title, year: item.year, ratingKey: item.ratingKey,
             profileLabel: variant.label, container: snapshot.container,
-            partIndex: partIndex, partCount: snapshot.partCount)
+            partIndex: partIndex, partCount: snapshot.partCount,
+            versionID: DownloadPaths.versionIdentity(item: item, mediaIndex: mediaIndex,
+                                                      partIndex: partIndex))
         let tempRelativePath = DownloadPaths.partialRelativePath(id: id)
         let posterPath = DownloadPaths.artworkRelativePath(id: id, kind: .poster)
         let backdropPath = DownloadPaths.artworkRelativePath(id: id, kind: .backdrop)
@@ -463,14 +517,18 @@ public actor DownloadEngine {
                                                                 now: nowInt(), attempts: record.attempts) else {
             throw DownloadError.invalidTransition(status: record.status, attempted: "pause")
         }
+        // Retire the row before the first suspension. Compatible queue cycles
+        // and original resolvers use this same generation fence.
+        retireGeneration(id)
+        compatibleCycleGenerations.removeValue(forKey: id)
         if let sink = activeSinks[id] { await sink.invalidate() }
         activeSinks.removeValue(forKey: id)
         activeTasks[id]?.cancel()
         activeTasks.removeValue(forKey: id)
-        // The row stays but its transfer is superseded: advance the generation
-        // so an in-flight outcome from the old one is unconditionally stale
-        // (a non-cancellable transport can still deliver it later).
-        retireGeneration(id)
+        // The row stays but its transfer is superseded: the generation was
+        // advanced above so an in-flight outcome from the old one is
+        // unconditionally stale (a non-cancellable transport can still deliver
+        // it later).
         record.status = transition.status
         record.updatedAt = nowInt()
         try await store.upsert(record)
@@ -484,6 +542,10 @@ public actor DownloadEngine {
                                                                 now: nowInt(), attempts: record.attempts) else {
             throw DownloadError.invalidTransition(status: record.status, attempted: "resume")
         }
+        // A resume is a new operation, even if an older queue cycle has not
+        // returned yet. Invalidate it before publishing the queued state.
+        retireGeneration(id)
+        compatibleCycleGenerations.removeValue(forKey: id)
         record.status = transition.status
         record.nextAttemptAt = nil
         record.updatedAt = nowInt()
@@ -499,6 +561,8 @@ public actor DownloadEngine {
                                                                 now: nowInt(), attempts: record.attempts) else {
             throw DownloadError.invalidTransition(status: record.status, attempted: "retry")
         }
+        retireGeneration(id)
+        compatibleCycleGenerations.removeValue(forKey: id)
         // Compatible: ask the server to restart the queue item before
         // re-polling (best effort — the cycle re-adds a gone item).
         if record.variant == .compatible, let itemID = record.queueItemID,
@@ -527,6 +591,10 @@ public actor DownloadEngine {
                                                                 now: nowInt(), attempts: record.attempts) else {
             throw DownloadError.invalidTransition(status: record.status, attempted: "cancel")
         }
+        // Invalidate queue polling before the queue DELETE await; a late cycle
+        // must not write a row that this action is about to remove.
+        retireGeneration(id)
+        compatibleCycleGenerations.removeValue(forKey: id)
         // Compatible: tell the server's queue to drop the item (best effort —
         // the local cancel must not fail on a queue cleanup error).
         if record.variant == .compatible, let itemID = record.queueItemID,
@@ -537,18 +605,30 @@ public actor DownloadEngine {
                 }
             } catch { /* queue lookup failed — the local cancel proceeds */ }
         }
+        // Delete the row before removing files. If the store delete fails, the
+        // row and its files remain consistent and the active transfer is left
+        // untouched. After a successful delete, invalidate before file removal
+        // so a non-cancellable writer cannot recreate the partial.
+        try await store.delete(id: id, scope: scope)
         if let sink = activeSinks[id] { await sink.invalidate() }
         activeSinks.removeValue(forKey: id)
         activeTasks[id]?.cancel()
         activeTasks.removeValue(forKey: id)
-        // The row leaves the store: prune the generation (no leak) — which also
-        // makes any in-flight outcome from an earlier generation stale.
         transferGenerations.removeValue(forKey: id)
+        var cleanupFailed = false
         if transition.removesFiles {
-            try? fileSystem.removeIfExists(at: partURL(for: record))
+            do {
+                try deleteRecordFiles(record)
+            } catch {
+                cleanupFailed = true
+            }
         }
-        try await store.delete(id: id, scope: scope)
+        // The row is already gone. Always pump the next eligible row, then
+        // report incomplete file cleanup without skipping queue progress.
         await pump()
+        if cleanupFailed {
+            throw DownloadError.transferFailure("One or more download files could not be removed.")
+        }
     }
 
     public func delete(id: String) async throws {
@@ -559,52 +639,69 @@ public actor DownloadEngine {
                                                                 now: nowInt(), attempts: record.attempts) else {
             throw DownloadError.invalidTransition(status: record.status, attempted: "delete")
         }
+        retireGeneration(id)
+        compatibleCycleGenerations.removeValue(forKey: id)
+        try await store.delete(id: id, scope: scope)
         if let sink = activeSinks[id] { await sink.invalidate() }
         activeSinks.removeValue(forKey: id)
         activeTasks[id]?.cancel()
         activeTasks.removeValue(forKey: id)
-        // The row leaves the store: prune the generation (no leak) — which also
-        // makes any in-flight outcome from an earlier generation stale.
         transferGenerations.removeValue(forKey: id)
+        var cleanupFailed = false
         if transition.removesFiles {
-            try? fileSystem.removeIfExists(at: partURL(for: record))
-            if let relative = record.relativePath, let root = rootProvider(record.rootKind) {
-                try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: relative))
-            }
-            if let poster = record.artworkPosterPath, let root = rootProvider(record.rootKind) {
-                try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: poster))
-            }
-            if let backdrop = record.artworkBackdropPath, let root = rootProvider(record.rootKind) {
-                try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: backdrop))
+            do {
+                try deleteRecordFiles(record)
+            } catch {
+                cleanupFailed = true
             }
         }
-        try await store.delete(id: id, scope: scope)
         await pump()
+        if cleanupFailed {
+            throw DownloadError.transferFailure("One or more download files could not be removed.")
+        }
     }
 
     /// Removes every completed download in the scope (files + rows).
     public func clearFinished() async throws {
         guard let scope = activeScope else { return }
-        let records = (try? await store.records(scope: scope)) ?? []
+        let records = try await store.records(scope: scope)
+        var cleanupFailed = false
         for record in records where record.status == .completed {
-            await deleteRecordFiles(record)
-            try? await store.delete(id: record.id, scope: scope)
+            // Row-first ordering ensures a failed store delete cannot leave a
+            // row pointing at an already-missing final file.
+            try await store.delete(id: record.id, scope: scope)
+            do {
+                try deleteRecordFiles(record)
+            } catch {
+                cleanupFailed = true
+            }
         }
         await pump()
+        if cleanupFailed {
+            throw DownloadError.transferFailure("One or more download files could not be removed.")
+        }
     }
 
-    private func deleteRecordFiles(_ record: DownloadRecord) async {
-        guard let root = rootProvider(record.rootKind) else { return }
-        if let relative = record.relativePath {
-            try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: relative))
+    /// Removes all files for a row, attempting every path and reporting an
+    /// incomplete cleanup. The caller deletes the row first, so a failure can
+    /// never leave a live row pointing at a missing file.
+    private func deleteRecordFiles(_ record: DownloadRecord) throws {
+        guard let root = rootProvider(record.rootKind) else {
+            throw DownloadError.transferFailure("The download folder is unavailable.")
         }
-        if let poster = record.artworkPosterPath {
-            try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: poster))
+        var failed = false
+        let urls = [
+            record.relativePath.map { DownloadPaths.resolve(root, relativePath: $0) },
+            record.artworkPosterPath.map { DownloadPaths.resolve(root, relativePath: $0) },
+            record.artworkBackdropPath.map { DownloadPaths.resolve(root, relativePath: $0) },
+            partURL(for: record),
+        ].compactMap { $0 }
+        for url in urls {
+            do { try fileSystem.removeIfExists(at: url) } catch { failed = true }
         }
-        if let backdrop = record.artworkBackdropPath {
-            try? fileSystem.removeIfExists(at: DownloadPaths.resolve(root, relativePath: backdrop))
+        if failed {
+            throw DownloadError.transferFailure("One or more download files could not be removed.")
         }
-        try? fileSystem.removeIfExists(at: partURL(for: record))
     }
 
     /// On-demand integrity check of a completed download.
@@ -628,14 +725,23 @@ public actor DownloadEngine {
     /// then clears the rows. Returns one result per wiped scope.
     public func wipeScope() async throws -> [DownloadWipeResult] {
         guard let scope = activeScope else { return [] }
-        let records = (try? await store.records(scope: scope)) ?? []
+        let records = try await store.records(scope: scope)
+        // Wipe the rows first. A failed wipe leaves both rows and files intact;
+        // after success, invalidate writers before attempting file cleanup.
+        let result = try await store.wipeScope(scope)
         for (_, sink) in activeSinks { await sink.invalidate() }
         for (_, task) in activeTasks { task.cancel() }
         activeTasks.removeAll()
         activeSinks.removeAll()
-        transferGenerations.removeAll() // every row leaves; prune the whole map
-        for record in records { await deleteRecordFiles(record) }
-        let result = try await store.wipeScope(scope)
+        transferGenerations.removeAll()
+        compatibleCycleGenerations.removeAll()
+        var cleanupFailed = false
+        for record in records {
+            do { try deleteRecordFiles(record) } catch { cleanupFailed = true }
+        }
+        if cleanupFailed {
+            throw DownloadError.transferFailure("One or more download files could not be removed after the scope wipe.")
+        }
         return [result]
     }
 
@@ -664,7 +770,9 @@ public actor DownloadEngine {
         let nowSeconds = nowInt()
         var eligible: [DownloadRecord] = []
         for record in records {
-            guard activeTasks[record.id] == nil else { continue } // already running
+            guard activeTasks[record.id] == nil,
+                  !inFlightStarts.contains(record.id),
+                  !inFlightCycles.contains(record.id) else { continue }
             switch record.status {
             case .queued:
                 // Compatible rows also wait on the server's queue: the
@@ -686,7 +794,8 @@ public actor DownloadEngine {
             }
         }
         eligible.sort { $0.createdAt < $1.createdAt } // FIFO
-        let slots = preferences.maxConcurrent - activeTasks.count
+        let claimed = Set(activeTasks.keys).union(inFlightStarts).union(inFlightCycles).count
+        let slots = preferences.maxConcurrent - claimed
         guard slots > 0 else { return }
         for record in eligible.prefix(slots) {
             await startRecord(record)
@@ -708,9 +817,11 @@ public actor DownloadEngine {
     /// cause a generation number to be reused while an older in-flight
     /// transfer still carries it (the dict maps rowId → *current* generation
     /// for the equality gate; the counter guarantees uniqueness).
-    private func retireGeneration(_ recordID: String) {
+    @discardableResult
+    func retireGeneration(_ recordID: String) -> Int {
         nextGeneration += 1
         transferGenerations[recordID] = nextGeneration
+        return nextGeneration
     }
 
     // MARK: - One transfer
@@ -723,10 +834,10 @@ public actor DownloadEngine {
     /// cancel/resume can neither append to the `.part` nor clobber the live
     /// task's entry.
     func beginTransfer(recordID: String, httpRequest: DownloadHTTPRequest,
-                       sink: PartTransferSink, partURL: URL, finalURL: URL?, root: URL) {
-        nextGeneration += 1 // monotonic: never reuse a number a pruned entry
-                            // could have handed out again
-        let generation = nextGeneration
+                       sink: PartTransferSink, partURL: URL, finalURL: URL?, root: URL,
+                       generation: Int) {
+        // The caller claimed this monotonic generation before any resolver or
+        // queue await; the sink carries the same value for validator fencing.
         transferGenerations[recordID] = generation
         activeSinks[recordID] = sink
         let capturedTransport = transport
@@ -734,22 +845,32 @@ public actor DownloadEngine {
             do {
                 try await capturedTransport.run(httpRequest, sink: sink)
             } catch {
+                // A sink exception must also close the write gate on every exit
+                // path, including transports that throw before didFail.
+                await sink.invalidate()
                 await self.handleSetupFailure(recordID: recordID, error: error, generation: generation)
                 return
             }
             let outcome = await sink.currentOutcome()
+            let resourceTotal = await sink.capturedExpectedTotal()
             let etag = await sink.capturedETag()
             let lastModified = await sink.capturedLastModified()
             await self.handleTransferOutcome(recordID: recordID, outcome: outcome,
                                              generation: generation,
                                              partURL: partURL, finalURL: finalURL, root: root,
+                                             resourceTotal: resourceTotal,
                                              etag: etag, lastModified: lastModified)
         }
         activeTasks[recordID] = task
     }
 
     private func startRecord(_ record: DownloadRecord) async {
-        guard activeScope != nil else { return }
+        // Claim before any await, including the compatible queue cycle and the
+        // original resolver. The defer runs only after transfer registration or
+        // an abort, so overlapping pumps cannot both pass the status check.
+        guard inFlightStarts.insert(record.id).inserted else { return }
+        defer { inFlightStarts.remove(record.id) }
+        guard let scope = activeScope else { return }
         // Compatible-variant rows poll the server's `/downloadQueue` item
         // first; the byte fetch starts through the same transfer machinery
         // once the item is ready (Step 11).
@@ -771,7 +892,7 @@ public actor DownloadEngine {
         let partURL = DownloadPaths.resolve(root, relativePath: record.tempRelativePath ?? DownloadPaths.partialRelativePath(id: record.id))
         let finalURL = record.relativePath.map { DownloadPaths.resolve(root, relativePath: $0) }
 
-        let resumeOffset = fileSystem.size(at: partURL) ?? 0
+        var resumeOffset = fileSystem.size(at: partURL) ?? 0
         let expectedTotal = record.partSize
 
         // Already on disk (resume past the end): finalise without a transfer.
@@ -787,7 +908,7 @@ public actor DownloadEngine {
         // covers a fresh start and any re-pump). Without it, a finishing
         // earlier transfer could finalize/fail the row in the window between
         // this start's `.downloading` upsert and its `beginTransfer`.
-        retireGeneration(record.id)
+        let startGeneration = retireGeneration(record.id)
 
         // Re-resolve from live metadata before every start/resume.
         let request = DownloadResolveRequest(ratingKey: record.ratingKey,
@@ -798,28 +919,32 @@ public actor DownloadEngine {
         do {
             source = try await resolve(request)
         } catch {
-            await handleStartFailure(record, error: error, partURL: partURL)
+            await handleStartFailure(recordID: record.id, scope: scope,
+                                     generation: startGeneration, error: error)
             return
         }
 
-        // Re-check the row after the resolve await. The resolve suspended the
-        // actor, so a pause / cancel / delete (or a deactivate) may have landed
-        // while we awaited — and `.queued → paused` is a legal transition. If
-        // the row is no longer startable, abort: never overwrite the user's
-        // action with a `.downloading` upsert plus a transfer that has no sink
-        // yet to invalidate. (`.failed` stays startable: a transient backoff
-        // retry legitimately begins from `.failed`, matching `pump`'s
-        // eligibility, so it is not treated as "no longer startable".)
-        guard let scope = activeScope else { return }
+        // The resolver suspended the actor. Revalidate both the generation and
+        // the current row before any further write; pause/cancel/delete/wipe/
+        // deactivate all invalidate this claim. Use the fresh row, never the
+        // pre-await snapshot, for the subsequent upsert.
+        guard activeScope == scope,
+              transferGenerations[record.id] == startGeneration else { return }
         guard let current = try? await store.record(id: record.id, scope: scope) else { return }
-        guard current.status == .queued || current.status == .failed else { return }
+        guard activeScope == scope,
+              transferGenerations[record.id] == startGeneration,
+              current.status == .queued || current.status == .failed else { return }
+
+        // The partial length is disk truth and may have changed while the
+        // resolver was suspended; recompute it before constructing Range.
+        resumeOffset = fileSystem.size(at: partURL) ?? 0
 
         // Re-check space with the freshly resolved total.
-        let freshExpected = source.expectedSize ?? record.partSize
+        let freshExpected = source.expectedSize ?? current.partSize
         if let freshExpected, let available = fileSystem.freeCapacity(at: root) {
             let remaining = max(0, freshExpected - resumeOffset)
             if !DownloadSpacePolicy.isSufficient(remainingBytes: remaining, availableBytes: available) {
-                var full = record
+                var full = current
                 full.status = .failed
                 full.failureKind = .diskFull
                 full.errorMessage = DownloadFailureKind.diskFull.userMessage
@@ -832,15 +957,15 @@ public actor DownloadEngine {
         var headers = source.headers
         if resumeOffset > 0 {
             headers["Range"] = "bytes=\(resumeOffset)-"
-            if let etag = record.etag { headers["If-Range"] = etag }
+            if let etag = current.etag { headers["If-Range"] = etag }
         }
         let httpRequest = DownloadHTTPRequest(url: source.url, headers: headers)
 
         // Persist the freshly resolved part key + size as diagnostics.
-        var refreshed = record
+        var refreshed = current
         refreshed.partKey = source.partKey
-        refreshed.partSize = source.expectedSize ?? record.partSize
-        refreshed.container = source.container ?? record.container
+        refreshed.partSize = source.expectedSize ?? current.partSize
+        refreshed.container = source.container ?? current.container
         refreshed.status = .downloading
         refreshed.startedAt = nowInt()
         refreshed.failureKind = nil
@@ -848,14 +973,20 @@ public actor DownloadEngine {
         refreshed.nextAttemptAt = nil
         refreshed.updatedAt = nowInt()
         try? await store.upsert(refreshed)
+        // The upsert itself suspends. A pause/cancel/delete/wipe may have won
+        // while it was in flight; never register a transfer for a stale row.
+        guard activeScope == scope,
+              transferGenerations[record.id] == startGeneration else { return }
 
         do {
             try fileSystem.ensureDirectory(at: DownloadPaths.partialDirectory(root))
         } catch {
+            let transferError = TransferError.fileFailure(for: error)
+            guard case .fileFailure(let failureKind) = transferError else { return }
             var denied = refreshed
             denied.status = .failed
-            denied.failureKind = .permissionDenied
-            denied.errorMessage = DownloadFailureKind.permissionDenied.userMessage
+            denied.failureKind = failureKind
+            denied.errorMessage = failureKind.userMessage
             denied.updatedAt = nowInt()
             try? await store.upsert(denied)
             return
@@ -863,23 +994,34 @@ public actor DownloadEngine {
 
         let sink = PartTransferSink(fileSystem: fileSystem, partURL: partURL,
                                     expectedTotal: freshExpected, resumeOffset: resumeOffset,
+                                    generation: startGeneration,
                                     onValidators: { etag, lastModified in
                                         await self.persistValidators(recordID: record.id,
+                                                                     generation: startGeneration,
                                                                      etag: etag, lastModified: lastModified)
                                     })
         beginTransfer(recordID: record.id, httpRequest: httpRequest, sink: sink,
-                      partURL: partURL, finalURL: finalURL, root: root)
+                      partURL: partURL, finalURL: finalURL, root: root,
+                      generation: startGeneration)
     }
 
     /// Persists a response's ETag / Last-Modified as soon as the head arrives,
     /// so a paused or interrupted transfer can advertise `If-Range` when it
     /// later resumes. A no-op when the response carried neither validator.
-    func persistValidators(recordID: String, etag: String?, lastModified: String?) async {
-        guard etag != nil || lastModified != nil else { return }
-        guard let scope = activeScope, let record = try? await store.record(id: recordID, scope: scope) else { return }
+    func persistValidators(recordID: String, generation: Int,
+                          etag: String?, lastModified: String?) async {
+        guard let scope = activeScope,
+              transferGenerations[recordID] == generation else { return }
+        guard let record = try? await store.record(id: recordID, scope: scope) else { return }
+        // Revalidate after the store await; a pause/cancel/wipe may have landed.
+        guard activeScope == scope,
+              transferGenerations[recordID] == generation,
+              record.status == .downloading else { return }
         var updated = record
-        if let etag { updated.etag = etag }
-        if let lastModified { updated.lastModified = lastModified }
+        // Both values are assigned: a new response without ETag/Last-Modified
+        // clears validators from an older resource instead of leaving stale ones.
+        updated.etag = etag
+        updated.lastModified = lastModified
         updated.updatedAt = nowInt()
         try? await store.upsert(updated)
     }
@@ -901,24 +1043,35 @@ public actor DownloadEngine {
         // surfacing TransferError.cancelled) is not a failure. `classifySetupError`
         // returns nil for it, so this path simply ends.
         guard let (kind, message) = classifySetupError(error) else { return }
-        guard let scope = activeScope, let record = try? await store.record(id: recordID, scope: scope) else { return }
-        guard record.status == .downloading else { return } // a user action already moved it on
+        guard let scope = activeScope,
+              let record = try? await store.record(id: recordID, scope: scope) else { return }
+        guard activeScope == scope,
+              transferGenerations[recordID] == nil,
+              record.status == .downloading else { return } // a user action already moved it on
         await applyFailure(record, kind: kind, message: message)
     }
 
     /// A resolve failure before the transfer starts: classify and record the
     /// failure (the row is still `queued`; `applyFailure` moves it to `failed`
     /// and keeps/removes the `.part` per the kind).
-    private func handleStartFailure(_ record: DownloadRecord, error: Error, partURL: URL) async {
-        // A resolve cancelled mid-flight (the task was cancelled while awaiting
-        // the resolver) is not a failure; `classifySetupError` returns nil for it.
+    private func handleStartFailure(recordID: String, scope: DownloadScope,
+                                    generation: Int, error: Error) async {
+        // A resolve cancelled mid-flight is not a failure. On every error path,
+        // re-read and fence the row: a late resolver throw after pause/cancel/
+        // delete/wipe/deactivate must not resurrect or fail a newer state.
         guard let (kind, message) = classifySetupError(error) else { return }
+        guard activeScope == scope,
+              transferGenerations[recordID] == generation,
+              let record = try? await store.record(id: recordID, scope: scope) else { return }
+        guard activeScope == scope,
+              transferGenerations[recordID] == generation,
+              record.status == .queued || record.status == .failed else { return }
         await applyFailure(record, kind: kind, message: message)
     }
 
     func handleTransferOutcome(recordID: String, outcome: TransferOutcome?, generation: Int,
                                partURL: URL, finalURL: URL?, root: URL,
-                               etag: String?, lastModified: String?) async {
+                               resourceTotal: Int64?, etag: String?, lastModified: String?) async {
         // A stale generation (superseded by a pause/cancel/resume while it ran)
         // must not clear the live task's bookkeeping or finalize a `.part` it
         // no longer owns.
@@ -932,18 +1085,26 @@ public actor DownloadEngine {
         // generation so a finished row does not leave a per-row entry behind
         // (a retry's `beginTransfer` starts a fresh generation).
         transferGenerations.removeValue(forKey: recordID)
-        guard let scope = activeScope, let record = try? await store.record(id: recordID, scope: scope) else {
+        guard let scope = activeScope,
+              let record = try? await store.record(id: recordID, scope: scope) else {
             return
         }
-        guard record.status == .downloading else {
+        guard activeScope == scope,
+              transferGenerations[recordID] == nil,
+              record.status == .downloading else {
             // Paused/cancelled/deleted by a user action while the transfer ran.
             await pump()
             return
         }
         // Persist the response validators so a later resume can send If-Range.
         var updated = record
-        if let etag { updated.etag = etag }
-        if let lastModified { updated.lastModified = lastModified }
+        // A 416 may have supplied the only known resource total. Persist it
+        // before finalization so the exact-size guard cannot be skipped.
+        if updated.partSize == nil { updated.partSize = resourceTotal }
+        // Assign both values, including nil: a new resource response that omits
+        // a validator must clear the previous resource's If-Range state.
+        updated.etag = etag
+        updated.lastModified = lastModified
         switch outcome {
         case .completed:
             await finalizeCompleted(updated, partURL: partURL, finalURL: finalURL, root: root)
@@ -1057,6 +1218,7 @@ public actor DownloadEngine {
                 let kind = DownloadRangePolicy.failureKind(forStatus: status)
                 return (kind, snippet.isEmpty ? kind.userMessage : snippet)
             case .writeFailure: return (.diskFull, DownloadFailureKind.diskFull.userMessage)
+            case .fileFailure(let kind): return (kind, kind.userMessage)
             case .invalidResponse(let detail): return (.serverError, detail)
             case .cancelled: return nil // cancellation, not a failure
             }

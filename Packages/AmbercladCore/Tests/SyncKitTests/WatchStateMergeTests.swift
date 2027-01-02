@@ -75,6 +75,26 @@ final class WatchStateMergeTests: XCTestCase {
         XCTAssertEqual(staleExplicit.playCount, 0)
     }
 
+    func testPendingExplicitZeroPositionSuppressesStaleServerOffset() {
+        let pendingWatched = local(positionMs: 0, watched: true, playCount: 1,
+                                   pending: true, source: .explicit)
+        let watched = WatchStateMerge.effective(
+            server: server(viewCount: 0, viewOffsetMs: 60_000),
+            local: pendingWatched, hasPendingLocal: true, activePlayheadMs: nil
+        )
+        XCTAssertEqual(watched.positionMs, 0, "pending mark-watched means start at zero, not the stale server offset")
+        XCTAssertEqual(watched.positionSource, .pendingLocal)
+
+        let pendingUnwatched = local(positionMs: 0, watched: false, playCount: 0,
+                                     pending: true, source: .explicit)
+        let unwatched = WatchStateMerge.effective(
+            server: server(viewCount: 1, viewOffsetMs: 60_000),
+            local: pendingUnwatched, hasPendingLocal: true, activePlayheadMs: nil
+        )
+        XCTAssertEqual(unwatched.positionMs, 0, "pending unwatch also suppresses the stale resume offset")
+        XCTAssertEqual(unwatched.positionSource, .pendingLocal)
+    }
+
     func testPendingPositionWinsForResume() {
         let pending = WatchStateMerge.effective(
             server: server(viewCount: 0, viewOffsetMs: 60_000),

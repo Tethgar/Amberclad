@@ -185,6 +185,10 @@ struct PlayerPageChrome: View {
                 EmptyView()
             }
         }
+        .task {
+            let window = NSApp.keyWindow ?? NSApp.mainWindow
+            isFullScreen = window?.styleMask.contains(.fullScreen) == true
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
             isFullScreen = true
         }

@@ -6,9 +6,10 @@ final class DownloadRangePolicyTests: XCTestCase {
     private let expectedTotal: Int64 = 10_000
 
     private func facts(status: Int, range: String? = nil, length: Int64? = nil,
-                       etag: String? = nil) -> RangeResponseFacts {
+                       etag: String? = nil, unsatisfiedTotal: Int64? = nil) -> RangeResponseFacts {
         RangeResponseFacts(statusCode: status,
                            contentRange: range.flatMap(ContentRange.parse),
+                           unsatisfiedTotal: unsatisfiedTotal,
                            contentLength: length, etag: etag)
     }
 
@@ -24,6 +25,9 @@ final class DownloadRangePolicyTests: XCTestCase {
         XCTAssertNil(ContentRange.parse("bytes nonsense"))
         XCTAssertNil(ContentRange.parse("0-10/20"))
         XCTAssertNil(ContentRange.parse(""))
+        XCTAssertEqual(ContentRange.unsatisfiedTotal("bytes */10000"), 10_000)
+        XCTAssertNil(ContentRange.unsatisfiedTotal("bytes */*"))
+        XCTAssertNil(ContentRange.unsatisfiedTotal("bytes 0-10/20"))
         // Case/space tolerance.
         XCTAssertEqual(ContentRange.parse("BYTES 0-10/20 ")?.firstByte, 0)
     }
@@ -110,15 +114,25 @@ final class DownloadRangePolicyTests: XCTestCase {
             facts: facts(status: 416, range: "bytes 10000-10000/10000"),
             resumeOffset: 10_000, expectedTotal: expectedTotal)
         XCTAssertEqual(decision, .alreadyComplete)
-        let noTotal = DownloadRangePolicy.decide(facts: facts(status: 416, length: 10_000),
-                                                 resumeOffset: 10_000, expectedTotal: nil)
-        XCTAssertEqual(noTotal, .alreadyComplete)
+        let unsatisfied = DownloadRangePolicy.decide(
+            facts: facts(status: 416, unsatisfiedTotal: 10_000),
+            resumeOffset: 10_000, expectedTotal: nil)
+        XCTAssertEqual(unsatisfied, .alreadyComplete)
+        let errorBodyLengthIsNotTotal = DownloadRangePolicy.decide(
+            facts: facts(status: 416, length: 10_000),
+            resumeOffset: 10_000, expectedTotal: nil)
+        XCTAssertEqual(errorBodyLengthIsNotTotal, .fail(kind: .serverError))
     }
 
     func test416BeforeEndRestarts() {
-        let decision = DownloadRangePolicy.decide(facts: facts(status: 416),
-                                                  resumeOffset: 5_000, expectedTotal: expectedTotal)
+        let decision = DownloadRangePolicy.decide(
+            facts: facts(status: 416, unsatisfiedTotal: 10_000),
+            resumeOffset: 5_000, expectedTotal: expectedTotal)
         XCTAssertEqual(decision, .restartFromZero)
+        let missingTotal = DownloadRangePolicy.decide(
+            facts: facts(status: 416), resumeOffset: 5_000, expectedTotal: expectedTotal)
+        XCTAssertEqual(missingTotal, .fail(kind: .serverError),
+                       "an unknown resource total fails safely instead of guessing from the error body")
     }
 
     func test416OnFreshRequestFails() {

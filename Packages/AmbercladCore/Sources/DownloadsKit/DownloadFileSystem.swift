@@ -82,36 +82,57 @@ public struct DefaultDownloadFileSystem: DownloadFileSystem {
     }
 
     public func ensureDirectory(at url: URL) throws {
-        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        } catch {
+            throw TransferError.fileFailure(for: error)
+        }
     }
 
     public func append(data: Data, to url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                withIntermediateDirectories: true)
-        if !FileManager.default.fileExists(atPath: url.path) {
-            // createFile fails if the parent is missing; ensureDirectory above
-            // guarantees it, but keep the guard for clarity.
-            guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
-                throw DownloadError.storeFailure("could not create \(url.lastPathComponent)")
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: url.path) {
+                guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
+                    throw TransferError.fileFailure(kind: .permissionDenied)
+                }
             }
+            let handle = try FileHandle(forWritingTo: url)
+            do {
+                try handle.seekToEnd()
+                try handle.write(contentsOf: data)
+                // Close explicitly so a close failure is classified rather than
+                // silently discarded by a defer.
+                try handle.close()
+            } catch {
+                try? handle.close()
+                throw error
+            }
+        } catch {
+            throw TransferError.fileFailure(for: error)
         }
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        handle.seekToEndOfFile()
-        handle.write(data)
     }
 
     public func removeIfExists(at url: URL) throws {
-        if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
+        do {
+            if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+            }
+        } catch {
+            throw TransferError.fileFailure(for: error)
         }
     }
 
     public func move(from source: URL, to destination: URL) throws {
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
+        do {
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            try FileManager.default.moveItem(at: source, to: destination)
+        } catch {
+            throw TransferError.fileFailure(for: error)
         }
-        try FileManager.default.moveItem(at: source, to: destination)
     }
 
     public func sha256(at url: URL) -> String? {

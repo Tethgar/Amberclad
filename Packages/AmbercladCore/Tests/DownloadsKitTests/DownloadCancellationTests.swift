@@ -480,6 +480,74 @@ final class DownloadCancellationTests: XCTestCase {
         XCTAssertNil(completed?.errorMessage)
     }
 
+    func testResolveFailureAfterPauseDoesNotOverwritePause() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let resolver = GatedResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                                        expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs,
+                                resolve: { req in try await resolver.resolve(req) })
+        await engine.activate(scope: scope)
+        let item = try episode()
+        let enqueueTask = Task<Void, Never> { _ = try? await engine.enqueue(item: item) }
+        let record = await waitForRow(ratingKey: item.ratingKey, store: store)
+        await waitForResolveCalls(1, resolver: resolver)
+        try await engine.pause(id: try XCTUnwrap(record).id)
+        resolver.fail(TransferError.transport("resolver failed after pause"))
+        _ = await enqueueTask.value
+
+        let after = try await store.record(id: record!.id, scope: scope)
+        XCTAssertEqual(after?.status, .paused)
+        XCTAssertTrue(transport.recordedRequests().isEmpty)
+    }
+
+    func testResolveFailureAfterCancelDoesNotResurrectRow() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let resolver = GatedResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                                        expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs,
+                                resolve: { req in try await resolver.resolve(req) })
+        await engine.activate(scope: scope)
+        let item = try episode()
+        let enqueueTask = Task<Void, Never> { _ = try? await engine.enqueue(item: item) }
+        let record = await waitForRow(ratingKey: item.ratingKey, store: store)
+        await waitForResolveCalls(1, resolver: resolver)
+        try await engine.cancel(id: try XCTUnwrap(record).id)
+        resolver.fail(TransferError.transport("resolver failed after cancel"))
+        _ = await enqueueTask.value
+
+        let after = try await store.record(id: record!.id, scope: scope)
+        XCTAssertNil(after)
+        XCTAssertTrue(transport.recordedRequests().isEmpty)
+    }
+
+    func testSecondPumpCannotStartDuplicateResolveOrTransfer() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 200, contentLength: testTotal),
+                              chunks: [payload(Int(testTotal), byte: 0x41)])
+        let resolver = GatedResolveStub(url: URL(string: "https://server.test/parts/file.mkv")!,
+                                        expectedSize: testTotal)
+        let engine = makeEngine(store: store, transport: transport, fs: fs,
+                                resolve: { req in try await resolver.resolve(req) })
+        await engine.activate(scope: scope)
+        let item = try episode()
+        let enqueueTask = Task<Void, Never> { _ = try? await engine.enqueue(item: item) }
+        _ = await waitForRow(ratingKey: item.ratingKey, store: store)
+        await waitForResolveCalls(1, resolver: resolver)
+
+        await engine.pump()
+        XCTAssertEqual(resolver.callCount(), 1, "the in-flight start claim blocks a second resolve")
+        resolver.release()
+        _ = await enqueueTask.value
+        XCTAssertEqual(transport.recordedRequests().count, 1,
+                       "only one original transfer is registered")
+    }
+
     // MARK: - Resolve-gated harness (Finding 3)
 
     /// Polls until the scope holds a row for `ratingKey` (the backgrounded
@@ -527,6 +595,7 @@ final class GatedResolveStub: @unchecked Sendable {
     private let lock = NSLock()
     private var pendingGate: CheckedContinuation<Void, Never>?
     private var released = false
+    private var failure: Error?
     private var calls = 0
     private let url: URL
     private let expectedSize: Int64?
@@ -550,6 +619,7 @@ final class GatedResolveStub: @unchecked Sendable {
             pendingGate = cont
             lock.unlock()
         }
+        if let failure { throw failure }
         return ResolvedDownloadSource(url: url, headers: [:], expectedSize: expectedSize,
                                       partKey: "resolved-part-key")
     }
@@ -564,6 +634,17 @@ final class GatedResolveStub: @unchecked Sendable {
     /// safe to call before the resolve reaches the gate (it then does not suspend).
     func release() {
         lock.lock()
+        released = true
+        let gate = pendingGate
+        pendingGate = nil
+        lock.unlock()
+        gate?.resume()
+    }
+
+    /// Opens the gate and makes the resolver throw after suspension.
+    func fail(_ error: Error) {
+        lock.lock()
+        failure = error
         released = true
         let gate = pendingGate
         pendingGate = nil

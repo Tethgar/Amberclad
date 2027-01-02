@@ -285,7 +285,8 @@ final class CompatibleQueueTests: XCTestCase {
         // Cycle 1: processing + backpressure (no hint → processing cadence).
         client.scriptItemStates("item-1", [
             CompatibleQueueItemState(itemID: "item-1", status: .processing, progress: 0.4),
-            CompatibleQueueItemState(itemID: "item-1", status: .available, size: testTotal),
+            CompatibleQueueItemState(itemID: "item-1", status: .available, size: testTotal,
+                                     container: "mp4"),
         ])
         client.scriptMedia("item-1", [.backpressure(retryAfterSeconds: nil),
                                       readyMedia(url: URL(string: "https://server.test/transcode/file.mkv")!)])
@@ -314,6 +315,9 @@ final class CompatibleQueueTests: XCTestCase {
         XCTAssertEqual(completed?.queueItemID, "item-1")
         XCTAssertEqual(completed?.queueStatus, "available")
         XCTAssertEqual(completed?.partSize, testTotal, "the transcode size becomes the expected total")
+        XCTAssertEqual(completed?.container, "mp4", "the transcode output container replaces the source container")
+        XCTAssertTrue(finalURL(for: try XCTUnwrap(completed)).path.hasSuffix(".mp4"),
+                      "the final filename uses the transcode output container")
         // Integrity through the shared machinery.
         XCTAssertEqual(completed?.byteCount, testTotal)
         XCTAssertEqual(completed?.sha256, DownloadIntegrity.sha256Hex(of: body))
@@ -661,6 +665,93 @@ final class CompatibleQueueTests: XCTestCase {
         XCTAssertEqual(queued?.variant, .compatible)
     }
 
+    // MARK: - Remediation regressions
+
+    func testPauseResumeDuringSuspendedQueueFailureStartsFreshCycle() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let clock = ClockBox()
+        let client = GatedMediaQueueClient()
+        client.base.stickyItemState("item-1",
+                                    CompatibleQueueItemState(itemID: "item-1", status: .processing))
+        client.base.scriptMedia("item-1", [.backpressure(retryAfterSeconds: nil)])
+        let engine = makeEngine(store: store, transport: transport, fs: fs, clock: clock)
+        await engine.setCompatibleQueueClient(client)
+        await engine.activate(scope: scope)
+
+        let item = try movie()
+        let enqueueTask = Task { _ = try? await engine.enqueueCompatible(item: item) }
+        var record: DownloadRecord?
+        for _ in 0..<600 {
+            let rows = (try? await store.records(scope: scope)) ?? []
+            if let row = rows.first(where: { $0.ratingKey == item.ratingKey }) {
+                record = row
+                break
+            }
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        let queued = try XCTUnwrap(record)
+        for _ in 0..<600 where client.mediaCallCount() < 1 {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTAssertEqual(client.mediaCallCount(), 1, "the first media request is suspended")
+
+        // Pause and resume both land while the old queue call is suspended.
+        // The resumed row must not inherit the old call's error.
+        try await engine.pause(id: queued.id)
+        try await engine.resume(id: queued.id)
+        client.fail(TransferError.transport("stale queue failure"))
+        _ = await enqueueTask.value
+
+        // The superseded cycle releases its claim and re-pumps the resumed row;
+        // the fresh cycle gets the scripted backpressure response.
+        for _ in 0..<600 where client.mediaCallCount() < 2 {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        let after = try? await store.record(id: queued.id, scope: scope)
+        XCTAssertGreaterThanOrEqual(client.mediaCallCount(), 2,
+                                    "resume must not be left without a fresh queue cycle")
+        XCTAssertEqual(after?.status, .queued)
+        XCTAssertNil(after?.errorMessage, "the stale queue error must not fail the resumed row")
+    }
+
+    func testCompatible416TotalRejectsOversizedPartialWhenSizeUnknown() async throws {
+        let store = InMemoryDownloadsStore()
+        let fs = FakeFileSystem()
+        let transport = ScriptedDownloadTransport()
+        let clock = ClockBox()
+        let client = ScriptedQueueClient()
+        client.stickyItemState("item-1",
+                               CompatibleQueueItemState(itemID: "item-1", status: .processing))
+        client.scriptMedia("item-1", [.backpressure(retryAfterSeconds: nil)])
+        let engine = makeEngine(store: store, transport: transport, fs: fs, clock: clock)
+        await engine.setCompatibleQueueClient(client)
+        await engine.activate(scope: scope)
+
+        let record = try await engine.enqueueCompatible(item: movie())
+        let part = partURL(for: record)
+        // The queue did not report a size. An oversized partial must not be
+        // finalized merely because 416 says the requested offset is past end.
+        try fs.append(data: payload(Int(testTotal) + 100, byte: 0x41), to: part)
+        client.stickyItemState("item-1",
+                               CompatibleQueueItemState(itemID: "item-1", status: .available))
+        client.scriptMedia("item-1", [readyMedia(url: URL(string: "https://server.test/transcode/file.mkv")!)])
+        transport.enqueueStep(facts: RangeResponseFacts(statusCode: 416,
+                                                        unsatisfiedTotal: testTotal,
+                                                        contentLength: 123), chunks: [])
+
+        await advanceAndPump(engine: engine, clock: clock,
+                             by: CompatibleQueuePolicy.pollIntervalProcessing)
+        let failed = await waitForRecord(record.id, status: .failed, store: store)
+        XCTAssertEqual(failed?.failureKind, .sizeMismatch)
+        XCTAssertEqual(failed?.partSize, testTotal,
+                       "the 416 resource total must drive final size validation")
+        XCTAssertFalse(fs.exists(at: finalURL(for: record)),
+                       "an oversized partial must never become a final download")
+        XCTAssertFalse(fs.exists(at: part), "the invalid partial is removed")
+    }
+
     // MARK: - Pure policy
 
     func testPolicyStatusMapping() {
@@ -722,5 +813,76 @@ final class CompatibleQueueTests: XCTestCase {
         XCTAssertFalse(CompatibleQueuePolicy.isBlockedDolbyVisionProfile5(
             try XCTUnwrap(response.container.metadata?.first)),
             "an item without media/streams is not blocked")
+    }
+}
+
+/// A queue client whose media request can be held open while a test performs
+/// pause/resume. All other operations delegate to the scripted client.
+final class GatedMediaQueueClient: DownloadQueueClient, @unchecked Sendable {
+    let base = ScriptedQueueClient()
+    private let lock = NSLock()
+    private var pendingGate: CheckedContinuation<Void, Never>?
+    private var released = false
+    private var failure: Error?
+    private var mediaCalls = 0
+
+    func ensureQueue() async throws -> String { try await base.ensureQueue() }
+    func addItem(queueID: String, ratingKey: String) async throws -> String {
+        try await base.addItem(queueID: queueID, ratingKey: ratingKey)
+    }
+    func itemState(queueID: String, itemID: String) async throws -> CompatibleQueueItemState {
+        try await base.itemState(queueID: queueID, itemID: itemID)
+    }
+    func deleteItem(queueID: String, itemID: String) async throws {
+        try await base.deleteItem(queueID: queueID, itemID: itemID)
+    }
+    func restartItem(queueID: String, itemID: String) async throws {
+        try await base.restartItem(queueID: queueID, itemID: itemID)
+    }
+
+    func mediaRequest(queueID: String, itemID: String) async throws -> CompatibleMediaRequest {
+        noteMediaCall()
+        await withCheckedContinuation { continuation in
+            lock.lock()
+            if released {
+                lock.unlock()
+                continuation.resume()
+                return
+            }
+            pendingGate = continuation
+            lock.unlock()
+        }
+        if let error = consumeFailure() { throw error }
+        return try await base.mediaRequest(queueID: queueID, itemID: itemID)
+    }
+
+    private func noteMediaCall() {
+        lock.lock()
+        mediaCalls += 1
+        lock.unlock()
+    }
+
+    private func consumeFailure() -> Error? {
+        lock.lock()
+        defer { lock.unlock() }
+        let error = failure
+        failure = nil
+        return error
+    }
+
+    func fail(_ error: Error) {
+        lock.lock()
+        failure = error
+        released = true
+        let gate = pendingGate
+        pendingGate = nil
+        lock.unlock()
+        gate?.resume()
+    }
+
+    func mediaCallCount() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return mediaCalls
     }
 }

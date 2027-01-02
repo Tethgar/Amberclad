@@ -39,6 +39,7 @@ final class WatchlistCoordinator {
     /// scan per server per TTL window instead of a rescan every launch.
     @ObservationIgnored private var serverIndexStore: SQLiteServerIndexStore?
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var databaseResetGeneration: Int?
     @ObservationIgnored private var activeLoadTask: Task<Void, Never>?
     @ObservationIgnored private var cachedGuidIndex: [String: String]?
     @ObservationIgnored private var cachedGuidIndexServerID: String?
@@ -64,6 +65,61 @@ final class WatchlistCoordinator {
             storeError = PlexRedactor.redact(
                 (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
             Log.note("watchlist: cache disabled — \(storeError ?? "unknown")")
+        }
+    }
+
+    /// Closes both watchlist-related SQLite connections before a shared
+    /// database reset and drops every in-memory cache for the old session.
+    func closeForDatabaseReset() async {
+        activeLoadTask?.cancel()
+        activeLoadTask = nil
+        await store?.close()
+        await serverIndexStore?.close()
+        store = nil
+        serverIndexStore = nil
+        resetForSessionChange()
+        databaseResetGeneration = generation
+    }
+
+    /// Reopens the watchlist cache and persisted GUID index after the shared
+    /// database has been recreated. Both handles are created before either is
+    /// installed; a secondary-index failure closes the first handle rather than
+    /// leaving a half-rewired cache.
+    func reopenStoreAfterReset() async -> Bool {
+        guard databaseResetGeneration != nil else { return false }
+        // A newer load/session transition may have changed the generation while
+        // the reset awaited. Preserve an already-live stack; recreate only when
+        // the reset left missing handles.
+        if store != nil && serverIndexStore != nil {
+            databaseResetGeneration = nil
+            return true
+        }
+        await store?.close()
+        await serverIndexStore?.close()
+        store = nil
+        serverIndexStore = nil
+        do {
+            let databaseURL = try StoreLocation.defaultDatabaseURL()
+            let newStore = try SQLiteWatchlistStore(path: databaseURL.path)
+            let newIndexStore: SQLiteServerIndexStore
+            do {
+                newIndexStore = try SQLiteServerIndexStore(path: databaseURL.path)
+            } catch {
+                await newStore.close()
+                throw error
+            }
+            store = newStore
+            serverIndexStore = newIndexStore
+            databaseResetGeneration = nil
+            storeError = nil
+            return true
+        } catch {
+            let message = PlexRedactor.redact(
+                (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+            storeError = message
+            serverIndexStore = nil
+            Log.note("watchlist: store reopen after reset failed — \(message)")
+            return false
         }
     }
 

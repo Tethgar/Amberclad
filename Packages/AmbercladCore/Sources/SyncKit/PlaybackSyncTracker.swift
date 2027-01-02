@@ -379,6 +379,15 @@ public struct PlaybackSyncTracker: Sendable {
 
     // MARK: - Acks and refetch
 
+    /// Keeps the pending-report map aligned when the outbox coalescer replaces
+    /// a pending row's command ID in place. The row and tracker must acknowledge
+    /// the same ID or the old entry becomes an unbounded zombie.
+    public mutating func reconcilePendingCommand(from oldCommandID: Int, to newCommandID: Int) {
+        guard !frozen, oldCommandID != newCommandID,
+              let report = pending.removeValue(forKey: oldCommandID) else { return }
+        if pending[newCommandID] == nil { pending[newCommandID] = report }
+    }
+
     /// Applies the server ack for a previously emitted timeline command.
     public mutating func acknowledge(commandID: Int, ack: TimelineAck, now: TimeInterval = 0) -> [SyncCommand] {
         guard !frozen, let pendingReport = pending.removeValue(forKey: commandID) else { return [] }

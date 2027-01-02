@@ -10,6 +10,7 @@ public struct ExpectedMediaFacts: Sendable, Equatable {
         case profile5
         case profile7(enhancement: EnhancementLayer)
         case profile81
+        case profile82
         case profile84
         case profile10
         case unknown(Int)
@@ -35,9 +36,10 @@ public struct ExpectedMediaFacts: Sendable, Equatable {
                 case .unknown: return "Profile 7"
                 }
             case .profile81: return "Profile 8.1"
+            case .profile82: return "Profile 8.2"
             case .profile84: return "Profile 8.4"
             case .profile10: return "Profile 10"
-            case .unknown(let number): return "Profile \(number)"
+            case .unknown(let number): return number == 0 ? "Profile unknown" : "Profile \(number)"
             }
         }
     }
@@ -213,6 +215,7 @@ public struct ExpectedMediaFacts: Sendable, Equatable {
                 }
                 return .profile7(enhancement: enhancement)
             case 81: return .profile81
+            case 82: return .profile82
             case 84: return .profile84
             case 10: return .profile10
             default:
@@ -237,6 +240,7 @@ public struct ExpectedMediaFacts: Sendable, Equatable {
         case 5: return .profile5
         case 7: return .profile7(enhancement: .unknown)
         case 8: return .profile81
+        case 82: return .profile82
         case 10: return .profile10
         default: return .unknown(number)
         }
@@ -267,6 +271,7 @@ private extension ExpectedMediaFacts.DolbyVisionProfileKind {
         case 5: return .profile5
         case 7: return .profile7(enhancement: .unknown)
         case 8: return .profile81
+        case 82: return .profile82
         case 10: return .profile10
         default: return .unknown(profileNumber)
         }

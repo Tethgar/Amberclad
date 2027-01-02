@@ -33,10 +33,13 @@ struct ProfileAvatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .task(id: urlString ?? "") {
+        .task(id: "\(title)|\(urlString ?? "")") {
+            let requestedTitle = title
+            let requestedURL = urlString
             image = nil
-            guard let data = await app.profileAvatarData(for: urlString),
+            guard let data = await app.profileAvatarData(for: requestedURL),
                   let loaded = NSImage(data: data) else { return }
+            guard !Task.isCancelled, title == requestedTitle, urlString == requestedURL else { return }
             image = loaded
         }
     }

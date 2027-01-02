@@ -37,9 +37,17 @@ public actor PlexAuth {
     private let identityBox: IdentityBox
     private let productVersion: String
     private let defaults: UserDefaults
+    /// Injectable Keychain operations; production uses the Security-backed
+    /// static helpers, while tests can deny reads without prompting.
+    private let readKeychain: @Sendable (String) throws -> Data?
+    private let writeKeychain: @Sendable (String, Data) throws -> Void
+    private let deleteKeychain: @Sendable (String) throws -> Void
 
     public init(productVersion: String, defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.readKeychain = { account in try PlexAuth.keychainCopy(account: account) }
+        self.writeKeychain = { account, data in try PlexAuth.keychainSet(account: account, data: data) }
+        self.deleteKeychain = { account in try PlexAuth.keychainDelete(account: account) }
         self.productVersion = productVersion
         let identifier: String
         if let existing = defaults.string(forKey: Self.clientIdentifierDefaultsKey), !existing.isEmpty {
@@ -58,7 +66,7 @@ public actor PlexAuth {
     // MARK: - Device key (Ed25519)
 
     private func deviceKey() throws -> Curve25519.Signing.PrivateKey {
-        if let data = try Self.keychainCopy(account: "deviceKey"),
+        if let data = try readKeychain("deviceKey"),
            let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: data) {
             return key
         }
@@ -71,18 +79,18 @@ public actor PlexAuth {
     @discardableResult
     private func rotateDeviceKey() throws -> Curve25519.Signing.PrivateKey {
         let key = Curve25519.Signing.PrivateKey()
-        try Self.keychainSet(account: "deviceKey", data: key.rawRepresentation)
-        try Self.keychainSet(account: "deviceKeyID", data: Data(Self.randomBase64URL(bytes: 12).utf8))
+        try writeKeychain("deviceKey", key.rawRepresentation)
+        try writeKeychain("deviceKeyID", Data(Self.randomBase64URL(bytes: 12).utf8))
         return key
     }
 
     private func keyID() throws -> String {
-        if let data = try Self.keychainCopy(account: "deviceKeyID"),
+        if let data = try readKeychain("deviceKeyID"),
            let value = String(data: data, encoding: .utf8), !value.isEmpty {
             return value
         }
         let value = Self.randomBase64URL(bytes: 12)
-        try Self.keychainSet(account: "deviceKeyID", data: Data(value.utf8))
+        try writeKeychain("deviceKeyID", Data(value.utf8))
         return value
     }
 
@@ -124,7 +132,7 @@ public actor PlexAuth {
 
     public var accountToken: String? {
         get throws {
-            guard let data = try Self.keychainCopy(account: "accountJWT") else { return nil }
+            guard let data = try readKeychain("accountJWT") else { return nil }
             let value = String(data: data, encoding: .utf8)
             return (value?.isEmpty == false) ? value : nil
         }
@@ -132,10 +140,10 @@ public actor PlexAuth {
 
     public func setAccountToken(_ token: String?) throws {
         if let token, !token.isEmpty {
-            try Self.keychainSet(account: "accountJWT", data: Data(token.utf8))
+            try writeKeychain("accountJWT", Data(token.utf8))
             defaults.set(Date().timeIntervalSince1970, forKey: Self.tokenObtainedAtDefaultsKey)
         } else {
-            try Self.keychainDelete(account: "accountJWT")
+            try deleteKeychain("accountJWT")
             defaults.removeObject(forKey: Self.tokenObtainedAtDefaultsKey)
         }
     }
@@ -162,11 +170,27 @@ public actor PlexAuth {
 
     private let session: URLSession
 
-    init(identity: PlexIdentity, session: URLSession = PlexURLSession.ephemeral, defaults: UserDefaults) {
+    init?(identity: PlexIdentity, session: URLSession = PlexURLSession.ephemeral, defaultsSuite: String,
+         readKeychain: @escaping @Sendable (String) throws -> Data? = { account in
+             try PlexAuth.keychainCopy(account: account)
+         },
+         writeKeychain: @escaping @Sendable (String, Data) throws -> Void = { account, data in
+             try PlexAuth.keychainSet(account: account, data: data)
+         },
+         deleteKeychain: @escaping @Sendable (String) throws -> Void = { account in
+             try PlexAuth.keychainDelete(account: account)
+         }) {
+        // Resolve the non-Sendable Foundation object inside the actor rather
+        // than passing it across the test caller's isolation boundary. An
+        // invalid suite fails construction instead of silently using standard.
+        guard let defaults = UserDefaults(suiteName: defaultsSuite) else { return nil }
         self.identityBox = IdentityBox(identity)
         self.productVersion = identity.productVersion
         self.session = session
         self.defaults = defaults
+        self.readKeychain = readKeychain
+        self.writeKeychain = writeKeychain
+        self.deleteKeychain = deleteKeychain
     }
 
     /// Replaces the full device identity — client identifier, Ed25519 key and
@@ -295,25 +319,42 @@ public actor PlexAuth {
         }
     }
 
+    enum KeychainReadStatus: Equatable {
+        case found
+        case missing
+        case denied
+        case failed
+    }
+
+    /// Security statuses are not all “missing”: an ACL/user denial must abort
+    /// the active PIN flow rather than rotating the device identity.
+    static func keychainReadStatus(_ status: OSStatus) -> KeychainReadStatus {
+        switch status {
+        case errSecSuccess: return .found
+        case errSecItemNotFound: return .missing
+        case errSecUserCanceled, errSecInteractionNotAllowed, errSecAuthFailed: return .denied
+        default: return .failed
+        }
+    }
+
     static func keychainCopy(account: String) throws -> Data? {
         var query = keychainQuery(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        switch status {
-        case errSecSuccess:
+        switch Self.keychainReadStatus(status) {
+        case .found:
             return result as? Data
-        case errSecItemNotFound:
+        case .missing:
             return nil
-        case errSecUserCanceled, errSecInteractionNotAllowed, errSecAuthFailed:
-            // The ACL prompt was dismissed/denied, or no UI is available
-            // (common right after a rebuild changes the code signature).
-            // Treat as "no credentials" so callers regenerate or re-authenticate
-            // instead of dead-ending the flow with an error.
+        case .denied:
+            // A denied read is not a missing item. In particular, rotating a
+            // device key after an ACL denial would bind an active PIN to a new
+            // identity and make the next poll fail with Plex 422.
             logKeychainFailure("read (denied/not allowed)", account: account, status: status)
-            return nil
-        default:
+            throw PlexAPIError.transport(keychainErrorMessage(operation: "read", account: account, status: status))
+        case .failed:
             logKeychainFailure("read", account: account, status: status)
             throw PlexAPIError.transport(keychainErrorMessage(operation: "read", account: account, status: status))
         }
@@ -323,7 +364,7 @@ public actor PlexAuth {
     /// service (used to remove every per-server token on sign-out, including
     /// tokens cached for other Plex Home profiles). Reads attributes only —
     /// secret data is never requested or returned.
-    static func keychainAccountNames() -> [String] {
+    static func keychainAccountNames() throws -> [String] {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
@@ -332,11 +373,13 @@ public actor PlexAuth {
         ]
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let items = result as? [[String: Any]] else {
-            if status != errSecItemNotFound && status != errSecSuccess {
-                PlexDiagnostics.note("keychain account listing failed: \(status)")
-            }
-            return []
+        if status == errSecItemNotFound { return [] }
+        guard status == errSecSuccess else {
+            PlexDiagnostics.note("keychain account listing failed: \(status)")
+            throw PlexAPIError.transport(keychainErrorMessage(operation: "list", account: keychainService, status: status))
+        }
+        guard let items = result as? [[String: Any]] else {
+            throw PlexAPIError.decoding("Keychain account listing returned an unexpected shape")
         }
         return items.compactMap { $0[kSecAttrAccount as String] as? String }
     }

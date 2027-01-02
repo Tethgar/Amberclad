@@ -5,7 +5,7 @@ import Foundation
 
 // Phase 0b playback harness. This is a diagnostic tool, not shipping app code.
 // Usage: PlaybackProbe [ratingKey] [--seconds N] [--log /path/to/log] [--start positionSeconds]
-//        [--file path] [--pip-start seconds] [--pip-stop willStart|didStart|deferred|active+seconds]
+//        [--server machineIdentifier-or-name] [--file path] [--pip-start seconds] [--pip-stop willStart|didStart|deferred|active+seconds]
 //
 // PiP discriminator (Step 15 pip-stop fix, 2026-12-26): with `--pip-stop <mode>` the probe
 // creates a `PictureInPictureSession` on the engine, calls `start()` at `--pip-start` seconds
@@ -33,6 +33,7 @@ struct ProbeOptions {
     var logPath: String = NSTemporaryDirectory() + "amberclad-playbackprobe.log"
     var startPosition: Double = 0
     var localFile: String?
+    var serverSelector: String?
     var pipStart: Double = 3
     var pipStopMode: String?
     var pipRestoreMode: String = "nil"
@@ -61,6 +62,8 @@ struct ProbeOptions {
                 if index + 1 < raw.count, let value = Double(raw[index + 1]) { options.startPosition = value; index += 1 }
             case "--file":
                 if index + 1 < raw.count { options.localFile = raw[index + 1]; index += 1 }
+            case "--server":
+                if index + 1 < raw.count { options.serverSelector = raw[index + 1]; index += 1 }
             case "--pip-start":
                 if index + 1 < raw.count, let value = Double(raw[index + 1]) { options.pipStart = value; index += 1 }
             case "--pip-stop":
@@ -111,6 +114,7 @@ struct ProbeStateFile: Decodable {
 
 struct ResourcesResponseItem: Decodable {
     let clientIdentifier: String
+    let machineIdentifier: String?
     let name: String
     let accessToken: String?
     let provides: String
@@ -122,6 +126,29 @@ struct ResourcesResponseItem: Decodable {
         let local: Bool
         enum CodingKeys: String, CodingKey { case address, uri, local, protocolField = "protocol" }
     }
+}
+
+/// Pure server-selection policy: an explicit selector must identify exactly
+/// one token-bearing server; without one, ambiguity is an error rather than an
+/// arbitrary first-server choice.
+func selectPlaybackServer(resources: [ResourcesResponseItem], selector: String?) throws -> ResourcesResponseItem {
+    let candidates = resources.filter {
+        $0.provides.split(separator: ",").map(String.init).contains("server")
+            && $0.accessToken?.isEmpty == false
+    }
+    if let selector {
+        let matches = candidates.filter {
+            $0.machineIdentifier == selector || $0.name == selector || $0.clientIdentifier == selector
+        }
+        guard matches.count == 1 else {
+            throw NSError(domain: "PlaybackProbe", code: 1, userInfo: [NSLocalizedDescriptionKey: "Server selector did not match exactly one resource"])
+        }
+        return matches[0]
+    }
+    guard candidates.count == 1 else {
+        throw NSError(domain: "PlaybackProbe", code: 1, userInfo: [NSLocalizedDescriptionKey: "Multiple server resources found; pass --server to choose one"])
+    }
+    return candidates[0]
 }
 
 @MainActor
@@ -412,8 +439,9 @@ final class ProbeModel {
         resourceHeaders.forEach { resourceRequest.setValue($1, forHTTPHeaderField: $0) }
         let (resourceData, _) = try await URLSession.shared.data(for: resourceRequest)
         let resources = try JSONDecoder().decode([ResourcesResponseItem].self, from: resourceData)
-        guard let server = resources.first(where: { $0.provides.split(separator: ",").map(String.init).contains("server") }),
-              let serverToken = server.accessToken, !serverToken.isEmpty else {
+        let server = try selectPlaybackServer(resources: resources,
+                                              selector: options.serverSelector)
+        guard let serverToken = server.accessToken, !serverToken.isEmpty else {
             throw NSError(domain: "PlaybackProbe", code: 1, userInfo: [NSLocalizedDescriptionKey: "No server resource/token found"])
         }
         guard let connection = server.connections.first(where: { $0.local && $0.protocolField.lowercased() == "https" && $0.address == "test-server.invalid" }) ?? server.connections.first(where: { $0.local && $0.protocolField.lowercased() == "https" }),

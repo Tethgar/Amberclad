@@ -59,6 +59,20 @@ final class PlaybackSyncTrackerTests: XCTestCase {
         XCTAssertEqual(tracker.handle(.tick(timeMs: 2_550_000), now: 1030), [])
     }
 
+    func testReconcilePendingCommandMovesPendingReportIdentity() {
+        var tracker = makeTracker(startTimeMs: 2_500_000)
+        let first = tracker.handle(.started, now: 1000)[0]
+        let replacementID = first.id + 100
+        tracker.reconcilePendingCommand(from: first.id, to: replacementID)
+        XCTAssertEqual(tracker.pendingReportIDs, [replacementID],
+                       "the coalescer's replacement command ID owns the pending report")
+        XCTAssertEqual(tracker.acknowledge(commandID: first.id, ack: .ignore), [],
+                       "the superseded ID cannot acknowledge the report twice")
+        let refetch = tracker.acknowledge(commandID: replacementID, ack: .ignore)
+        XCTAssertEqual(refetch.map(\.kind), [.refetch])
+        XCTAssertTrue(tracker.pendingReportIDs.isEmpty)
+    }
+
     func testIgnoreFallbackDoesNotScrobbleWhenRefetchCountAlreadyBumped() {
         var tracker = makeTracker(startTimeMs: 2_500_000)
         let first = tracker.handle(.started, now: 1000)[0]

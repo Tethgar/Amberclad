@@ -108,7 +108,7 @@ struct RemoteImage: View {
     @State private var data: Data?
 
     private var taskKey: String {
-        "\(path ?? "")|\(app.activeServer?.id ?? "")|\(app.activeBaseURL?.absoluteString ?? "")|\(maxPixel ?? 0)"
+        "\(path ?? "")|\(app.activeServer?.id ?? "")|\(app.activeProfileID ?? "")|\(app.activeBaseURL?.absoluteString ?? "")|\(maxPixel ?? 0)"
     }
 
     var body: some View {
@@ -152,7 +152,11 @@ struct RemoteImage: View {
             }
         }
         .task(id: taskKey) {
-            data = await app.artworkData(path: path, maxPixel: maxPixel)
+            let requestKey = taskKey
+            data = nil
+            let loaded = await app.artworkData(path: path, maxPixel: maxPixel)
+            guard !Task.isCancelled, requestKey == taskKey else { return }
+            data = loaded
         }
     }
 

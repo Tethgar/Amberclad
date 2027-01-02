@@ -42,7 +42,8 @@ public struct ContentRange: Sendable, Equatable, Hashable {
         let lowered = header.trimmingCharacters(in: .whitespaces).lowercased()
         guard lowered.hasPrefix("bytes ") else { return nil }
         let spec = String(lowered.dropFirst("bytes ".count))
-        // "<first>-<last>/<total>"
+        // "<first>-<last>/<total>". An unsatisfied range has no first/last
+        // bytes and is parsed separately by `unsatisfiedTotal` below.
         guard let slash = spec.firstIndex(of: "/") else { return nil }
         let rangePart = spec[spec.startIndex..<slash]
         let totalPart = spec[spec.index(after: slash)...]
@@ -52,13 +53,24 @@ public struct ContentRange: Sendable, Equatable, Hashable {
         let total: Int64?
         if totalPart == "*" {
             total = nil
-        } else if let parsed = Int64(totalPart) {
+        } else if let parsed = Int64(totalPart), parsed >= 0 {
             total = parsed
         } else {
             return nil
         }
-        guard first <= last || total == nil else { return nil }
+        guard first >= 0, last >= 0, first <= last || total == nil else { return nil }
         return ContentRange(firstByte: first, lastByte: last, total: total)
+    }
+
+    /// Parses the RFC 9110 unsatisfied-range form `bytes */total`. This is
+    /// deliberately separate from `parse`: a 416 has no byte range to append
+    /// or seek to, and its total must never be inferred from Content-Length.
+    public static func unsatisfiedTotal(_ header: String) -> Int64? {
+        let lowered = header.trimmingCharacters(in: .whitespaces).lowercased()
+        guard lowered.hasPrefix("bytes */") else { return nil }
+        let total = String(lowered.dropFirst("bytes */".count))
+        guard let value = Int64(total), value >= 0 else { return nil }
+        return value
     }
 }
 
@@ -66,15 +78,19 @@ public struct ContentRange: Sendable, Equatable, Hashable {
 public struct RangeResponseFacts: Sendable, Equatable {
     public var statusCode: Int
     public var contentRange: ContentRange?
+    /// Total from an unsatisfied `Content-Range: bytes */total` head. This is
+    /// kept separate because `Content-Range` has no satisfiable byte range.
+    public var unsatisfiedTotal: Int64?
     public var contentLength: Int64?
     public var etag: String?
     public var lastModified: String?
 
     public init(statusCode: Int, contentRange: ContentRange? = nil,
-                contentLength: Int64? = nil, etag: String? = nil,
-                lastModified: String? = nil) {
+                unsatisfiedTotal: Int64? = nil, contentLength: Int64? = nil,
+                etag: String? = nil, lastModified: String? = nil) {
         self.statusCode = statusCode
         self.contentRange = contentRange
+        self.unsatisfiedTotal = unsatisfiedTotal
         self.contentLength = contentLength
         self.etag = etag
         self.lastModified = lastModified
@@ -90,6 +106,9 @@ public enum TransferError: Error, LocalizedError, Equatable {
     case http(status: Int, snippet: String)
     case cancelled
     case writeFailure(String)
+    /// A real local filesystem failure with an explicit download failure kind.
+    /// Unlike `.writeFailure`, this does not assume every I/O error is disk-full.
+    case fileFailure(kind: DownloadFailureKind)
     case invalidResponse(String)
 
     public var errorDescription: String? {
@@ -99,8 +118,22 @@ public enum TransferError: Error, LocalizedError, Equatable {
             return snippet.isEmpty ? "Server returned HTTP \(status)." : "Server returned HTTP \(status): \(snippet)"
         case .cancelled: return "The download was cancelled."
         case .writeFailure(let detail): return "Could not write the download file: \(detail)"
+        case .fileFailure(let kind): return kind.userMessage
         case .invalidResponse(let detail): return "Invalid server response: \(detail)"
         }
+    }
+
+    /// Converts Foundation/FileManager failures without leaking paths or other
+    /// local details into diagnostics. Unknown local I/O failures fail closed as
+    /// permission/write failures rather than being mislabeled as network errors.
+    public static func fileFailure(for error: Error) -> TransferError {
+        if let transferError = error as? TransferError { return transferError }
+        let nsError = error as NSError
+        let posix = nsError.domain == NSPOSIXErrorDomain ? nsError.code : 0
+        if posix == 28 || posix == 122 || nsError.code == 644 {
+            return .fileFailure(kind: .diskFull)
+        }
+        return .fileFailure(kind: .permissionDenied)
     }
 }
 

@@ -14,17 +14,18 @@ import DownloadsKit
 /// (the engine calls these off-main through the shared session bridge).
 final class PlexDownloadQueueClientAdapter: DownloadQueueClient {
     private let bridge: DownloadSessionBridge
-    private let clientIdentifier: String
 
-    init(bridge: DownloadSessionBridge, clientIdentifier: String) {
+    init(bridge: DownloadSessionBridge) {
         self.bridge = bridge
-        self.clientIdentifier = clientIdentifier
     }
 
     /// `POST /downloadQueue` — get-or-create this client's download queue.
     /// The coordinator persists the returned id per scope via the store.
     func ensureQueue() async throws -> String {
         let session = try mainSession()
+        // Resolve at call time: sign-in rotates the device identity, and a
+        // queue created before that rotation must not reuse the old identifier.
+        let clientIdentifier = session.auth.currentIdentity.clientIdentifier
         return try await session.serverRequest { client in
             try await client.downloadQueue(clientIdentifier: clientIdentifier)
         }
@@ -62,6 +63,7 @@ final class PlexDownloadQueueClientAdapter: DownloadQueueClient {
                                         status: item.status,
                                         progress: item.transcodeProgress,
                                         size: item.transcodeSize,
+                                        container: item.transcodeSession?.container,
                                         errorText: item.errorText)
     }
 

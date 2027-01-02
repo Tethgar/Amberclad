@@ -187,6 +187,22 @@ final class ArtworkDiskCacheTests: XCTestCase {
         XCTAssertEqual(bytes, 1_000)
     }
 
+    func testFailedClearResyncsAccountingFromDisk() async throws {
+        let cache = try makeCache(maxBytes: 10_000)
+        let payload = blob(0x41)
+        await cache.store(payload, forKey: "a")
+        // A read/execute-only directory makes removeItem fail for the owner.
+        // The cache must report the bytes that actually remain, not zero.
+        try FileManager.default.setAttributes([.posixPermissions: 0o500],
+                                               ofItemAtPath: directory.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700],
+                                                        ofItemAtPath: directory.path) }
+        await cache.setLimit(0)
+        let remainingBytes = await cache.currentBytes()
+        XCTAssertEqual(remainingBytes, payload.count)
+        XCTAssertEqual(try onDiskNames().count, 1)
+    }
+
     func testSweepResyncsTotalWhenDiskGrowsBehindTheCache() async throws {
         // A visible file written behind the cache's back makes the running
         // estimate stale; the store-triggered sweep must resync from disk.

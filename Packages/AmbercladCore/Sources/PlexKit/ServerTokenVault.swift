@@ -35,7 +35,7 @@ public struct ServerTokenVault: Sendable {
             read: { account in try PlexAuth.keychainCopy(account: account) },
             write: { account, data in try PlexAuth.keychainSet(account: account, data: data) },
             delete: { account in try PlexAuth.keychainDelete(account: account) },
-            listAccounts: { PlexAuth.keychainAccountNames() })
+            listAccounts: { try PlexAuth.keychainAccountNames() })
     }
 
     /// The Keychain account name for one server.
@@ -67,9 +67,18 @@ public struct ServerTokenVault: Sendable {
 
     /// Removes every per-server token in the vault (sign-out wipe across all
     /// Plex Home profiles). Only accounts under `serverToken.` are touched.
+    /// A failed delete does not prevent attempts on the remaining entries; the
+    /// first error is rethrown after the best-effort wipe so callers cannot
+    /// mistake an incomplete wipe for success.
     public func removeAllTokens() throws {
+        var firstError: Error?
         for account in try listAccounts() where account.hasPrefix(Self.accountPrefix) {
-            try delete(account)
+            do {
+                try delete(account)
+            } catch {
+                if firstError == nil { firstError = error }
+            }
         }
+        if let firstError { throw firstError }
     }
 }

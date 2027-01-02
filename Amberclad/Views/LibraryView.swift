@@ -23,6 +23,8 @@ struct LibraryView: View {
     @State private var totalSize = 0
     @State private var loading = false
     @State private var loadingMore = false
+    @State private var reloadRequestID = 0
+    @State private var pageRequestID = 0
     @State private var error: String?
     @State private var sort: PlexServerClient.LibrarySort = .title
     @State private var mode: BrowseMode = .items(.all)
@@ -539,23 +541,37 @@ struct LibraryView: View {
     // MARK: - Loading
 
     private func reload() async {
+        reloadRequestID += 1
+        let request = reloadRequestID
+        // A reload supersedes any older pagination response.
+        pageRequestID += 1
+        loadingMore = false
+        let requestKey = taskKey
+        let collectionKey = collection?.ratingKey
+        let collectionsGrid = inCollectionsGrid
         loading = true
         error = nil
-        defer { loading = false }
+        defer {
+            if request == reloadRequestID { loading = false }
+        }
         do {
-            if let collection {
+            if let collectionKey {
                 let page = try await app.serverRequest {
-                    try await $0.collectionItems(ratingKey: collection.ratingKey,
+                    try await $0.collectionItems(ratingKey: collectionKey,
                                                  start: 0, size: pageSize)
                 }
+                guard !Task.isCancelled, request == reloadRequestID,
+                      requestKey == taskKey, collection?.ratingKey == collectionKey else { return }
                 items = page.items
                 totalSize = page.totalSize
                 return
             }
-            if inCollectionsGrid {
+            if collectionsGrid {
                 let rows = try await app.serverRequest {
                     try await $0.sectionCollections(sectionID: sectionID)
                 }
+                guard !Task.isCancelled, request == reloadRequestID,
+                      requestKey == taskKey, inCollectionsGrid == collectionsGrid else { return }
                 items = rows
                 totalSize = rows.count
                 return
@@ -567,9 +583,11 @@ struct LibraryView: View {
                                           sort: sort, filter: itemFilter,
                                           sectionType: sectionType, extraQuery: extra)
             }
+            guard !Task.isCancelled, request == reloadRequestID, requestKey == taskKey else { return }
             items = page.items
             totalSize = page.totalSize
         } catch {
+            guard !Task.isCancelled, request == reloadRequestID, requestKey == taskKey else { return }
             // Phase 6 (offline): the SQLite mirror of downloaded items
             // keeps this section browsable without the server. Multiple
             // parts of one item collapse to a single card (deduped by
@@ -595,24 +613,34 @@ struct LibraryView: View {
         // The collections grid fetches in one page; members and item feeds
         // page like before.
         guard collection != nil || !inCollectionsGrid else { return }
+        pageRequestID += 1
+        let request = pageRequestID
+        let requestKey = taskKey
+        let collectionKey = collection?.ratingKey
+        let start = items.count
         loadingMore = true
-        defer { loadingMore = false }
+        defer {
+            if request == pageRequestID { loadingMore = false }
+        }
         do {
-            if let collection {
+            if let collectionKey {
                 let page = try await app.serverRequest {
-                    try await $0.collectionItems(ratingKey: collection.ratingKey,
-                                                 start: items.count, size: pageSize)
+                    try await $0.collectionItems(ratingKey: collectionKey,
+                                                 start: start, size: pageSize)
                 }
+                guard !Task.isCancelled, request == pageRequestID,
+                      requestKey == taskKey, collection?.ratingKey == collectionKey else { return }
                 appendPage(page.items, serverTotal: page.totalSize)
             } else {
                 let sectionType = app.section(id: sectionID)?.type
                 let extra = appliedFilterQuery
                 let page = try await app.serverRequest {
-                    try await $0.sectionItems(sectionID: sectionID, start: items.count,
+                    try await $0.sectionItems(sectionID: sectionID, start: start,
                                               size: pageSize, sort: sort,
                                               filter: itemFilter, sectionType: sectionType,
                                               extraQuery: extra)
                 }
+                guard !Task.isCancelled, request == pageRequestID, requestKey == taskKey else { return }
                 appendPage(page.items, serverTotal: page.totalSize)
             }
         } catch {

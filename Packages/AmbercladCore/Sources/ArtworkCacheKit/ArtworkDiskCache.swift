@@ -28,7 +28,10 @@ public actor ArtworkDiskCache {
         // off access to the isolated stored properties under Swift 6.
         if self.maxBytes == 0 {
             Self.removeAllContents(in: directory)
-            self.adoptedBytes = 0
+            // If a clear failed, report the entries that actually remain rather
+            // than claiming a zero-byte cache.
+            self.adoptedBytes = (try? Self.scanEntries(in: directory))?
+                .reduce(0) { $0 + $1.size } ?? 0
         } else {
             self.adoptedBytes = (try? Self.scanEntries(in: directory))?
                 .reduce(0) { $0 + $1.size } ?? 0
@@ -53,7 +56,7 @@ public actor ArtworkDiskCache {
         maxBytes = max(0, bytes)
         if maxBytes == 0 {
             Self.removeAllContents(in: directory)
-            adoptedBytes = 0
+            resyncAccounting()
             return
         }
         sweep()
@@ -96,7 +99,14 @@ public actor ArtworkDiskCache {
     /// Removes every entry and resets the total.
     public func clear() {
         Self.removeAllContents(in: directory)
-        adoptedBytes = 0
+        resyncAccounting()
+    }
+
+    /// Re-reads visible entries after a failed clear/eviction. A failed remove
+    /// must not be accounted as a successful byte subtraction.
+    private func resyncAccounting() {
+        guard let entries = try? Self.scanEntries(in: directory) else { return }
+        adoptedBytes = entries.reduce(0) { $0 + $1.size }
     }
 
     // MARK: - Internals
@@ -134,12 +144,21 @@ public actor ArtworkDiskCache {
         var total = entries.reduce(0) { $0 + $1.size }
         adoptedBytes = total
         guard total > maxBytes else { return }
+        var removeFailed = false
         for entry in entries.sorted(by: { $0.modified < $1.modified }) {
             guard total > maxBytes else { break }
-            try? FileManager.default.removeItem(at: entry.url)
-            total -= entry.size
+            do {
+                try FileManager.default.removeItem(at: entry.url)
+                total -= entry.size
+            } catch {
+                removeFailed = true
+            }
         }
-        adoptedBytes = total
+        if removeFailed {
+            resyncAccounting()
+        } else {
+            adoptedBytes = total
+        }
     }
 
     /// Deletes every entry, hidden junk included (verifier fix 2026-12-30:

@@ -16,6 +16,8 @@ struct DetailView: View {
     @State private var episodes: [PlexMetadata] = []
     @State private var episodesLoading = false
     @State private var episodesError: String?
+    @State private var seasonRequestID = 0
+    @State private var loadRequestID = 0
     @State private var loading = true
     @State private var error: String?
     @State private var summaryExpanded = false
@@ -507,17 +509,21 @@ struct DetailView: View {
     }
 
     private func loadSeason(_ seasonKey: String) async {
+        seasonRequestID += 1
+        let request = seasonRequestID
         episodesLoading = true
         episodesError = nil
-        defer { episodesLoading = false }
+        defer {
+            if request == seasonRequestID { episodesLoading = false }
+        }
         do {
             let (children, _) = try await app.serverRequest { try await $0.children(ratingKey: seasonKey) }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, request == seasonRequestID, selectedSeasonKey == seasonKey else { return }
             episodes = children
                 .filter { $0.type == "episode" }
                 .sorted { ($0.index ?? 0) < ($1.index ?? 0) }
         } catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, request == seasonRequestID, selectedSeasonKey == seasonKey else { return }
             episodes = []
             episodesError = error.localizedDescription
         }
@@ -666,28 +672,52 @@ struct DetailView: View {
     // MARK: - Loading
 
     private func load() async {
+        loadRequestID += 1
+        let request = loadRequestID
+        // Invalidate any older season request before replacing the season list.
+        // Clear its loading flag immediately: empty-season, error, and offline
+        // branches do not start a replacement season request.
+        seasonRequestID += 1
+        episodesLoading = false
         loading = true
         episodesError = nil
-        defer { loading = false }
+        defer {
+            if request == loadRequestID { loading = false }
+        }
         do {
             let fetched = try await app.serverRequest { try await $0.item(ratingKey: ratingKey) }
+            guard !Task.isCancelled, request == loadRequestID else { return }
             item = fetched
             error = nil
             summaryExpanded = false
-            extras = await loadExtras(ratingKey: ratingKey)
+            let freshExtras = await loadExtras(ratingKey: ratingKey)
+            guard !Task.isCancelled, request == loadRequestID else { return }
+            extras = freshExtras
             if fetched.type == "show" {
                 let (children, _) = try await app.serverRequest { try await $0.children(ratingKey: ratingKey) }
+                guard !Task.isCancelled, request == loadRequestID else { return }
+                let previousSeasonKey = selectedSeasonKey
                 seasons = children.filter { $0.type == "season" }
-                if let first = seasons.first {
+                if let selected = previousSeasonKey,
+                   seasons.contains(where: { $0.ratingKey == selected }) {
+                    // Watch-state refreshes must not reset the user's season.
+                    selectedSeasonKey = selected
+                    await loadSeason(selected)
+                } else if let first = seasons.first {
                     selectedSeasonKey = first.ratingKey
                     await loadSeason(first.ratingKey)
+                } else {
+                    selectedSeasonKey = nil
+                    episodes = []
                 }
             } else {
                 seasons = []
                 selectedSeasonKey = nil
                 episodes = []
+                episodesLoading = false
             }
         } catch {
+            guard !Task.isCancelled, request == loadRequestID else { return }
             // Phase 6 (offline): a downloaded snapshot keeps this page
             // usable without the server — metadata, synopsis, and artwork
             // paths come from the capture-time copy. Season/episode lists

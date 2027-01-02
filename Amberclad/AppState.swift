@@ -160,6 +160,19 @@ final class AppState {
     @ObservationIgnored private var syncActivatedBase: URL?
     @ObservationIgnored private var recoveredSyncScopes: Set<SyncScope> = []
     @ObservationIgnored private var sessionResetTask: Task<Void, Never>?
+    @ObservationIgnored private var sessionResetSequence: UInt64 = 0
+    @ObservationIgnored private var lifecycleTask: Task<Void, Never>?
+    @ObservationIgnored private var lifecycleSequence: UInt64 = 0
+    /// Explicit shared-database reset, serialized with lifecycle and sign-out
+    /// work so a generation change cannot strand a store with nil handles.
+    @ObservationIgnored private var databaseResetTask: Task<Void, Never>?
+    @ObservationIgnored private var databaseResetID: UUID?
+
+    private enum LifecycleEvent: Sendable {
+        case activation
+        case sleep
+        case wake
+    }
 
     /// Downloads stack (Phase 6): store + engine + location + preferences.
     /// Self-disables on store failure exactly like `sync`; assigned last in
@@ -507,6 +520,7 @@ final class AppState {
     var homeHubs: [PlexHubItem] = []
     var continueWatching: [PlexMetadata] = []
     var homeLoading = false
+    @ObservationIgnored private var homeLoadRequest = UUID()
     var homeError: String?
 
     // MARK: - Search state (hoisted so query/results survive back/forward
@@ -517,6 +531,7 @@ final class AppState {
     private(set) var searchLoading = false
     private(set) var searchError: String?
     private var searchTask: Task<Void, Never>?
+    @ObservationIgnored private var searchRequest = UUID()
 
     // MARK: - Catalog search state (Plex global Discover search, 2026-12-29)
     //
@@ -527,6 +542,7 @@ final class AppState {
     private(set) var catalogSearchLoading = false
     private(set) var catalogSearchError: String?
     private var catalogSearchTask: Task<Void, Never>?
+    @ObservationIgnored private var catalogSearchRequest = UUID()
     /// The query the current result sets belong to; a changed query clears
     /// stale rows so the panel falls back to its loading state (verifier
     /// fix 2026-12-29).
@@ -550,6 +566,10 @@ final class AppState {
         catalogSearchTask?.cancel()
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else {
+            searchRequest = UUID()
+            catalogSearchRequest = UUID()
+            searchLoading = false
+            catalogSearchLoading = false
             searchResults = []
             searchError = nil
             catalogSearchResults = []
@@ -580,17 +600,22 @@ final class AppState {
 
     /// Runs one `/hubs/search` query through the failover client.
     func runSearch(_ query: String) async {
+        let generation = sessionGeneration
+        let request = UUID()
+        searchRequest = request
         searchLoading = true
-        defer { searchLoading = false }
+        defer {
+            if searchRequest == request { searchLoading = false }
+        }
         let start = Date()
         do {
             let found = try await serverRequest { try await $0.search(query: query) }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, generation == sessionGeneration, resultsQuery == query else { return }
             searchResults = found
             searchError = nil
             Log.note("search finished in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(found.count) result(s)")
         } catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, generation == sessionGeneration, resultsQuery == query else { return }
             searchResults = []
             searchError = error.localizedDescription
         }
@@ -602,19 +627,24 @@ final class AppState {
     /// reads, but the active profile's account token is sent for consistency
     /// with the watchlist client.
     func runCatalogSearch(_ query: String) async {
+        let generation = sessionGeneration
+        let request = UUID()
+        catalogSearchRequest = request
         catalogSearchLoading = true
-        defer { catalogSearchLoading = false }
+        defer {
+            if catalogSearchRequest == request { catalogSearchLoading = false }
+        }
         let start = Date()
         do {
             let token = await watchlistAccountToken() ?? ""
             let client = PlexDiscoverSearchClient(identity: auth.currentIdentity)
             let found = try await client.search(token: token, query: query)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, generation == sessionGeneration, resultsQuery == query else { return }
             catalogSearchResults = found
             catalogSearchError = nil
             Log.note("catalog search finished in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(found.count) result(s)")
         } catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, generation == sessionGeneration, resultsQuery == query else { return }
             catalogSearchResults = []
             catalogSearchError = error.localizedDescription
         }
@@ -1078,12 +1108,14 @@ final class AppState {
     /// under the new `(server, profile)` scope. Throws `PlexHomeSwitchError`
     /// (pinRequired / pinRejected, etc.) without disturbing the current state.
     func switchHomeUser(_ user: PlexHomeUser, pin: String? = nil) async throws {
+        if let reset = databaseResetTask { await reset.value }
         guard phase == .ready else { throw PlexHomeSwitchError.inProgress }
         guard switchingProfileID == nil else { throw PlexHomeSwitchError.inProgress }
         guard user.id != activeProfileID else { return }
         // Claim the switch before the first suspension so two rapid taps
-        // cannot interleave, and remember the session generation so a
-        // sign-out during the network exchange discards the result.
+        // cannot interleave. Advancing the generation also invalidates any
+        // older home/library continuations as soon as the switch begins.
+        sessionGeneration &+= 1
         let generation = sessionGeneration
         switchingProfileID = user.id
         defer {
@@ -1125,13 +1157,18 @@ final class AppState {
         let target = resolved.servers.first { $0.id == activeServer?.id } ?? resolved.servers[0]
         watchlist.resetForSessionChange()
         await selectServer(target)
+        // selectServer advances the generation for its own load fence; clear
+        // this switch's claim explicitly rather than relying on the old defer.
+        if switchingProfileID == user.id { switchingProfileID = nil }
         Log.note("profile switched to '\(user.title)' — \(resolved.servers.count) server(s)")
     }
 
     /// Launch-time PIN completion for a remembered protected profile.
     func unlockPendingProfile(pin: String) async throws {
+        if let reset = databaseResetTask { await reset.value }
         guard case .unlockingProfile(let user) = phase else { return }
         guard switchingProfileID == nil else { throw PlexHomeSwitchError.inProgress }
+        sessionGeneration &+= 1
         let generation = sessionGeneration
         switchingProfileID = user.id
         defer {
@@ -1161,6 +1198,7 @@ final class AppState {
         } else {
             phase = .choosingServer
         }
+        if switchingProfileID == user.id { switchingProfileID = nil }
     }
 
     /// The active Plex Home profile row (matched by id), if the profile list
@@ -1251,6 +1289,11 @@ final class AppState {
     // MARK: - Server activation
 
     func selectServer(_ server: PlexServer) async {
+        if let reset = databaseResetTask { await reset.value }
+        // Advance synchronously before the first suspension. Any older home,
+        // library, search, or connection continuation now fails its generation
+        // check instead of applying a response for the previous server.
+        sessionGeneration &+= 1
         let generation = sessionGeneration
         await sessionResetTask?.value
         guard generation == sessionGeneration else { return }
@@ -1258,6 +1301,16 @@ final class AppState {
         await playback.stopForScopeChange()
         guard generation == sessionGeneration else { return }
         presentation.stopAndHide()
+        // Search continuations belong to the previous server/profile scope.
+        searchTask?.cancel()
+        catalogSearchTask?.cancel()
+        searchResults = []
+        catalogSearchResults = []
+        searchError = nil
+        catalogSearchError = nil
+        searchLoading = false
+        catalogSearchLoading = false
+        resultsQuery = ""
         syncActivatedScope = nil
         syncActivatedBase = nil
         activeServer = server
@@ -1334,22 +1387,66 @@ final class AppState {
         syncMirrorOverrides = await sync.mirrorOverrides()
     }
 
+    /// Serializes lifecycle notifications in notification order. Each task
+    /// captures the session generation before waiting, so a server/profile
+    /// switch or sign-out invalidates older work instead of letting it activate
+    /// a new scope accidentally.
+    private func scheduleLifecycle(_ event: LifecycleEvent) {
+        let previous = lifecycleTask
+        let databaseReset = databaseResetTask
+        let sessionReset = sessionResetTask
+        let generation = sessionGeneration
+        lifecycleSequence &+= 1
+        let sequence = lifecycleSequence
+        lifecycleTask = Task { [weak self] in
+            defer {
+                // Do not retain a completed notification chain indefinitely.
+                if self?.lifecycleSequence == sequence { self?.lifecycleTask = nil }
+            }
+            await previous?.value
+            await databaseReset?.value
+            // The captured reset task provides ordering. A reset that started
+            // later advances sessionGeneration, so the generation guard—not a
+            // transient reset-ID check—decides whether this event is stale.
+            guard let self, generation == self.sessionGeneration else { return }
+            await sessionReset?.value
+            guard generation == self.sessionGeneration else { return }
+            switch event {
+            case .activation:
+                await self.performActivation(generation: generation)
+            case .sleep:
+                await self.performSleep(generation: generation)
+            case .wake:
+                await self.performWake(generation: generation)
+            }
+        }
+    }
+
     /// App activation trigger (NSApplication.didBecomeActiveNotification via
     /// AppDelegate): reconnect if needed, throttled reconcile + poll now, and
     /// reload the mirror overrides.
     func handleActivation() {
-        Task {
-            await activateSyncIfPossible()
-            // Phase 6/9: reconnect path — the downloads engine re-activates
-            // (crash recovery for rows left mid-transfer) and entitlement
-            // reconciliation hooks in here (Step 9).
-            await activateDownloadsIfPossible()
-            await downloads.reconcileEntitlements()
-            await sync.handleAppActivation()
-            await watchlist.refreshIfStale()
-            await reloadMirrorOverrides()
-            await refreshHomeProfiles(force: false)
-        }
+        scheduleLifecycle(.activation)
+    }
+
+    private func performActivation(generation: UInt64) async {
+        guard generation == sessionGeneration else { return }
+        await activateSyncIfPossible()
+        guard generation == sessionGeneration else { return }
+        // Phase 6/9: reconnect path — the downloads engine re-activates
+        // (crash recovery for rows left mid-transfer) and entitlement
+        // reconciliation hooks in here (Step 9).
+        await activateDownloadsIfPossible()
+        guard generation == sessionGeneration else { return }
+        await downloads.reconcileEntitlements()
+        guard generation == sessionGeneration else { return }
+        await sync.handleAppActivation()
+        guard generation == sessionGeneration else { return }
+        await watchlist.refreshIfStale()
+        guard generation == sessionGeneration else { return }
+        await reloadMirrorOverrides()
+        guard generation == sessionGeneration else { return }
+        await refreshHomeProfiles(force: false)
     }
 
     /// System sleep (NSWorkspace.willSleepNotification via AppDelegate):
@@ -1357,11 +1454,16 @@ final class AppState {
     /// so no phantom progress accrues while asleep. Downloads pause too —
     /// in-flight transfers cancel and `.part` offsets survive for the wake.
     func handleSleep() {
-        Task {
-            await playback.systemWillSleep()
-            await sync.sleep()
-            await downloads.systemWillSleep()
-        }
+        scheduleLifecycle(.sleep)
+    }
+
+    private func performSleep(generation: UInt64) async {
+        guard generation == sessionGeneration else { return }
+        await playback.systemWillSleep()
+        guard generation == sessionGeneration else { return }
+        await sync.sleep()
+        guard generation == sessionGeneration else { return }
+        await downloads.systemWillSleep()
     }
 
     /// System wake (NSWorkspace.didWakeNotification via AppDelegate):
@@ -1369,16 +1471,24 @@ final class AppState {
     /// it was playing when the Mac slept. Downloads resume from their `.part`
     /// offsets when auto-resume is on.
     func handleWake() {
-        Task {
-            await sync.wake()
-            await reloadMirrorOverrides()
-            await downloads.systemDidWake()
-            // Phase 6/9: wake is a reconnect-like event — reconcile completed
-            // downloads' entitlements (bounded, never deletes).
-            await downloads.reconcileEntitlements()
-            await watchlist.refreshIfStale()
-            playback.systemDidWake()
-        }
+        scheduleLifecycle(.wake)
+    }
+
+    private func performWake(generation: UInt64) async {
+        guard generation == sessionGeneration else { return }
+        await sync.wake()
+        guard generation == sessionGeneration else { return }
+        await reloadMirrorOverrides()
+        guard generation == sessionGeneration else { return }
+        await downloads.systemDidWake()
+        guard generation == sessionGeneration else { return }
+        // Phase 6/9: wake is a reconnect-like event — reconcile completed
+        // downloads' entitlements (bounded, never deletes).
+        await downloads.reconcileEntitlements()
+        guard generation == sessionGeneration else { return }
+        await watchlist.refreshIfStale()
+        guard generation == sessionGeneration else { return }
+        playback.systemDidWake()
     }
 
     /// Races a liveness probe across all candidate connections and pins the
@@ -1468,8 +1578,13 @@ final class AppState {
 
     func loadHome() async {
         let generation = sessionGeneration
+        let request = UUID()
+        homeLoadRequest = request
         homeLoading = true
-        defer { homeLoading = false }
+        defer {
+            // An older request must not clear the spinner for a newer one.
+            if homeLoadRequest == request { homeLoading = false }
+        }
         let start = Date()
         do {
             // Independent fetches: run them concurrently instead of paying
@@ -1480,16 +1595,16 @@ final class AppState {
             // fresh hubs beside a stale continue-watching list.
             let freshHubs = try await hubs
             let freshWatching = try await watching
-            guard generation == sessionGeneration else { return }
+            guard generation == sessionGeneration, homeLoadRequest == request else { return }
             homeHubs = freshHubs
             continueWatching = freshWatching
             homeError = nil
             Log.note("home loaded in \(Int(Date().timeIntervalSince(start) * 1000))ms — \(homeHubs.count) hub(s)")
         } catch {
-            guard generation == sessionGeneration else { return }
+            guard generation == sessionGeneration, homeLoadRequest == request else { return }
             homeError = error.localizedDescription
         }
-        guard generation == sessionGeneration else { return }
+        guard generation == sessionGeneration, homeLoadRequest == request else { return }
         await reloadMirrorOverrides()
     }
 
@@ -1605,8 +1720,17 @@ final class AppState {
         watchlist?.resetForSessionChange()
         switchingProfileID = nil
         let previous = sessionResetTask
+        // Capture the reset task at scheduling time. A reset that starts later
+        // will await this task as its predecessor, never the other way around.
+        let databaseReset = databaseResetTask
+        sessionResetSequence &+= 1
+        let sequence = sessionResetSequence
         sessionResetTask = Task { [weak self] in
+            defer {
+                if self?.sessionResetSequence == sequence { self?.sessionResetTask = nil }
+            }
             await previous?.value
+            await databaseReset?.value
             guard let self else { return }
             await self.resetSession(keepDeviceIdentity: keepDeviceIdentity, wipeScopes: wipeScopes)
         }
@@ -1682,18 +1806,22 @@ final class AppState {
         pinChallenge = nil
         signInError = nil
         serverListError = nil
+        var credentialWipeFailed = false
         if keepDeviceIdentity {
             // The account JWT was rejected/expired; clear it inside this
             // serialized reset so a fast subsequent sign-in cannot be clobbered.
-            try? await auth.setAccountToken(nil)
+            do { try await auth.setAccountToken(nil) } catch { credentialWipeFailed = true }
         } else {
             // Phase 7: an explicit sign-out also clears the offline cache and
             // every per-server token — including tokens cached for other
             // Plex Home profiles (all `serverToken.*` vault entries). Remove
             // known ids explicitly too, so a Keychain listing failure cannot
-            // leave a token behind.
-            for serverID in knownServerIDs { try? tokenVault.removeToken(forServer: serverID) }
-            try? tokenVault.removeAllTokens()
+            // leave a token behind. Attempt every known id even if one delete
+            // fails, and surface an incomplete wipe rather than hiding it.
+            for serverID in knownServerIDs {
+                do { try tokenVault.removeToken(forServer: serverID) } catch { credentialWipeFailed = true }
+            }
+            do { try tokenVault.removeAllTokens() } catch { credentialWipeFailed = true }
             sessionCache.remove()
         }
         account = nil
@@ -1724,7 +1852,10 @@ final class AppState {
         catalogSearchError = nil
         catalogSearchLoading = false
         if !keepDeviceIdentity {
-            try? await auth.signOut()
+            do { try await auth.signOut() } catch { credentialWipeFailed = true }
+        }
+        if credentialWipeFailed {
+            showToast("Sign out finished, but some stored credentials could not be removed. Check Keychain Access.", style: .error)
         }
     }
 
@@ -1758,10 +1889,55 @@ final class AppState {
 
     // MARK: - Watchlist session bridge
 
+    /// True when the active account is a managed Plex Home profile rather
+    /// than the signed-in admin. Offline restore has no admin object, so the
+    /// cached home-user row and account flags provide the fail-closed fallback.
+    private var isManagedProfileSession: Bool {
+        guard let activeProfileID else { return false }
+        if let adminAccount { return activeProfileID != adminAccount.id }
+        if let profile = homeUsers.first(where: { $0.id == activeProfileID }) {
+            return !profile.homeAdmin
+        }
+        return account?.homeAdmin == false
+    }
+
+    /// Re-resolves a managed profile's own token after an offline restore or a
+    /// process-lifetime token loss. The admin JWT is used only to perform the
+    /// explicit Plex Home switch; it is never returned as the profile identity.
+    /// A PIN-required or failed switch stays read-only and leaves the session
+    /// untouched.
+    private func reresolveManagedProfileToken() async -> String? {
+        guard phase == .ready, isManagedProfileSession,
+              let profileID = activeProfileID else { return nil }
+        let generation = sessionGeneration
+        guard let adminToken = try? await auth.accountToken else { return nil }
+        guard generation == sessionGeneration else { return nil }
+        let cloud = PlexCloudClient(identity: auth.currentIdentity)
+        do {
+            let token = try await cloud.switchHomeUser(id: profileID,
+                                                       accountToken: adminToken,
+                                                       pin: nil)
+            guard generation == sessionGeneration, phase == .ready,
+                  activeProfileID == profileID else { return nil }
+            // Another concurrent re-resolve may have completed first. Use its
+            // token rather than returning nil to the loser.
+            if let existing = activeProfileToken, !existing.isEmpty { return existing }
+            activeProfileToken = token
+            return token
+        } catch {
+            return nil
+        }
+    }
+
     /// Account token for the active Plex Home profile: admin JWT or the
-    /// in-memory switched profile token. Used for Discover watchlist calls.
+    /// in-memory switched profile token. A managed profile must never fall
+    /// back to the admin JWT: that would mutate/cache the wrong account while
+    /// writing under the managed profile's local scope. If its in-memory token
+    /// is unavailable, re-resolve it through the explicit Home switch when the
+    /// app is online; otherwise remain read-only.
     func watchlistAccountToken() async -> String? {
         if let token = activeProfileToken, !token.isEmpty { return token }
+        if isManagedProfileSession { return await reresolveManagedProfileToken() }
         return try? await auth.accountToken
     }
 
@@ -1821,16 +1997,19 @@ final class AppState {
             guard let self else { return }
             self.serverListError = nil
             do {
-                let resourceToken: String
-                if let profileToken = self.activeProfileToken, !profileToken.isEmpty {
-                    resourceToken = profileToken
-                } else {
-                    guard let token = try await self.auth.accountToken else {
-                        guard generation == self.sessionGeneration, self.phase != .signedOut else { return }
+                guard let resourceToken = await self.watchlistAccountToken() else {
+                    // A managed profile without its own token is read-only;
+                    // never substitute the admin identity for resource discovery.
+                    guard generation == self.sessionGeneration else { return }
+                    if !self.isManagedProfileSession {
+                        // Preserve the admin session's original failure behavior:
+                        // a missing account token is a sign-out, not a ready screen
+                        // with stale servers. Managed profiles stay read-only.
                         self.phase = .signedOut
                         return
                     }
-                    resourceToken = token
+                    self.serverListError = "The active profile's token is unavailable; switch profiles or relaunch online."
+                    return
                 }
                 guard generation == self.sessionGeneration else { return }
                 let cloud = PlexCloudClient(identity: self.auth.currentIdentity)
@@ -1936,20 +2115,24 @@ final class AppState {
     func setWatched(ratingKey: String, watched: Bool, item: PlexMetadata? = nil,
                     then refresh: @escaping () async -> Void = {}) {
         let snapshot = item.map { HistoryItemSnapshot($0) }
+        let generation = sessionGeneration
+        let scope = playbackScope
         Task { [weak self] in
-            guard let self else { return }
+            guard let self, generation == self.sessionGeneration, self.playbackScope == scope else { return }
             let queued: Bool
             if watched {
-                queued = await self.sync.markWatched(ratingKey: ratingKey, snapshot: snapshot)
+                queued = await self.sync.markWatched(ratingKey: ratingKey, snapshot: snapshot, scope: scope)
             } else {
-                queued = await self.sync.markUnWatched(ratingKey: ratingKey, snapshot: snapshot)
+                queued = await self.sync.markUnWatched(ratingKey: ratingKey, snapshot: snapshot, scope: scope)
             }
+            guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
             guard queued else {
                 self.showToast("Sync is unavailable — could not save watch-state change", style: .error)
                 return
             }
             self.watchStateRevision += 1
             await self.reloadMirrorOverrides()
+            guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
             self.showToast(watched ? "Marked as watched" : "Marked as unwatched", style: .success)
             await refresh()
         }
@@ -1963,10 +2146,14 @@ final class AppState {
                     then refresh: @escaping () async -> Void = {}) {
         let containerKey = container.ratingKey
         let containerLabel = container.title ?? "episodes"
+        let generation = sessionGeneration
+        let scope = playbackScope
         Task { [weak self] in
-            guard let self else { return }
+            guard let self, generation == self.sessionGeneration, self.playbackScope == scope else { return }
             do {
-                let leaves = try await self.episodeLeaves(forContainerKey: containerKey)
+                let leaves = try await self.episodeLeaves(
+                    forContainerKey: containerKey, generation: generation, scope: scope)
+                guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
                 guard !leaves.isEmpty else {
                     self.showToast("No episodes found to update", style: .info)
                     return
@@ -1975,33 +2162,44 @@ final class AppState {
                     watched ? .markWatched(leaf.ratingKey, snapshot: HistoryItemSnapshot(leaf))
                             : .markUnwatched(leaf.ratingKey, snapshot: HistoryItemSnapshot(leaf))
                 }
-                let queued = await self.sync.enqueueExplicit(intents)
+                let queued = await self.sync.enqueueExplicit(intents, scope: scope)
+                guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
                 guard queued else {
                     self.showToast("Sync is unavailable — could not save watch-state change", style: .error)
                     return
                 }
                 self.watchStateRevision += 1
                 await self.reloadMirrorOverrides()
+                guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
                 let count = leaves.count
                 self.showToast("Marking \(count) episode\(count == 1 ? "" : "s") \(watched ? "watched" : "unwatched")", style: .success)
                 await refresh()
+            } catch is CancellationError {
+                return
             } catch {
+                guard generation == self.sessionGeneration, self.playbackScope == scope else { return }
                 self.showToast("Could not load \(containerLabel): \(PlexRedactor.redact(error.localizedDescription))", style: .error)
             }
         }
     }
 
     /// Episode leaves for a show or season container (children filtered to
-    /// `type == "episode"`; shows resolve one level of seasons first).
-    private func episodeLeaves(forContainerKey key: String) async throws -> [PlexMetadata] {
+    /// `type == "episode"`; shows resolve one level of seasons first). Every
+    /// request is fenced to the session/scope that started the bulk action.
+    private func episodeLeaves(forContainerKey key: String, generation: UInt64,
+                               scope: SyncScope) async throws -> [PlexMetadata] {
+        guard generation == sessionGeneration, playbackScope == scope else { throw CancellationError() }
         let (children, _) = try await serverRequest { try await $0.children(ratingKey: key) }
+        guard generation == sessionGeneration, playbackScope == scope else { throw CancellationError() }
         let direct = WatchIntentPlanner.leaves(from: children)
         if !direct.isEmpty { return direct }
         let seasons = children.filter { $0.type == "season" }
         guard !seasons.isEmpty else { return [] }
         var leaves: [PlexMetadata] = []
         for season in seasons {
+            guard generation == sessionGeneration, playbackScope == scope else { throw CancellationError() }
             let (seasonChildren, _) = try await serverRequest { try await $0.children(ratingKey: season.ratingKey) }
+            guard generation == sessionGeneration, playbackScope == scope else { throw CancellationError() }
             leaves.append(contentsOf: WatchIntentPlanner.leaves(from: seasonChildren))
         }
         return leaves
@@ -2052,15 +2250,80 @@ final class AppState {
     /// automatic: deletes the DB file, recreates v1 migrations, recovers the
     /// active scope. Plex watch state is never touched.
     func resetSyncDatabase() async {
+        if databaseResetID != nil {
+            await databaseResetTask?.value
+            return
+        }
+        let id = UUID()
+        // Capture predecessors before publishing the reset task. Tasks scheduled
+        // during the reset await this task instead, so the two chains cannot
+        // wait on each other.
+        let previousLifecycle = lifecycleTask
+        let previousReset = sessionResetTask
+        databaseResetID = id
+        sessionGeneration &+= 1
+        let generation = sessionGeneration
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.performDatabaseReset(previousLifecycle: previousLifecycle,
+                                            previousReset: previousReset,
+                                            generation: generation)
+        }
+        databaseResetTask = task
+        await task.value
+        if databaseResetID == id {
+            databaseResetID = nil
+            databaseResetTask = nil
+        }
+    }
+
+    private func performDatabaseReset(previousLifecycle: Task<Void, Never>?,
+                                      previousReset: Task<Void, Never>?,
+                                      generation: UInt64) async {
+        await previousLifecycle?.value
+        await previousReset?.value
+        // All stores share amberclad.sqlite. Close their connections before
+        // sync.resetStore deletes the file, then reopen/rewire every store so
+        // downloads and watchlist do not retain unlinked database handles.
+        await downloads.closeForDatabaseReset()
+        await watchlist.closeForDatabaseReset()
         let reset = await sync.resetStore()
-        if reset {
-            watchStateRevision += 1
-            syncHistoryRevision += 1
-            await reloadMirrorOverrides()
-            showToast("Sync database reset", style: .success)
-            await loadHome()
+        let downloadsReady = await downloads.reopenStoreAfterReset()
+        let watchlistReady = await watchlist.reopenStoreAfterReset()
+        if reset, downloadsReady, watchlistReady {
+            // A sign-out requested during the reset changes phase immediately
+            // and queues sessionResetTask behind this task. A profile/server
+            // switch advances the generation instead. In either case, do not
+            // reactivate or reload the old session after that request.
+            if phase == .ready && sessionResetTask == nil && generation == sessionGeneration {
+                // Do not call activateDownloadsIfPossible here: a sign-out task
+                // scheduled during the reset may own sessionResetTask and be
+                // waiting for this reset task to finish.
+                if let server = activeServer, let token = server.accessToken, !token.isEmpty,
+                   let userID = account?.id {
+                    await downloads.activate(scope: DownloadScope(serverID: server.id, userID: userID))
+                    // Sign-out or a profile/server switch can land while the
+                    // engine activation is suspended. Do not continue the old
+                    // reset's success path after that newer transition.
+                    guard phase == .ready, sessionResetTask == nil,
+                          generation == sessionGeneration else { return }
+                }
+                await reloadMirrorOverrides()
+                guard phase == .ready, sessionResetTask == nil,
+                      generation == sessionGeneration else { return }
+                watchStateRevision += 1
+                syncHistoryRevision += 1
+                showToast("Sync database and local caches reset", style: .success)
+                await loadHome()
+            }
         } else {
-            showToast(sync.storeError ?? "Could not reset the sync database", style: .error)
+            // Failure reporting is also session-scoped: after sign-out or a
+            // profile/server switch, do not show an old session's reset error.
+            guard phase == .ready, sessionResetTask == nil,
+                  generation == sessionGeneration else { return }
+            let message = sync.storeError ?? downloads.storeError ?? watchlist.storeError
+                ?? "Could not reset the shared local database"
+            showToast(message, style: .error)
         }
     }
 }

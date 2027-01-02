@@ -75,4 +75,16 @@ final class DownloadPathsTests: XCTestCase {
                        "Interstellar (2014) [1823] - Original.mkv",
                        "container extension is lowercased")
     }
+
+    func testVersionIdentityPreventsCrossVersionFilenameCollision() {
+        let first = DownloadPaths.fileName(title: "Movie", year: 2024, ratingKey: "7",
+                                           profileLabel: "Original", container: "mkv",
+                                           partIndex: 0, partCount: 1, versionID: "m1-p1")
+        let second = DownloadPaths.fileName(title: "Movie", year: 2024, ratingKey: "7",
+                                            profileLabel: "Original", container: "mkv",
+                                            partIndex: 0, partCount: 1, versionID: "m2-p1")
+        XCTAssertNotEqual(first, second)
+        XCTAssertTrue(first.contains("[vm1-p1]"))
+        XCTAssertTrue(second.contains("[vm2-p1]"))
+    }
 }

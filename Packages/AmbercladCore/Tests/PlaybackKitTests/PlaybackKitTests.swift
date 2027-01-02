@@ -366,7 +366,7 @@ final class PlaybackKitTests: XCTestCase {
                        "contradictory base-layer label must not appear beside engine DV truth")
 
         // The pre-report window still shows the planned label.
-        let preReport = PlaybackBadges.compute(plan: basePlan, engineFormat: nil, route: .none,
+        let preReport = PlaybackBadges.compute(plan: basePlan, engineFormat: nil, route: EngineVideoRoute.none,
                                                audioDelivery: nil, isPiP: false)
         XCTAssertTrue(preReport.contains(try XCTUnwrap(basePlan.p7).label))
     }
@@ -716,5 +716,52 @@ final class PlaybackKitTests: XCTestCase {
         let dumped = String(reflecting: Mirror(reflecting: headers))
         XCTAssertFalse(dumped.contains(token))
         XCTAssertEqual(headers.headerNames, ["Accept", "X-Plex-Token"])
+    }
+
+    func testProfile82AndMissingProfileLabelsAreExplicit() throws {
+        let plan = try PlaybackPlanner.plan(input: input(item: dvItem(profile: 8, compatID: 2)))
+        XCTAssertEqual(plan.expected.dvProfile, .profile82)
+        XCTAssertEqual(plan.labels.dynamicRange, "Dolby Vision Profile 8.2")
+        XCTAssertEqual(ExpectedMediaFacts.DolbyVisionProfileKind.unknown(0).label, "Profile unknown")
+    }
+
+    func testVersionSwitchAtZeroUsesExplicitStartInsteadOfServerOffset() throws {
+        var item = dvItem(profile: 7)
+        item.viewOffset = 123_000
+        let launch = PlaybackLaunch(ratingKey: item.ratingKey, startFromBeginning: false,
+                                    mediaIndex: 0, partIndex: 0, startAtMs: 0)
+        XCTAssertEqual(PlaybackPlanner.startPosition(item: item, launch: launch), 0)
+        let switched = try XCTUnwrap(PlaybackVersionListing.switchLaunch(
+            ratingKey: item.ratingKey, item: item, mediaIndex: 0, partIndex: 0,
+            playheadSeconds: 0))
+        XCTAssertEqual(switched.startAtMs, 0)
+        XCTAssertEqual(PlaybackPlanner.startPosition(item: item, launch: switched), 0)
+    }
+
+    func testAlternateVersionDoesNotInheritPrimaryP7Policy() throws {
+        var item = dvItem(profile: 7, elPresent: true)
+        guard let primary = item.media?.first else {
+            return XCTFail("synthetic item has no media")
+        }
+        var alternate = primary
+        alternate.id = 2
+        alternate.videoDynamicRangeType = "hdr10"
+        alternate.videoDynamicRange = "hdr10"
+        alternate.streams = []
+        var alternatePart = try XCTUnwrap(alternate.parts?.first)
+        alternatePart.key = "/library/parts/2/999/file.mkv"
+        alternatePart.streams = []
+        alternate.parts = [alternatePart]
+        item.media = [primary, alternate]
+        var settings = PlaybackSettings.verifiedDefault
+        settings.sourcePolicy = .originalOnly
+        settings.p7Policy = .hdr10Base
+
+        let plan = try PlaybackPlanner.plan(input: input(item: item, settings: settings))
+        XCTAssertTrue(plan.load.preferHDR10BaseLayer)
+        let fallback = try XCTUnwrap(plan.fallbacks.first)
+        XCTAssertFalse(fallback.preferHDR10BaseLayer)
+        XCTAssertFalse(fallback.warnings.contains(.p7Hdr10BaseFallback),
+                       "a non-DV alternate must not inherit the primary P7 warning")
     }
 }

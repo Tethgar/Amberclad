@@ -198,6 +198,10 @@ struct PlayerChrome: View {
         // light appearance (SwiftTube parity; borderless menus inherit this).
         .environment(\.colorScheme, .dark)
         .tint(.white)
+        .onDisappear {
+            showVolumePopover = false
+            showSubtitleSearch = false
+        }
     }
 
     // MARK: - Subtitles menu (Step 6 bridge data already exposed)

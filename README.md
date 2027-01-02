@@ -58,7 +58,8 @@ open Amberclad.xcodeproj
 
 # CLI build
 xcodebuild -project Amberclad.xcodeproj -scheme Amberclad \
-  -configuration Debug -destination 'platform=macOS,arch=arm64' build
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  DEVELOPMENT_TEAM=YOUR_TEAM_ID build
 
 # Unit tests
 cd Packages/AmbercladCore && swift test
@@ -67,7 +68,7 @@ cd Packages/AmbercladCore && swift test
 xcodegen generate
 ```
 
-Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team when building locally.
+For a scrubbed checkout, pass your local Apple Development team ID on the command line (replace `YOUR_TEAM_ID` above). Do not commit a real team identifier to `project.yml`.
 
 ## Architecture
 
@@ -79,7 +80,7 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 | `Packages/AmbercladCore/Sources/SyncKit/` | Durable outbox, reconciler, explicit intents, and exactly-once completion tracker |
 | `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resume download engine, Compatible queue lifecycle, integrity, and storage policies |
 | `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema (v3), migrations, and stores for sync, history, downloads, and the watchlist cache |
-| `Packages/AmbercladCore/Tests/` | 705 unit tests across all five core modules |
+| `Packages/AmbercladCore/Tests/` | 824 unit tests across all six core modules |
 | `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`), DV fixture verification script, and `update-appcast.sh` |
 | `docs/` | Phase notes, smoke matrices, and sanitized API fixtures |
 
@@ -89,6 +90,7 @@ Set `DEVELOPMENT_TEAM` in `project.yml` (or Xcode signing settings) to your team
 - Plex HLS conversion (experimental) and Compatible downloads (Beta) are off by default; DV is never transcoded via HLS, and DV P5 is blocked from Compatible downloads.
 - Skip intro/credits require Plex Pass and server-side markers.
 - Codec, HDR/DV, and PiP support depend on AetherEngine, macOS, and display hardware.
+- App-target lifecycle coordination has no standalone XCTest target; core logic is unit-tested, while app-layer behavior requires manual smoke verification.
 
 ## License
 
