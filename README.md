@@ -80,7 +80,7 @@ For a scrubbed checkout, pass your local Apple Development team ID on the comman
 | `Packages/AmbercladCore/Sources/SyncKit/` | Durable outbox, reconciler, explicit intents, and exactly-once completion tracker |
 | `Packages/AmbercladCore/Sources/DownloadsKit/` | Range-resume download engine, Compatible queue lifecycle, integrity, and storage policies |
 | `Packages/AmbercladCore/Sources/AmbercladStore/` | SQLite schema (v3), migrations, and stores for sync, history, downloads, and the watchlist cache |
-| `Packages/AmbercladCore/Tests/` | 824 unit tests across all six core modules |
+| `Packages/AmbercladCore/Tests/` | 832 unit tests across all six core modules |
 | `Tools/` | Diagnostic probes (`AmberProbe`, `PlaybackProbe`), DV fixture verification script, and `update-appcast.sh` |
 | `docs/` | Phase notes, smoke matrices, and sanitized API fixtures |
 
