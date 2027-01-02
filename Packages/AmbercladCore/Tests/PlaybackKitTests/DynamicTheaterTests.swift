@@ -786,6 +786,119 @@ final class DynamicTheaterTests: XCTestCase {
         XCTAssertEqual(model.phase, .shrinking)
     }
 
+    func testFullScreenExitRaceKeepsCollapsedWindowShrunk() {
+        // User bug report 2027-01-02: AppKit clears the window's full-screen
+        // style mask BEFORE posting the exit notification, so the immediate-
+        // shrink tick can collapse the window first. The exit handler must
+        // consume the pending pre-full-screen frame without re-applying it,
+        // or the window strands expanded while the model stays `.shrunk`.
+        var model = makeShrunkModel()
+        _ = model.windowWillEnterFullScreen(now: 5.0, windowFrame: shrunk)
+        XCTAssertEqual(model.pendingFullScreenRestoreFrame, expanded)
+        XCTAssertNil(model.expandedFrame, "entry restore clears the remembered frame")
+
+        // The exit beats the notification: the window is windowed again and
+        // the tick re-shrinks. AppKit may hand the tick a transitional frame
+        // that is not the true pre-full-screen frame; the raced shrink then
+        // remembers that frame instead.
+        let raceFrame = CGRect(x: 100, y: 80, width: 1000, height: 620)
+        let shrink = model.tick(makeInput(now: 8.0, windowFrame: raceFrame))
+        XCTAssertEqual(shrink.first, .rememberExpandedFrame(raceFrame),
+                       "the raced shrink remembers whatever frame AppKit left")
+        XCTAssertEqual(shrink.last, .notifyPhase(.shrinking))
+        let settle = model.tick(makeInput(now: 8.1, windowFrame: shrunk))
+        XCTAssertEqual(settle, [.notifyPhase(.shrunk)])
+        XCTAssertEqual(model.phase, .shrunk)
+
+        // The exit notification arrives after the collapse settled.
+        let exit = model.windowDidExitFullScreen(now: 8.5, windowFrame: shrunk)
+        XCTAssertEqual(exit, [.rememberExpandedFrame(expanded)],
+                       "race exit must not re-apply the expanded frame")
+        XCTAssertNil(model.pendingFullScreenRestoreFrame)
+        XCTAssertEqual(model.phase, .shrunk)
+        XCTAssertEqual(model.expandedFrame, expanded,
+                       "the authoritative pending frame wins over the raced memory")
+        XCTAssertEqual(model.shrunkTargetFrame, shrunk)
+
+        // The collapsed window is stable: later ticks neither expand nor
+        // re-shrink.
+        XCTAssertEqual(model.tick(makeInput(now: 8.6, windowFrame: shrunk)), [])
+        XCTAssertEqual(model.phase, .shrunk)
+    }
+
+    func testFullScreenExitRaceDuringShrinkAnimation() {
+        // The exit notification can also arrive while the raced shrink is
+        // still animating; the pending frame must win without disturbing
+        // the in-flight animation.
+        var model = makeShrunkModel()
+        _ = model.windowWillEnterFullScreen(now: 5.0, windowFrame: shrunk)
+        let raceFrame = CGRect(x: 100, y: 80, width: 1000, height: 620)
+        let shrink = model.tick(makeInput(now: 8.0, windowFrame: raceFrame))
+        XCTAssertEqual(shrink.last, .notifyPhase(.shrinking))
+        XCTAssertEqual(model.phase, .shrinking)
+
+        let exit = model.windowDidExitFullScreen(now: 8.05, windowFrame: raceFrame)
+        XCTAssertEqual(exit, [.rememberExpandedFrame(expanded)])
+        XCTAssertEqual(model.expandedFrame, expanded,
+                       "pending frame corrects the mid-animation memory")
+        XCTAssertEqual(model.phase, .shrinking, "the animation continues")
+
+        let settle = model.tick(makeInput(now: 8.1, windowFrame: shrunk))
+        XCTAssertEqual(settle, [.notifyPhase(.shrunk)])
+        XCTAssertEqual(model.phase, .shrunk)
+        XCTAssertEqual(model.shrunkTargetFrame, shrunk)
+        XCTAssertEqual(model.tick(makeInput(now: 8.2, windowFrame: shrunk)), [])
+    }
+
+    func testSettledShrunkWindowReassertsTargetOnUntrackedExpansion() {
+        // Self-heal for the same bug class: any untracked frame write behind
+        // the model's back (an AppKit restore, a future path) that grows the
+        // settled-shrunk window taller than its target must be corrected
+        // instead of stranding a black band below the video.
+        var model = makeShrunkModel()
+        // Same top edge and width, taller than the target — exactly the
+        // geometry of a re-applied pre-full-screen frame. The tick folds
+        // nothing (no horizontal move/resize) and re-asserts the target.
+        let healed = model.tick(makeInput(now: 3.0, windowFrame: expanded))
+        XCTAssertEqual(healed, [.setFrame(shrunk, animated: false)])
+        XCTAssertEqual(model.phase, .shrunk)
+
+        // Once the window is back at the target, ticks are inert again and
+        // the expand target is untouched.
+        XCTAssertEqual(model.tick(makeInput(now: 3.1, windowFrame: shrunk)), [])
+        XCTAssertEqual(model.phase, .shrunk)
+        XCTAssertEqual(model.expandedFrame, expanded)
+    }
+
+    func testLiveHeightResizeIsAdoptedNotRevertedBySelfHeal() {
+        // Verifier Major (2027-01-02): an unlocked height-only resize of the
+        // collapsed window is user-owned and must survive the drag. A
+        // bottom-edge drag is the one height change `trackWindowChange`
+        // cannot fold (no dx/dy/widthDelta), so the live-resize branch
+        // adopts it into the shrink target; the self-heal must never revert
+        // it once the drag settles.
+        var model = makeShrunkModel()
+        // Bottom-edge drag down: same top edge, taller.
+        let dragged = CGRect(x: 100, y: 88.5, width: 1000, height: 611.5)
+        let live = model.tick(makeInput(
+            now: 3.0, windowFrame: dragged, isWindowLiveResize: true
+        ))
+        XCTAssertEqual(live, [])
+        XCTAssertEqual(model.shrunkTargetFrame, dragged,
+                       "the user's frame becomes the shrink target during the drag")
+        // The post-drag grace keeps the flag on, then the flag clears.
+        let grace = model.tick(makeInput(
+            now: 3.2, windowFrame: dragged, isWindowLiveResize: true
+        ))
+        XCTAssertEqual(grace, [])
+        let settled = model.tick(makeInput(now: 3.5, windowFrame: dragged))
+        XCTAssertEqual(settled, [], "the self-heal must not revert a user resize")
+        XCTAssertEqual(model.phase, .shrunk)
+        XCTAssertEqual(model.shrunkTargetFrame, dragged)
+        XCTAssertEqual(model.expandedFrame, expanded,
+                       "the expanded frame height is never altered by height resizes")
+    }
+
     // MARK: - Model: between-tick moves and settle-after-shrink (3)
 
     func testDisarmWithMovedShrunkWindowFoldsMoveIntoRestore() {

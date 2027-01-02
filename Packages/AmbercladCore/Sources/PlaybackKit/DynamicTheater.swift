@@ -508,6 +508,19 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
         // measured video rect can lag the new window frame for a frame or
         // two; defer the restore guard until the resize settles.
         if isShrunk, input.isWindowLiveResize {
+            // The user owns the frame while live-resizing (including the
+            // controller's post-drag grace): adopt a height divergence into
+            // the shrink target so the settled-shrunk self-heal below never
+            // reverts a user resize (verifier finding 2027-01-02 — a
+            // bottom-edge drag is invisible to `trackWindowChange`, which
+            // guards on dx/dy/widthDelta only). The expanded frame is
+            // untouched, mirroring the width-fold policy. Rogue frame
+            // writes arrive without this flag and still heal.
+            if let target = shrunkTargetFrame,
+               abs(input.windowFrame.height - target.height)
+                > DynamicTheaterGeometry.visibilityTolerance {
+                shrunkTargetFrame = input.windowFrame
+            }
             return actions
         }
 
@@ -528,6 +541,24 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
             // proximity. It re-expands only through the restore paths
             // (preference off, leaving inline, full screen, sheet attach,
             // close/terminate) or the video-visibility guard above.
+            //
+            // Self-heal (user bug report 2027-01-02): if the window grows
+            // taller than the settled shrink target — an untracked frame
+            // write behind the model's back, e.g. AppKit re-applying the
+            // pre-full-screen frame around an exit-notification race —
+            // re-assert the target frame so a black band can never strand
+            // below the video. Only a height divergence heals, and a settled
+            // user resize never reaches it: a live resize (or its post-drag
+            // grace) adopts its frame into `shrunkTargetFrame` above,
+            // tracked moves/resizes fold there too, and the interrupted-
+            // animation snap preserves the target height. (A drag during an
+            // in-flight shrink is owned by the settle block — pre-existing.)
+            if let target = shrunkTargetFrame,
+               input.windowFrame.height > target.height
+                + DynamicTheaterGeometry.visibilityTolerance {
+                actions.append(.setFrame(target, animated: false))
+                lastObservedWindowFrame = nil
+            }
             return actions
         }
 
@@ -588,6 +619,28 @@ public struct DynamicTheaterWindowModel: Sendable, Equatable {
                                                  windowFrame: CGRect) -> [DynamicTheaterAction] {
         guard let frame = pendingFullScreenRestoreFrame else { return [] }
         pendingFullScreenRestoreFrame = nil
+        // Race (user bug report 2027-01-02): AppKit clears the window's
+        // full-screen style mask BEFORE posting this notification, so the
+        // 30 Hz shrink tick can re-collapse the window first. Re-applying
+        // the pre-full-screen frame here would expand the window while the
+        // model stays `.shrunk`; the settled-shrunk path then ignores the
+        // divergence and strands a black band below the video. The tick's
+        // own transition is already the desired state — the re-collapse in
+        // the common race, or an expand the video-visibility guard started
+        // — so consume the pending frame without a frame write. The entry
+        // restore nilled the remembered expanded frame and cleared the
+        // recovery marker, and the raced tick only remembers whatever frame
+        // AppKit left at exit (which need not be the true pre-full-screen
+        // frame): re-establish both invariants from the authoritative
+        // pending frame — the window is collapsed, so it must stay the
+        // expand target and the crash-recovery marker. Clearing the last
+        // observation forces the next tick to re-observe the frame instead
+        // of folding a stale delta.
+        if isShrunk || awaitingShrinkSettle || awaitingExpandSettle {
+            expandedFrame = frame
+            lastObservedWindowFrame = nil
+            return [.rememberExpandedFrame(frame)]
+        }
         expandedFrame = frame
         lastObservedWindowFrame = nil
         var actions: [DynamicTheaterAction] = [.setFrame(frame, animated: false)]
