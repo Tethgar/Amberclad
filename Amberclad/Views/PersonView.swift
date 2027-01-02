@@ -42,6 +42,7 @@ struct PersonView: View {
     /// Formatted life line ("Born April 27, 1966 in … · Died …"), computed
     /// once per load so body re-evaluations never rebuild date formatters.
     @State private var lifeLine: String?
+    @State private var loadGeneration = 0
 
     var body: some View {
         ScrollView {
@@ -61,7 +62,10 @@ struct PersonView: View {
 
     private func reload() async {
         loading = true
+        loadGeneration += 1
+        let generation = loadGeneration
         let loaded = await app.loadPersonPage(tagKey: tagKey)
+        guard !Task.isCancelled, loadGeneration == generation else { return }
         lifeLine = PlexPersonSupport.lifeLine(loaded.bio)
         data = loaded
         loading = false

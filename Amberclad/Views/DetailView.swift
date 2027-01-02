@@ -806,8 +806,8 @@ private struct ExtraCard: View {
 }
 
 /// One Cast & Crew card: circular headshot (initials fallback when the
-/// entry carries no photo), name, and the character/job sub-label. Static
-/// this increment — no tap action (person page is a follow-up).
+/// entry carries no photo), name, and the character/job sub-label. Tappable
+/// when the person has a non-empty tagKey for the person page.
 private struct CastCrewCard: View {
     let person: PlexCreditedPerson
     var onOpen: () -> Void = {}
@@ -825,8 +825,8 @@ private struct CastCrewCard: View {
         return upper.isEmpty ? "?" : upper
     }
 
-    /// Tappable only with a hex person id — the stable navigation identity
-    /// (numeric person ids are role-specific and never navigate).
+    /// Tappable only with a non-empty tagKey — the stable navigation identity
+    /// (hex person id on the wire; numeric person ids are role-specific and never navigate).
     private var isTappable: Bool {
         guard let tagKey = person.credit.tagKey else { return false }
         return !tagKey.isEmpty
