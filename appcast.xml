@@ -3,18 +3,18 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.11</title>
-            <pubDate>Sat, 02 Jan 2027 02:32:13 -0500</pubDate>
-            <sparkle:version>12</sparkle:version>
-            <sparkle:shortVersionString>0.1.11</sparkle:shortVersionString>
+            <title>0.1.12</title>
+            <pubDate>Sat, 02 Jan 2027 02:47:35 -0500</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.1.12</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.10**
-- Dynamic Theater: exiting native full screen no longer leaves the window expanded with a black band below the video — after the exit transition the window reliably re-collapses to the video.
-- Dynamic Theater robustness: the collapsed window now repairs itself if it unexpectedly grows taller than the video (for example from a full-screen exit race), and manual resizing of the collapsed window (aspect-ratio lock off) is kept instead of snapping back.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.11**
+- Player cursor auto-hide now follows the video chrome in windowed and native full-screen modes, with restoration on activity and lifecycle changes.
+- Native full screen uses per-window menu-bar auto-hide and disables the Dock only while Amberclad is full screen; system-wide menu-bar preferences are unchanged.
 
 **Install**
-1. Open `Amberclad-0.1.11.dmg`.
+1. Open `Amberclad-0.1.12.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -23,10 +23,11 @@
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
 
-- SHA-256: `d34c45cea0cdb89dea6e54575e5e399708e5e7848239fb3e3d4cc6c51e833cd8`
+- SHA-256: `33555e287017082f17efc750f2a7152f3369b46211eb9133366ae9eedc2c3589`
 
-Existing installs receive this release through the signed Sparkle appcast via Check for Updates.]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.11/Amberclad-0.1.11.dmg" length="25265152" type="application/octet-stream" sparkle:edSignature="gup5v9OFKQPdKnHRRnuhSxTfhp4fhX8lWH4NpKi4MGpL67vY0oCzFHoBZ0LG6gFjLvl59Zwac0gC2ipcu3t7DQ=="/>
+Existing installs receive this release through the signed Sparkle appcast via Check for Updates.
+]]></description>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.12/Amberclad-0.1.12.dmg" length="25276928" type="application/octet-stream" sparkle:edSignature="iYMDTxNysmCpuzQdSjSuGi8+hQ0L67zhttiTW5ZkZngTpBCeWwo/JaEnC3YSGidtejf3MyxBvbKBzJFQTPj6Dw=="/>
         </item>
     </channel>
 </rss>
