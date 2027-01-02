@@ -3,19 +3,18 @@
     <channel>
         <title>Amberclad</title>
         <item>
-            <title>0.1.10</title>
-            <pubDate>Fri, 01 Jan 2027 22:10:24 -0500</pubDate>
-            <sparkle:version>11</sparkle:version>
-            <sparkle:shortVersionString>0.1.10</sparkle:shortVersionString>
+            <title>0.1.11</title>
+            <pubDate>Sat, 02 Jan 2027 02:32:13 -0500</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.1.11</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.4</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.9**
-- Person pages: cast portraits now open a biography and filmography page with global credits and an “On this server” section.
-- Reliability: safer download resume, cancellation cleanup, and Compatible queue handling; more robust sync/playback session fencing and shared database resets.
-- Authentication and diagnostics: managed profiles stay read-only when their token cannot be resolved, and diagnostics redact token-bearing fields.
+            <description sparkle:format="markdown"><![CDATA[**Changes since 0.1.10**
+- Dynamic Theater: exiting native full screen no longer leaves the window expanded with a black band below the video — after the exit transition the window reliably re-collapses to the video.
+- Dynamic Theater robustness: the collapsed window now repairs itself if it unexpectedly grows taller than the video (for example from a full-screen exit race), and manual resizing of the collapsed window (aspect-ratio lock off) is kept instead of snapping back.
 
 **Install**
-1. Open `Amberclad-0.1.10.dmg`.
+1. Open `Amberclad-0.1.11.dmg`.
 2. Drag Amberclad to the Applications folder.
 3. Launch Amberclad from Applications and sign in with Plex.
 
@@ -24,11 +23,10 @@
 - This build is not Developer ID notarized yet. On first launch, allow it in System Settings > Privacy & Security if Gatekeeper blocks it.
 - Existing installs can update in-app via Check for Updates once the appcast refreshes.
 
-- SHA-256: `14392d0ab16fe5d86ea1fdf3b2a77cdffe144c0d71f67db615c8452eb67d63c7`
+- SHA-256: `d34c45cea0cdb89dea6e54575e5e399708e5e7848239fb3e3d4cc6c51e833cd8`
 
-Existing installs receive this release through the signed Sparkle appcast via Check for Updates.
-]]></description>
-            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.10/Amberclad-0.1.10.dmg" length="25266688" type="application/octet-stream" sparkle:edSignature="5v20QTonhmFaYtCpGe2SCdt8UJn4Vgejq+lnYe/3vcm4NZlhg8Pbg1GqbX9//P1SD36AFstrEJMDW+IaaUU5Bg=="/>
+Existing installs receive this release through the signed Sparkle appcast via Check for Updates.]]></description>
+            <enclosure url="https://github.com/Tethgar/Amberclad/releases/download/v0.1.11/Amberclad-0.1.11.dmg" length="25265152" type="application/octet-stream" sparkle:edSignature="gup5v9OFKQPdKnHRRnuhSxTfhp4fhX8lWH4NpKi4MGpL67vY0oCzFHoBZ0LG6gFjLvl59Zwac0gC2ipcu3t7DQ=="/>
         </item>
     </channel>
 </rss>
